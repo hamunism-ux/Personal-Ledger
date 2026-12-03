@@ -439,7 +439,7 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="e17eb981">
+<meta name="app-version" content="951d8abb">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -1653,7 +1653,7 @@ function computeBudget(year, view){
   const lines = budLinesFor(year); if (!lines.length) return null;
   const curY = fyOf(S.today), curM = ym(S.today), fs = fyStart(year), fe = fyEnd(year);
   const inRange = p => view === 'm' ? p.m === curM : (p.d >= fs && p.d <= fe && p.m <= curM);
-  const act = new Map(lines.map(l => [l, 0])); let none = 0, sub = 0, hist = 0;
+  const act = new Map(lines.map(l => [l, 0])), actNow = new Map(lines.map(l => [l, 0])); let none = 0, sub = 0, hist = 0;   // actNow：這個月已付（固定開銷用）
   const items = new Map(lines.map(l => [l, []])), histItems = [];   // 每個項目實際算進了哪些紀錄（給「各項參考」點進去看）
   S.records.forEach(r => {
     if (r.project) return;
@@ -1661,7 +1661,7 @@ function computeBudget(year, view){
       if (!inRange(p)) return;
       if (r.type === '補貼'){ sub += p.v; return; }
       if (r.cat === '日常彙總'){ hist += p.v; histItems.push({r, v:p.v, d:p.d}); return; }   // 以前按月合併的日常開銷：不分到細項，只算進生活費小計
-      const l = budLineOf(r, lines); if (l){ act.set(l, act.get(l) + p.v); items.get(l).push({r, v:p.v, d:p.d}); } else none += p.v;
+      const l = budLineOf(r, lines); if (l){ act.set(l, act.get(l) + p.v); if (p.m === curM) actNow.set(l, actNow.get(l) + p.v); items.get(l).push({r, v:p.v, d:p.d}); } else none += p.v;
     });
   });
   const toDisp = (amt, cur) => conv(amt, cur || 'CNY', S.today, S.disp);
@@ -1670,11 +1670,13 @@ function computeBudget(year, view){
   else if (String(year) < curY) pace = 1; else if (String(year) > curY) pace = 0;
   else pace = (daysBetween(fs, S.today) + 1) / (daysBetween(fs, fe) + 1);
   const live = pace > 0 && pace < 1;
-  const fixedPace = Math.min(12, monthsBetween(ym(fs), curM) + 1) / 12;   // 固定開銷：年度內已經碰到幾個月份
+  const doneMonths = Math.min(12, monthsBetween(ym(fs), curM));   // 年度內已經「過完」的月份數（不含本月）
   const rows = lines.filter(l => view === 'y' || l.period === '月').map(l => {
     const budget = toDisp(view === 'y' && l.period === '月' ? l.amount * 12 : l.amount, l.cur), actual = act.get(l);
-    // 固定開銷：月視圖不看時間進度；年視圖按「已過的月份」算應付多少
-    const expected = !live ? null : l.fixed ? (view === 'm' ? null : budget * fixedPace) : budget * pace;
+    // 正常進度一律按天數算；只有每月固定開銷（房租、給Ting、社保）按「實際該付的時點」：
+    // 過完的月份算整月預算，本月算到已付的金額為止（還沒付就是 0），不會月初就把整個月的固定開銷算成應花
+    const mFix = l.fixed && l.period === '月' ? toDisp(l.amount, l.cur) : 0;
+    const expected = !live ? null : l.fixed ? (view === 'm' ? null : mFix ? mFix * doneMonths + Math.min(mFix, actNow.get(l)) : budget * pace) : budget * pace;
     return {l, budget, actual, expected};
   });
   const sumExp = xs => live ? xs.reduce((a, x) => a + (x.expected == null ? Math.min(x.actual, x.budget) : x.expected), 0) : null;
