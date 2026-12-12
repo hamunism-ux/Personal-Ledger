@@ -157,6 +157,18 @@ details.more summary::-webkit-details-marker{display:none}
 details.more summary::before{content:"＋ "}
 details.more[open] summary::before{content:"－ "}
 .savebar{margin-top:10px;display:flex;gap:10px}
+.bs-note{margin-top:10px;border:1px dashed var(--ink-3);border-radius:var(--r-md);padding:7px 10px;font-size:12px;color:var(--ink-2)}
+.bs-row{margin-top:8px;padding:8px;border:1px solid var(--rule);border-radius:var(--r-md);background:var(--card);display:grid;gap:6px}
+.bs-top{display:flex;gap:6px;align-items:center}.bs-top .input{flex:1;min-width:0}
+.bs-del{flex:none;width:34px;height:34px;border:0;background:none;color:var(--ink-3);font-size:22px;line-height:1;padding:0}
+.bs-del:active{color:var(--seal)}
+.bs-bot{display:grid;grid-template-columns:5.6em 4.8em minmax(0,1fr);gap:6px}
+.bs-row .input{min-height:36px;padding:6px 9px;font-size:15px}
+.bs-a{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;text-align:right}
+.bs-sum{margin-top:14px;padding:10px 2px 4px;border-top:1px solid var(--ink)}
+.bs-l{font-size:12px;color:var(--ink-2)}.bs-v{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:26px;font-weight:500;line-height:1.2}
+.tplbasic{font-size:12px;margin-left:4px;align-self:center}
+body.agent #basicSec, body.agent .tplbasic{display:none !important}
 .savebar .btn{flex:1}
 .formerr{color:var(--seal);font-size:13px;min-height:20px;margin-top:8px}
 .todaybox{margin-top:22px}
@@ -439,7 +451,7 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="951d8abb">
+<meta name="app-version" content="f0925303">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -865,8 +877,80 @@ function tplPlan(t){
   let date = m + '-' + String(dd).padStart(2, '0'); if (date > S.today) date = S.today;
   const item = last ? shiftMonthText(last.item, monthsBetween(ym(last.date), m))
     : t.item.replace(/\{月\}/g, ZH_MONTH[mo - 1] + '月').replace(/\{M\+1\}/g, mo % 12 + 1).replace(/\{M\}/g, mo);
-  return {item, amount: last ? last.amount : t.amount, cur: last ? last.cur : t.cur, cat: t.cat, sub: t.sub, date,
+  const plan = {item, amount: last ? last.amount : t.amount, cur: last ? last.cur : t.cur, cat: t.cat, sub: t.sub, date,
           done: hits.some(r => ym(r.date) === m)};
+  // 基本費：有存「基本費明細」就用明細合計（依今天匯率換成人民幣），項目文字也換成乾淨的「N月基本費」
+  const bl = isBasicTpl(t) ? basicItems() : null;
+  if (bl && bl.length){ plan.amount = Math.round(basicTotal(bl, 'CNY')); plan.cur = 'CNY'; plan.item = ZH_MONTH[mo - 1] + '月基本費'; }
+  return plan;
+}
+
+/* ---------- 基本費明細：每月固定「基本費」包含哪些項目。存在 Settings「基本費明細」（JSON：[{n 名稱, a 金額, c 幣別, p 支付方式}]） */
+const BASIC_DEFAULT = [
+  ['台灣的國民年金', 1200, 'TWD', '中國信託自動扣款'],
+  ['中華電信（599＋中國漫遊1688）', 465, 'CNY', '兆豐自動扣款'],
+  ['中國移動話費', 160, 'CNY', '需自行匯款'],
+  ['電費水費燃氣費', 700, 'CNY', '需自行匯款'],
+  ['Apple iCloud（US, CN）', 650, 'TWD', '招商銀行扣款'],
+  ['世界展望會捐款', 4000, 'TWD', 'O-bank every 5th'],
+  ['Microsoft Office（family plan）', 320, 'TWD', 'Paypal（Pionex Card）'],
+  ['Spotify（family plan）', 240, 'TWD', 'Paypal（Pionex Card）'],
+  ['Dropbox（Plus plan）', 427, 'TWD', 'Paypal（Pionex Card）'],
+  ['LinkedIn Premium', 660, 'TWD', 'Pionex Card'],
+  ['Claude 訂閱', 20, 'USD', 'Pionex Card'],
+  ['ChatGPT', 20, 'USD', 'Ether.fi'],
+  ['MacroMicro', 900, 'TWD', 'Ether.fi'],
+  ['Ting台灣手機繳費', 199, 'TWD', '兆豐銀行信用卡'],
+].map(([n, a, c, p]) => ({n, a, c, p}));
+const isBasicTpl = t => /基本費/.test((t.key || '') + (t.label || ''));
+function basicItems(){ try { const v = JSON.parse(S.settings['基本費明細'] || ''); return Array.isArray(v) ? v : null; } catch(e){ return null; } }
+function basicTotal(list, to){ return list.reduce((a, x) => a + (+x.a > 0 ? conv(+x.a, x.c || 'CNY', S.today, to) : 0), 0); }
+const CUR_SIGN = {CNY:'¥', TWD:'NT$', USD:'US$'};
+function openBasicEditor(){
+  const saved = basicItems();
+  let list = (saved || BASIC_DEFAULT).map(x => ({n: x.n || '', a: x.a == null ? '' : String(x.a), c: x.c || 'CNY', p: x.p || ''}));
+  const num = v => { const x = parseFloat(String(v).replace(/[,，\s]/g, '')); return isFinite(x) ? x : NaN; };
+  openSheet(`<h3>基本費明細</h3>
+    <div class="tiny muted">每月按「基本費」帶入時，金額會用這裡的合計（依當天匯率換成人民幣）；記之前仍可手動改。</div>
+    ${saved ? '' : '<div class="bs-note">已先填入你提供的清單，按「儲存」後才會套用。</div>'}
+    <div id="bsList"></div>
+    <button class="btn ghost block" id="bsAdd" style="margin-top:10px">＋ 新增項目</button>
+    <div class="bs-sum" id="bsSum"></div>
+    <div class="savebar"><button class="btn ghost" id="bsCancel">取消</button><button class="btn" id="bsSave">儲存</button></div>`, body => {
+    const paintSum = () => {
+      const ok = list.filter(x => num(x.a) > 0), by = {};
+      ok.forEach(x => { by[x.c] = (by[x.c] || 0) + num(x.a); });
+      const tot = basicTotal(ok.map(x => ({a: num(x.a), c: x.c})), 'CNY');
+      $('#bsSum', body).innerHTML = `<div class="bs-l">每月合計約</div><div class="bs-v">${fmt(Math.round(tot), 'CNY')}</div>
+        <div class="tiny muted">${['TWD','CNY','USD'].filter(c => by[c]).map(c => fmt(by[c], c)).join(' ＋ ') || '—'}，依今天匯率換算</div>`;
+    };
+    const paint = () => {
+      $('#bsList', body).innerHTML = list.length ? list.map((x, i) => `<div class="bs-row" data-i="${i}">
+        <div class="bs-top"><input class="input bs-n" value="${esc(x.n)}" placeholder="項目名稱" aria-label="項目名稱"><button type="button" class="bs-del" aria-label="刪除這一項">×</button></div>
+        <div class="bs-bot"><input class="input bs-a" inputmode="decimal" value="${esc(x.a)}" placeholder="金額" aria-label="金額">
+          <select class="input bs-c" aria-label="幣別">${['CNY','TWD','USD'].map(c => `<option value="${c}"${c === x.c ? ' selected' : ''}>${CUR_SIGN[c]}</option>`).join('')}</select>
+          <input class="input bs-p" value="${esc(x.p)}" placeholder="支付方式" aria-label="支付方式"></div></div>`).join('')
+        : '<div class="empty">還沒有項目。</div>';
+      paintSum();
+    };
+    const box = $('#bsList', body);
+    box.addEventListener('input', e => { const row = e.target.closest('.bs-row'); if (!row) return; const x = list[+row.dataset.i], c = e.target.classList;
+      if (c.contains('bs-n')) x.n = e.target.value; else if (c.contains('bs-a')) x.a = e.target.value; else if (c.contains('bs-p')) x.p = e.target.value; else if (c.contains('bs-c')) x.c = e.target.value;
+      paintSum(); });
+    box.addEventListener('change', e => { if (e.target.classList.contains('bs-c')){ list[+e.target.closest('.bs-row').dataset.i].c = e.target.value; paintSum(); } });
+    box.addEventListener('click', e => { const d = e.target.closest('.bs-del'); if (!d) return; list.splice(+d.closest('.bs-row').dataset.i, 1); paint(); });
+    $('#bsAdd', body).onclick = () => { list.push({n:'', a:'', c:'CNY', p:''}); paint(); const r = $$('.bs-row', body).pop(); if (r){ r.scrollIntoView({block:'center'}); $('.bs-n', r).focus(); } };
+    $('#bsCancel', body).onclick = closeSheet;
+    $('#bsSave', body).onclick = async () => {
+      const bad = list.find(x => (x.n.trim() || String(x.a).trim()) && !(num(x.a) >= 0));
+      if (bad){ toast(`「${bad.n || '未命名'}」的金額看不懂`); return; }
+      const out = list.filter(x => x.n.trim() || num(x.a) > 0).map(x => ({n: x.n.trim(), a: num(x.a) || 0, c: x.c, p: x.p.trim()}));
+      const json = JSON.stringify(out), tot = Math.round(basicTotal(out, 'CNY'));
+      S.settings['基本費明細'] = json; closeSheet(); remountForms();
+      try { await call('api_saveSettings', {'基本費明細': json}); toast(`基本費明細已儲存，下次帶入 ${fmt(tot, 'CNY')}`); } catch(e){ fail(e); }
+    };
+    paint();
+  });
 }
 
 /* ---------- 簡體→繁體（語音聽寫常出簡體）：先換常見詞，再逐字換 */
@@ -1086,7 +1170,8 @@ function mountForm(root, rec, {mode, onSaved}){
     const list = S.templates.map((t, i) => ({t, i})).filter(x => x.t.type === f.type);
     wrap.hidden = !!f.project || !list.length;
     q('.tpls').innerHTML = list.map(({t, i}) => { const p = tplPlan(t);
-      return `<button class="chip tpl${p.done ? ' done' : ''}" data-t="${i}">${esc(t.label)}${p.done ? '<span class="ok">本月已記</span>' : ''}</button>`; }).join('');
+      return `<button class="chip tpl${p.done ? ' done' : ''}" data-t="${i}">${esc(t.label)}${p.done ? '<span class="ok">本月已記</span>' : ''}</button>`; }).join('')
+      + (list.some(x => isBasicTpl(x.t)) && !isAgentMode() ? '<button type="button" class="linkbtn tplbasic" data-basic="1">基本費明細</button>' : '');
   }
   function applyTpl(t){
     const p = tplPlan(t);
@@ -1100,6 +1185,7 @@ function mountForm(root, rec, {mode, onSaved}){
   /* events */
   root.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !root.contains(b)) return;
+    if (b.dataset.basic){ openBasicEditor(); return; }
     if (b.closest('.type')){ f.type = b.dataset.v; f.cat = ''; f.sub = ''; paintType(); paintCats(); paintTpl(); paintQuick(); return; }
     if (b.closest('.curseg')){ f.cur = b.dataset.v; paintCur(); return; }
     if (b.classList.contains('cat')){
@@ -2083,6 +2169,9 @@ function openSettings(){
     <div class="field"><label>年度起始日（每年從這天起算一個年度）</label><div class="row2">
       <select class="input" id="sfm" aria-label="月">${ZH_MONTH.map((_, i) => `<option value="${i + 1}"${i + 1 === +fyMD().slice(0, 2) ? ' selected' : ''}>${i + 1} 月</option>`).join('')}</select>
       <select class="input" id="sfd" aria-label="日">${Array.from({length:28}, (_, i) => `<option value="${i + 1}"${i + 1 === +fyMD().slice(3) ? ' selected' : ''}>${i + 1} 日</option>`).join('')}</select></div></div>
+    <div class="sec" style="margin-top:18px" id="basicSec"><h3>基本費明細</h3>
+      <div class="tiny muted">${(() => { const b = basicItems(); return b && b.length ? `${b.length} 項，每月約 ${fmt(Math.round(basicTotal(b, 'CNY')), 'CNY')}（依今天匯率）` : '尚未設定：每月固定「基本費」會沿用上個月記的金額。'; })()}</div>
+      <button class="linkbtn" id="sbasic">編輯基本費明細</button></div>
     <div class="sec" style="margin-top:18px"><h3>最新匯率</h3>
       <dl class="kv"><dt>1 USD</dt><dd>${(+LATEST.CNY).toFixed(4)} CNY　${(+LATEST.TWD).toFixed(3)} TWD</dd><dt>1 CNY</dt><dd>${(LATEST.TWD / LATEST.CNY).toFixed(3)} TWD</dd><dt>更新於</dt><dd>${esc(s['匯率更新時間'] || '—')}</dd></dl>
       <button class="linkbtn" id="srate">立即更新匯率</button></div>
@@ -2108,6 +2197,7 @@ function openSettings(){
       catch(err){ e.target.textContent = '立即更新匯率'; fail(err); }
     };
     $('#sreload', body).onclick = () => { closeSheet(); boot(true); };
+    $('#sbasic', body).onclick = () => openBasicEditor();
     $('#syncState', body).textContent = Net.outbox.length ? `${Net.outbox.length} 筆待同步` : (Net.lastErr ? '上次同步失敗：' + Net.lastErr : '已同步');
     $('#sconn', body).onclick = () => openConnect(false);
     const shareLink = async reset => {
