@@ -16,7 +16,9 @@
   1. 產生新的 build 代號，寫進 index.html 的 app-version、sw.js 的快取名、version.json（手機靠它自動更新）
   2. 把版本號寫進 index.html 的 app-release（設定頁顯示）
   3. 在 releases.json 加一筆，重新產生 CHANGELOG.md
-  4. commit、打標籤 vX.Y.Z、push（含標籤）
+  4. commit（訊息以「vX.Y.Z：」開頭）並 push；本機另打標籤 vX.Y.Z
+版本對應的 commit：舊版本記在 releases.json 的 commit 欄；新版本從 commit 訊息開頭找。
+（Claude 的工作環境不能推 git 標籤到 GitHub，所以不靠遠端標籤；本機標籤只是方便。）
 """
 import hashlib, json, os, re, subprocess, sys, time, datetime
 
@@ -53,7 +55,7 @@ def stamp(release):
 
 def changelog(rel):
     out = ['# 更新紀錄', '',
-           '每個版本都有一個 git 標籤（例如 `v1.12.0`），可以隨時回到那一版。',
+           '每個版本都對應 GitHub 上的一個 commit（舊版本列在下方，新版本的 commit 訊息以版本號開頭），可以隨時回到那一版。',
            '版本號規則：中間的數字＋1 是新功能或行為改變，最後的數字＋1 是修正或小調整。',
            '', '## 怎麼回到某個版本', '',
            '跟 Claude 說「回到 v1.12.0」，或自己執行 `python3 tools/release.py rollback v1.12.0 "原因"`。',
@@ -73,6 +75,16 @@ def changelog(rel):
         out.append('')
     write('CHANGELOG.md', '\n'.join(out))
 
+def resolve(ver, rel):
+    """版本號 → commit：本機標籤 > releases.json 的 commit > commit 訊息開頭「vX.Y.Z：」"""
+    for ref in (f'v{ver}^{{commit}}',):
+        r = subprocess.run(['git', 'rev-parse', '-q', '--verify', ref], cwd=ROOT, capture_output=True, text=True)
+        if r.returncode == 0: return r.stdout.strip()
+    c = next((r.get('commit') for r in rel if r['version'] == ver and r.get('commit')), '')
+    if c: return c
+    r = sh('git', 'log', '--format=%H', f'--grep=^v{ver}：', '-n', '1', capture=True)
+    return r or ''
+
 def main():
     args = sys.argv[1:]
     dry = '--dry-run' in args; args = [a for a in args if a != '--dry-run']
@@ -86,8 +98,10 @@ def main():
     if rest[0] == 'rollback':
         target = rest[1].lstrip('v'); why = rest[2] if len(rest) > 2 else ''
         if not any(r['version'] == target for r in rel): sys.exit(f'找不到 v{target}')
-        has = lambda f: subprocess.run(['git', 'cat-file', '-e', f'v{target}:{f}'], cwd=ROOT, capture_output=True).returncode == 0
-        sh('git', 'checkout', f'v{target}', '--', *[f for f in APP_FILES if has(f)])
+        ref = resolve(target, rel)
+        if not ref: sys.exit(f'找不到 v{target} 對應的 commit')
+        has = lambda f: subprocess.run(['git', 'cat-file', '-e', f'{ref}:{f}'], cwd=ROOT, capture_output=True).returncode == 0
+        sh('git', 'checkout', ref, '--', *[f for f in APP_FILES if has(f)])
         kind, summary = 'minor', f'回溯到 v{target}' + (f'：{why}' if why else '')
     else:
         kind, summary = rest[0], rest[1]
@@ -104,8 +118,8 @@ def main():
     sh('git', 'add', '-A')
     sh('git', 'commit', '-q', '-m', msg)
     sh('git', 'tag', '-a', f'v{ver}', '-m', f'v{ver}：{summary}')
-    sh('git', 'push', '-q', '--follow-tags')
-    print('已推上 GitHub，標籤', f'v{ver}')
+    sh('git', 'push', '-q', 'origin', 'HEAD:main')
+    print('已推上 GitHub：', f'v{ver}')
 
 if __name__ == '__main__':
     main()
