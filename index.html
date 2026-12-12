@@ -157,6 +157,13 @@ details.more summary::-webkit-details-marker{display:none}
 details.more summary::before{content:"＋ "}
 details.more[open] summary::before{content:"－ "}
 .savebar{margin-top:10px;display:flex;gap:10px}
+.rel{padding:9px 0;border-bottom:1px solid var(--rule-soft)}
+.rel-h{display:flex;align-items:baseline;gap:8px}.rel-h b{font-family:var(--num);font-feature-settings:"lnum" 1;font-size:15px}
+.rel-d{margin-left:auto;font-size:12px;color:var(--ink-3);white-space:nowrap}
+.rel-now{font-size:11px;color:var(--plus);border:1px solid var(--plus);border-radius:999px;padding:0 6px}
+.rel-s{font-size:13px;color:var(--ink-2);line-height:1.55;margin-top:2px}
+.rel-b{font-size:11px;color:#9A6B1F;margin-top:2px}
+.rel.now .rel-s{color:var(--ink)}
 .bs-note{margin-top:10px;border:1px dashed var(--ink-3);border-radius:var(--r-md);padding:7px 10px;font-size:12px;color:var(--ink-2)}
 .bs-row{margin-top:8px;padding:8px;border:1px solid var(--rule);border-radius:var(--r-md);background:var(--card);display:grid;gap:6px}
 .bs-top{display:flex;gap:6px;align-items:center}.bs-top .bs-n{flex:1;min-width:0}
@@ -457,8 +464,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="77cd4f32">
-<meta name="app-release" content="1.16.1">
+<meta name="app-version" content="14cc7c0f">
+<meta name="app-release" content="1.17.0">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -895,22 +902,8 @@ function tplPlan(t){
 /* ---------- 基本費明細：每月固定「基本費」包含哪些項目。存在 Settings「基本費明細」（JSON：[{n 名稱, a 金額, c 幣別, p 支付方式}]） */
 const BASIC_SUB = '訂閱服務費', BASIC_GEN = '一般';
 const SUB_RE = /icloud|office|microsoft|spotify|dropbox|linkedin|claude|chatgpt|openai|macromicro|財經m平方|netflix|youtube|disney|notion|訂閱|會員/i;
-const BASIC_DEFAULT = [
-  ['台灣的國民年金', 1200, 'TWD', '中國信託自動扣款'],
-  ['中華電信（599＋中國漫遊1688）', 465, 'CNY', '兆豐自動扣款'],
-  ['中國移動話費', 160, 'CNY', '需自行匯款'],
-  ['電費水費燃氣費', 700, 'CNY', '需自行匯款'],
-  ['Apple iCloud（US, CN）', 650, 'TWD', '招商銀行扣款'],
-  ['世界展望會捐款', 4000, 'TWD', 'O-bank every 5th'],
-  ['Microsoft Office（family plan）', 320, 'TWD', 'Paypal（Pionex Card）'],
-  ['Spotify（family plan）', 240, 'TWD', 'Paypal（Pionex Card）'],
-  ['Dropbox（Plus plan）', 427, 'TWD', 'Paypal（Pionex Card）'],
-  ['LinkedIn Premium', 660, 'TWD', 'Pionex Card'],
-  ['Claude 訂閱', 20, 'USD', 'Pionex Card'],
-  ['ChatGPT', 20, 'USD', 'Ether.fi'],
-  ['MacroMicro', 900, 'TWD', 'Ether.fi'],
-  ['Ting台灣手機繳費', 199, 'TWD', '兆豐銀行信用卡'],
-].map(([n, a, c, p]) => ({n, a, c, p, g: SUB_RE.test(n) ? BASIC_SUB : BASIC_GEN}));
+/* 公開的程式碼裡不放個人清單：基本費明細只存在自己的試算表（Settings「基本費明細」） */
+const BASIC_DEFAULT = [].map(([n, a, c, p]) => ({n, a, c, p, g: SUB_RE.test(n) ? BASIC_SUB : BASIC_GEN}));
 const isBasicTpl = t => /基本費/.test((t.key || '') + (t.label || ''));
 function basicItems(){
   try { const v = JSON.parse(S.settings['基本費明細'] || ''); if (!Array.isArray(v)) return null;
@@ -924,11 +917,11 @@ const CUR_SIGN = {CNY:'¥', TWD:'NT$', USD:'US$'};
 function openBasicEditor(){
   const saved = basicItems();
   let list = (saved || BASIC_DEFAULT).map(x => ({n: x.n || '', a: x.a == null ? '' : String(x.a), c: x.c || 'CNY', p: x.p || '', g: x.g || BASIC_GEN}));
-  const extraGroups = new Set();   // 新增了但還沒有項目的類別
+  const extraGroups = new Set(list.length ? [] : [BASIC_GEN, BASIC_SUB]);   // 新增了但還沒有項目的類別（全空時先給兩個預設類別）
   const num = v => { const x = parseFloat(String(v).replace(/[,，\s]/g, '')); return isFinite(x) ? x : NaN; };
   openSheet(`<h3>基本費明細</h3>
     <div class="tiny muted">每月按「基本費」帶入時，金額會用這裡的合計（依當天匯率換成人民幣）；記之前仍可手動改。</div>
-    ${saved ? '' : '<div class="bs-note">已先填入你提供的清單，按「儲存」後才會套用。</div>'}
+    ${saved ? '' : '<div class="bs-note">還沒有存過明細：在下面各類別新增項目，按「儲存」後才會套用。</div>'}
     <div id="bsList"></div>
     <button class="btn ghost block" id="bsAdd" style="margin-top:12px">＋ 新增類別</button>
     <div class="bs-sum" id="bsSum"></div>
@@ -980,6 +973,27 @@ function openBasicEditor(){
       const json = JSON.stringify(out), tot = Math.round(basicTotal(out, 'CNY'));
       S.settings['基本費明細'] = json; closeSheet(); remountForms();
       try { await call('api_saveSettings', {'基本費明細': json}); toast(`基本費明細已儲存，下次帶入 ${fmt(tot, 'CNY')}`); } catch(e){ fail(e); }
+    };
+    paint();
+  });
+}
+
+/* ---------- 版本紀錄（releases.json，由 tools/release.py 發版時更新） */
+async function openReleases(){
+  const cur = (document.querySelector('meta[name=app-release]') || {}).content || '';
+  openSheet(`<h3>版本紀錄</h3><div class="tiny muted">目前使用 ${cur ? 'v' + esc(cur) : '—'}。想回到某一版，跟 Claude 說「回到 v1.x.x」。</div><div id="relList"><div class="empty">讀取中…</div></div>`, async body => {
+    let rel = null;
+    try { rel = await (await fetch('./releases.json?_=' + Date.now(), {cache:'no-store'})).json(); }
+    catch(e){ try { const c = await caches.match('./releases.json', {ignoreSearch:true}); if (c) rel = await c.json(); } catch(e2){} }
+    const box = $('#relList', body); if (!box) return;
+    if (!Array.isArray(rel) || !rel.length){ box.innerHTML = '<div class="empty">讀不到版本紀錄（需要連網）。</div>'; return; }
+    let shown = 20;
+    const paint = () => {
+      box.innerHTML = rel.slice(0, shown).map(r => `<div class="rel${r.version === cur ? ' now' : ''}">
+          <div class="rel-h"><b>v${esc(r.version)}</b>${r.version === cur ? '<span class="rel-now">目前使用中</span>' : ''}<span class="rel-d">${esc(r.date)}</span></div>
+          <div class="rel-s">${esc(r.summary)}</div>${r.backend ? `<div class="rel-b">需要更新後端：${esc(r.backend)}</div>` : ''}</div>`).join('')
+        + (rel.length > shown ? `<div style="text-align:center;margin:12px 0"><button class="btn ghost" id="relMore">顯示更早的版本（還有 ${rel.length - shown} 個）</button></div>` : '');
+      const m = $('#relMore', body); if (m) m.onclick = () => { shown = rel.length; paint(); };
     };
     paint();
   });
@@ -1379,7 +1393,7 @@ function parseLocal(text){
     for (const [re, d] of DATE_WORDS) if (re.test(seg)){ date = shiftDay(S.today, d); seg = seg.replace(re, ' '); break; }
     const md = seg.match(/(\d{1,2})\s*[\/月]\s*(\d{1,2})\s*[日號]?/); if (md && +md[1] <= 12 && +md[2] <= 31){ date = S.today.slice(0, 4) + '-' + String(+md[1]).padStart(2, '0') + '-' + String(+md[2]).padStart(2, '0'); seg = seg.replace(md[0], ' '); }
     let cur = 'CNY';
-    if (/台幣|臺幣|NT\$?|TWD/i.test(seg)) cur = 'TWD'; else if (/美金|美元|USD|US\$/i.test(seg)) cur = 'USD';   // 單獨的 $ 當人民幣（上海鍵盤常打成 $）
+    if (/台幣|臺幣|NT\$?|TWD/i.test(seg)) cur = 'TWD'; else if (/美金|美元|USD|US\$/i.test(seg)) cur = 'USD';   // 單獨的 $ 當人民幣（中文鍵盤常把 ¥ 打成 $）
     let amount = NaN, m = seg.match(/(\d+(?:\.\d+)?)\s*(?:塊錢|塊|元|rmb|人民幣|台幣|臺幣|美金|美元|usd|twd|cny|nt\$?|¥|\$)?/i);
     if (m){ amount = parseFloat(m[1]); seg = seg.replace(m[0], ' '); }
     else { const c = seg.match(/([零一二兩两三四五六七八九十百千]{1,6})\s*(?:塊錢|塊|元)/); if (c){ amount = cnToNum(c[1]); seg = seg.replace(c[0], ' '); } }
@@ -1738,18 +1752,16 @@ function drawCats(X){
 /* =====================================================================
  *  年度預算
  * ===================================================================== */
+/* 沒有任何年度預算時的空白範本：只有結構與對應分類，金額由使用者自己填（公開的程式碼不放個人數字） */
 const DEFAULT_BUDGET = [
-  {group:'生活費', name:'吃飯', amount:4500, period:'月', map:'餐飲/早餐,餐飲/午餐,餐飲/晚餐,餐飲/咖啡茶飲,餐飲/買菜零食'},
-  {group:'生活費', name:'交通', amount:3000, period:'月', map:'交通'},
-  {group:'生活費', name:'聚會', amount:2500, period:'月', map:'餐飲/聚餐請客,旅遊娛樂/演出展覽,旅遊娛樂/電影遊戲'},
-  {group:'生活費', name:'小購物', amount:1500, period:'月', map:'購物/服飾鞋包,購物/配件眼鏡,購物/其他購物,居住/日用品'},
-  {group:'生活費', name:'教練', amount:3000, period:'月', map:'健康/健身運動'},
-  {group:'生活費', name:'社保(扣除醫保、公積金)', amount:2500, period:'月', map:'稅保', fixed:true},
-  {group:'生活費', name:'靈活雜費', amount:5000, period:'月', map:'*'},
-  {group:'房租水電', name:'房租水電', amount:16000, period:'月', map:'居住/房租,居住/水電網話費,居住/物業', fixed:true},
-  {group:'給Ting', name:'給Ting', amount:35000, period:'月', map:'家庭人情/家用生活費', fixed:true},
-  {group:'旅行', name:'旅行', amount:130000, period:'年', map:'旅遊娛樂'},
-  {group:'機動費用', name:'機動費用', amount:26000, period:'年', map:'購物/3C數碼,居住/家具家電,居住/搬家,健康/牙科,健康/健檢'},
+  {group:'生活費', name:'吃飯', amount:0, period:'月', map:'餐飲/早餐,餐飲/午餐,餐飲/晚餐,餐飲/咖啡茶飲,餐飲/買菜零食'},
+  {group:'生活費', name:'交通', amount:0, period:'月', map:'交通'},
+  {group:'生活費', name:'聚會', amount:0, period:'月', map:'餐飲/聚餐請客,旅遊娛樂/演出展覽,旅遊娛樂/電影遊戲'},
+  {group:'生活費', name:'小購物', amount:0, period:'月', map:'購物/服飾鞋包,購物/配件眼鏡,購物/其他購物,居住/日用品'},
+  {group:'生活費', name:'靈活雜費', amount:0, period:'月', map:'*'},
+  {group:'居住', name:'房租水電', amount:0, period:'月', map:'居住/房租,居住/水電網話費,居住/物業', fixed:true},
+  {group:'旅行', name:'旅行', amount:0, period:'年', map:'旅遊娛樂'},
+  {group:'機動費用', name:'機動費用', amount:0, period:'年', map:'購物/3C數碼,居住/家具家電,居住/搬家,健康/牙科,健康/健檢'},
 ];
 S.bud = {view:'y'};
 const budTokens = map => String(map || '').split(/[,，、]/).map(t => t.trim()).filter(Boolean)
@@ -1791,7 +1803,7 @@ function computeBudget(year, view){
   const doneMonths = Math.min(12, monthsBetween(ym(fs), curM));   // 年度內已經「過完」的月份數（不含本月）
   const rows = lines.filter(l => view === 'y' || l.period === '月').map(l => {
     const budget = toDisp(view === 'y' && l.period === '月' ? l.amount * 12 : l.amount, l.cur), actual = act.get(l);
-    // 正常進度一律按天數算；只有每月固定開銷（房租、給Ting、社保）按「實際該付的時點」：
+    // 正常進度一律按天數算；只有每月固定開銷（房租、家用、保險這類）按「實際該付的時點」：
     // 過完的月份算整月預算，本月算到已付的金額為止（還沒付就是 0），不會月初就把整個月的固定開銷算成應花
     const mFix = l.fixed && l.period === '月' ? toDisp(l.amount, l.cur) : 0;
     const expected = !live ? null : l.fixed ? (view === 'm' ? null : mFix ? mFix * doneMonths + Math.min(mFix, actNow.get(l)) : budget * pace) : budget * pace;
@@ -2209,8 +2221,8 @@ function openSettings(){
       <button class="linkbtn" id="srate">立即更新匯率</button></div>
     <div class="sec" style="margin-top:18px"><h3>連線與同步</h3>
       <dl class="kv"><dt>狀態</dt><dd id="syncState"></dd><dt>上次同步</dt><dd>${esc(Net.lastSync || '—')}</dd><dt>App 版本</dt><dd>${(() => { const m = n => (document.querySelector(`meta[name=${n}]`) || {}).content || ''; const r = m('app-release'), b = m('app-version');
-        return (r ? 'v' + esc(r) + `<span class="muted">（${esc(b)}）</span>` : esc(b || '—')) + '　<a href="https://github.com/hamunism-ux/Personal-Ledger/blob/main/CHANGELOG.md" target="_blank" rel="noopener">更新紀錄</a>'; })()}</dd></dl>
-      <button class="linkbtn" id="sconn">修改連線設定</button>　<button class="linkbtn" id="ssyncnow">立即同步</button>　<button class="linkbtn" id="supdate">檢查更新</button></div>
+        return r ? 'v' + esc(r) + `<span class="muted">（${esc(b)}）</span>` : esc(b || '—'); })()}</dd></dl>
+      <button class="linkbtn" id="sconn">修改連線設定</button>　<button class="linkbtn" id="ssyncnow">立即同步</button>　<button class="linkbtn" id="supdate">檢查更新</button>　<button class="linkbtn" id="sreleases">查看版本紀錄</button></div>
     <div class="sec" style="margin-top:18px" id="shareSec"><h3>分享給家人看</h3>
       <div class="tiny muted">產生一條連結，對方打開只會看到「統計」這一頁（支出與預算），不能記帳、不能修改。</div>
       <button class="linkbtn" id="sshare">分享檢視連結</button>　<button class="linkbtn" id="sshareNew">換一條新的（舊的失效）</button>
@@ -2231,6 +2243,7 @@ function openSettings(){
     };
     $('#sreload', body).onclick = () => { closeSheet(); boot(true); };
     $('#sbasic', body).onclick = () => openBasicEditor();
+    $('#sreleases', body).onclick = () => openReleases();
     $('#syncState', body).textContent = Net.outbox.length ? `${Net.outbox.length} 筆待同步` : (Net.lastErr ? '上次同步失敗：' + Net.lastErr : '已同步');
     $('#sconn', body).onclick = () => openConnect(false);
     const shareLink = async reset => {
