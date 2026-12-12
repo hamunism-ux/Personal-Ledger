@@ -81,7 +81,7 @@ h2.vt{font-family:var(--serif);font-weight:700;font-size:19px;margin:6px 0 12px;
 .seg.type button[data-v="補貼"][aria-pressed="true"]{background:var(--plus)}
 .chip{border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:4px 11px;font-size:13px;color:var(--ink);white-space:nowrap}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.chips{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}.chips>*{flex:none}
 .chips::-webkit-scrollbar{display:none}
 .chip.tpl{border-color:var(--ink-2);font-weight:500}
 .chip.tpl .ok{color:var(--plus);margin-left:5px;font-size:12px;font-weight:400}
@@ -167,7 +167,7 @@ details.more[open] summary::before{content:"－ "}
 .bs-a{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;text-align:right}
 .bs-sum{margin-top:14px;padding:10px 2px 4px;border-top:1px solid var(--ink)}
 .bs-l{font-size:12px;color:var(--ink-2)}.bs-v{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:26px;font-weight:500;line-height:1.2}
-.tplbasic{font-size:12px;margin-left:4px;align-self:center}
+.tplbasic{flex:none;white-space:nowrap;font-size:12px}.tplbasic[hidden]{display:none}
 body.agent #basicSec, body.agent .tplbasic{display:none !important}
 .savebar .btn{flex:1}
 .formerr{color:var(--seal);font-size:13px;min-height:20px;margin-top:8px}
@@ -451,7 +451,7 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="f0925303">
+<meta name="app-version" content="722e94e2">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -1075,7 +1075,7 @@ function mountForm(root, rec, {mode, onSaved}){
     <div class="field inl"><span class="flabel">日期</span>
       <div class="datebar" style="flex:1"><input class="input date" type="date"><button class="chip" data-d="0">今天</button><button class="chip" data-d="-1">昨天</button><button class="chip" data-d="-2">前天</button></div>
     </div>
-    ${mode === 'add' ? `<div class="field inl tplwrap"><span class="flabel">每月固定</span><div class="chips tpls"></div></div>` : ''}
+    ${mode === 'add' ? `<div class="field inl tplwrap"><span class="flabel">每月固定</span><div class="chips tpls"></div><button type="button" class="linkbtn tplbasic" data-basic="1" hidden>基本費明細</button></div>` : ''}
     <details class="more">
       <summary>攤提、標籤、備註</summary>
       <div class="row2 field">
@@ -1170,8 +1170,8 @@ function mountForm(root, rec, {mode, onSaved}){
     const list = S.templates.map((t, i) => ({t, i})).filter(x => x.t.type === f.type);
     wrap.hidden = !!f.project || !list.length;
     q('.tpls').innerHTML = list.map(({t, i}) => { const p = tplPlan(t);
-      return `<button class="chip tpl${p.done ? ' done' : ''}" data-t="${i}">${esc(t.label)}${p.done ? '<span class="ok">本月已記</span>' : ''}</button>`; }).join('')
-      + (list.some(x => isBasicTpl(x.t)) && !isAgentMode() ? '<button type="button" class="linkbtn tplbasic" data-basic="1">基本費明細</button>' : '');
+      return `<button class="chip tpl${p.done ? ' done' : ''}" data-t="${i}">${esc(t.label)}${p.done ? '<span class="ok">本月已記</span>' : ''}</button>`; }).join('');
+    const bl = q('.tplbasic'); if (bl) bl.hidden = !list.some(x => isBasicTpl(x.t)) || isAgentMode();
   }
   function applyTpl(t){
     const p = tplPlan(t);
