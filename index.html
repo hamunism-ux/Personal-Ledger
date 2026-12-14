@@ -464,8 +464,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="14cc7c0f">
-<meta name="app-release" content="1.17.0">
+<meta name="app-version" content="17d9bf04">
+<meta name="app-release" content="1.17.1">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -1763,7 +1763,7 @@ const DEFAULT_BUDGET = [
   {group:'旅行', name:'旅行', amount:0, period:'年', map:'旅遊娛樂'},
   {group:'機動費用', name:'機動費用', amount:0, period:'年', map:'購物/3C數碼,居住/家具家電,居住/搬家,健康/牙科,健康/健檢'},
 ];
-S.bud = {view:'y'};
+S.bud = {view:'m'};   // 預算預設看本月（使用者 2026-12-14）
 const budTokens = map => String(map || '').split(/[,，、]/).map(t => t.trim()).filter(Boolean)
   .map(t => t === '*' ? {all:true} : {cat:t.split('/')[0].trim(), sub:(t.split('/')[1] || '').trim()});
 function budLinesFor(year){ return S.budgets.filter(b => b.year === String(year)).map(b => ({...b, tokens:budTokens(b.map)})); }
@@ -2344,7 +2344,7 @@ function go(view){
   $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
   render(); window.scrollTo(0, 0);
 }
-$$('.tabs button').forEach(b => b.onclick = () => { if (b.dataset.view === 'stats') S.stats.range = fyOf(S.today); go(b.dataset.view); });   // 每次打開統計都從本年度看起
+$$('.tabs button').forEach(b => b.onclick = () => { if (b.dataset.view === 'stats'){ S.stats.range = fyOf(S.today); S.bud.view = 'm'; } go(b.dataset.view); });   // 每次打開統計都從本年度、預算「本月」看起
 $$('.curswitch button').forEach(b => b.onclick = () => { S.disp = b.dataset.cur; store.set('disp', S.disp); paintCurSwitch(); afterChange(); });
 function paintCurSwitch(){ $$('.curswitch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cur === S.disp)); }
 function render(){
