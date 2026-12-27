@@ -99,6 +99,7 @@ textarea.input{min-height:64px;resize:vertical}
 .btn.danger.armed{background:var(--seal);color:var(--card)}
 .btn.block{width:100%}
 .btn:disabled{opacity:.5}
+.bd-h:has(.bedt){display:flex;justify-content:space-between;align-items:center;padding-bottom:8px}.btn.bedt{padding:7px 16px;font-size:14px;letter-spacing:.08em}
 .linkbtn{background:none;border:0;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;padding:4px 0;font-size:13px}
 
 /* seal tile: the memorable element */
@@ -507,8 +508,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="418f7b8b">
-<meta name="app-release" content="1.21.2">
+<meta name="app-version" content="9adca222">
+<meta name="app-release" content="1.21.3">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -2105,7 +2106,7 @@ function drawBudget(){
   const year = budTarget(), curY = fyOf(S.today);
   const B = computeBudget(year, year === curY ? S.bud.view : 'y');
   if (!B){
-    el.innerHTML = `<div class="sec" style="margin-top:14px"><button class="linkbtn" id="budNew">＋ 設定 ${year} 年度預算</button></div>`;
+    el.innerHTML = `<div class="sec" style="margin-top:14px"><button class="btn block" id="budNew">＋ 設定 ${year} 年度預算</button></div>`;
     $('#budNew').onclick = () => openBudgetEditor(year);
     return;
   }
@@ -2133,7 +2134,7 @@ function drawBudget(){
       ${proj ? `<div class="note">${B.rule ? '生活費照目前速度、旅行與機動費用以整筆預算計，' : '照目前速度，'}全年約 ${fmt(proj)}，${proj > B.tb ? `會<b style="color:var(--seal)">超出</b>預算 ${fmt(proj - B.tb)}` : '守得住預算'}。</div>` : ''}
     </div>
     <div class="bdetail">
-      <div class="bd-h">各項參考</div>
+      <div class="bd-h">各項參考<button class="btn bedt" id="budEdit">調整預算</button></div>
       ${groups.map(g => {
         const h = B.hist > 0 && g.g === B.histGroup ? B.hist : 0;
         if (g.rows.length === 1 && !h && (g.rows[0].lumpy || g.rows[0].l.name === g.g)) return budLineHTML(g.g, g.rows[0].actual, g.rows[0].budget, g.rows[0].expected, g.g, g.rows[0].lumpy);
@@ -2143,8 +2144,7 @@ function drawBudget(){
       <div class="note">${view === 'm' && B.skipped.length ? `不含按年計的${B.skipped.map(l => esc(l.name)).join('、')}${B.skippedAct > 0 ? `（本月花了 ${fmt(B.skippedAct)}）` : ''}，切到「全年」看。` : ''}
         ${B.hist > 0 ? `${esc(B.histGroup)}含以前按月合併記的日常開銷 ${fmt(B.hist)}。` : ''}
         ${B.none > 0 ? `${fmt(B.none)} 沒有對應到預算項目。` : ''}
-        ${B.sub > 0 ? `補貼 ${fmt(B.sub)} 未計入。` : ''}
-        <button class="linkbtn" id="budEdit">調整預算</button></div>
+        ${B.sub > 0 ? `補貼 ${fmt(B.sub)} 未計入。` : ''}</div>
     </div>
   </div>`;
   $$('#budView button').forEach(b => b.onclick = () => { S.bud.view = b.dataset.v; drawBudget(); });
