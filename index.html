@@ -92,7 +92,19 @@ h2.vt{font-family:var(--serif);font-weight:700;font-size:19px;margin:6px 0 12px;
 .input,select.input,textarea.input{width:100%;background:var(--card);border:1px solid var(--rule);border-radius:var(--r-md);padding:8px 11px;font-size:15px;min-height:40px}
 textarea.input{min-height:64px;resize:vertical}
 .input:focus{border-color:var(--ink-2);outline:none}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.row2>div>label{display:block;font-size:13px;color:var(--ink-2);margin-bottom:4px;letter-spacing:.04em}
+/* iPhone 的日期欄有自己的最小寬度，會撐出畫面：關掉原生外觀就會照欄寬 */
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}
+.sg{margin-top:20px}.sg h4{display:flex;align-items:baseline;gap:10px;margin:0 2px 6px;font-size:13px;font-weight:500;color:var(--ink-2);letter-spacing:.04em}.sg h4 .linkbtn{margin-left:auto;padding:0}.sg h4 .tiny{font-weight:400;letter-spacing:0}
+.sgb{background:var(--card);border:1px solid var(--rule);border-radius:var(--r-md);padding:0 12px}
+.sr{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:6px 0;background:none;border:0;border-bottom:1px solid var(--rule-soft);text-align:left;color:var(--ink);font-family:inherit;font-size:15px}.sr:last-child{border-bottom:0}
+.sr-l{flex:none;max-width:68%}.sr-l small{display:block;font-size:12px;color:var(--ink-3);margin-top:1px}
+.sr-r{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:12px;color:var(--ink-2);font-size:14px;text-align:right}.sr-r b{font-weight:500;font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:16px;white-space:nowrap}
+.sr.nav::after{content:"";flex:none;width:7px;height:7px;margin:0 2px 0 -2px;border-right:1.5px solid var(--ink-3);border-bottom:1.5px solid var(--ink-3);transform:rotate(-45deg)}
+.sr .linkbtn{flex:none;white-space:nowrap;padding:8px 0}.sr .linkbtn.armed{color:var(--seal)}
+.sr-r select,.sr-r input{-webkit-appearance:none;appearance:none;border:0;border-radius:999px;background:var(--sel);color:var(--ink);font-family:inherit;font-size:15px;min-height:34px;padding:4px 14px;text-align:center;text-align-last:center}.sr-r select+select{margin-left:-6px}
+.sr-r #sbig{width:5.4em}.sr-u{margin-right:-6px}.sr-r input:focus,.sr-r select:focus{outline:1.5px solid var(--ink-2)}
+#snote{background:var(--card)}
 .btn{border:1px solid var(--ink);background:var(--ink);color:var(--card);border-radius:var(--r-md);padding:11px 18px;font-size:15px;font-family:var(--serif);letter-spacing:.12em}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
 .btn.soft{background:var(--sel);color:var(--ink);border-color:var(--rule);font-weight:600}
@@ -180,7 +192,7 @@ details.more[open] summary::before{content:"－ "}
 .tplh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.tplh .flabel{margin:0;padding-left:2px}
 .tplwrap .chips{flex-wrap:wrap;overflow:visible;padding:0}
 .btn.tplbasic{flex:none;white-space:nowrap;padding:6px 13px;font-size:13px;letter-spacing:.04em}.tplbasic[hidden]{display:none}
-body.agent #basicSec, body.agent .tplbasic{display:none !important}
+body.agent .tplbasic{display:none !important}
 .savebar .btn{flex:1}
 .formerr{color:var(--seal);font-size:13px;min-height:20px;margin-top:8px}
 .todaybox{margin-top:22px}
@@ -248,7 +260,7 @@ body.agent #basicSec, body.agent .tplbasic{display:none !important}
 .attrban b{white-space:nowrap}
 .rec .tag.pend{border-color:#B8862E;color:#8A6420}.rec .tag.trip{border-color:#9A5B34;color:#9A5B34}
 .btn:disabled{opacity:.5}
-body.agent #attrSec, body.agent #devSec{display:none !important}
+body.agent .noagent{display:none !important}
 .prow2 .x{background:none;border:0;color:var(--ink-3);font-size:18px;padding:0 2px;line-height:1}
 .aipreview .pact{display:flex;gap:8px;margin-top:8px;align-items:center}
 .aipreview .pact .btn{flex:1;padding:9px 12px;font-size:14px}
@@ -496,7 +508,7 @@ table.ytab{width:100%;border-collapse:collapse;font-size:13px}
 .askrow textarea{flex:1;min-height:42px;max-height:120px;resize:none}
 .askrow .btn{padding:10px 16px}
 .brand small.pending{color:#E8C27A;opacity:1}.brand small.busy{opacity:.9}
-body.agent .del, body.agent #budEdit, body.agent #budNew, body.agent #newPrj, body.agent #pedit, body.agent #ssave, body.agent #srate, body.agent .askbar, body.agent #shareSec{display:none !important}
+body.agent .del, body.agent #budEdit, body.agent #budNew, body.agent #newPrj, body.agent #pedit, body.agent #srate, body.agent .askbar{display:none !important}
 body.viewer .tabs, body.viewer .askbar, body.viewer #btnSettings, body.viewer #budEdit, body.viewer #budNew{display:none !important}
 body.viewer{padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
 body.viewer .rec, body.viewer .catrow{pointer-events:none}
@@ -506,8 +518,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="707c6f11">
-<meta name="app-release" content="1.23.1">
+<meta name="app-version" content="d9f9ddf1">
+<meta name="app-release" content="1.24.0">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -2659,69 +2671,76 @@ function budgetDigest(){
  *  Settings
  * ===================================================================== */
 function openSettings(){
-  const s = S.settings;
+  const s = S.settings, meta = n => (document.querySelector(`meta[name=${n}]`) || {}).content || '';
+  const opts = (list, on) => list.map(([v, t]) => `<option value="${v}"${String(v) === String(on) ? ' selected' : ''}>${t}</option>`).join('');
+  const row = (label, right, small) => `<div class="sr"><span class="sr-l">${label}${small ? `<small>${small}</small>` : ''}</span><span class="sr-r">${right}</span></div>`;
+  const nav = (id, label, val, small) => `<button type="button" class="sr nav" id="${id}"><span class="sr-l">${label}${small ? `<small>${small}</small>` : ''}</span><span class="sr-r">${val || ''}</span></button>`;
+  const act = (id, t) => `<button type="button" class="linkbtn" id="${id}">${t}</button>`;
+  const MODE = {'當月匯率':'每筆用發生當月的匯率', '最新匯率':'全部用今天的匯率'};
+  const fee = basicItems() || [], ver = meta('app-release') ? 'v' + meta('app-release') : meta('app-version') || '—';
   openSheet(`<h3>設定</h3>
-    <div class="row2 field">
-      <div><label>記帳預設幣別</label><select class="input" id="sdef">${['CNY','TWD','USD'].map(c => `<option${c === (s['預設幣別'] || 'CNY') ? ' selected' : ''}>${c}</option>`).join('')}</select></div>
-      <div><label>換算方式</label><select class="input" id="smode">${['當月匯率','最新匯率'].map(c => `<option${c === (s['換算方式'] || '當月匯率') ? ' selected' : ''}>${c}</option>`).join('')}</select></div>
-    </div>
-    <div class="tiny muted" style="margin-top:4px">當月匯率：每筆按發生月份的匯率換算，歷史數字不會隨匯率波動。最新匯率：全部按今天的匯率換算。</div>
-    <div class="field"><label>統計起始日（計算日均的起點）</label><input class="input" type="date" id="sstart" value="${esc(s['統計起始日'] || '2017-03-27')}"></div>
-    <div class="field"><label>年度起始日（每年從這天起算一個年度）</label><div class="row2">
-      <select class="input" id="sfm" aria-label="月">${ZH_MONTH.map((_, i) => `<option value="${i + 1}"${i + 1 === +fyMD().slice(0, 2) ? ' selected' : ''}>${i + 1} 月</option>`).join('')}</select>
-      <select class="input" id="sfd" aria-label="日">${Array.from({length:28}, (_, i) => `<option value="${i + 1}"${i + 1 === +fyMD().slice(3) ? ' selected' : ''}>${i + 1} 日</option>`).join('')}</select></div></div>
-    ${attrReady() ? `<div class="sec" style="margin-top:18px" id="attrSec"><h3>預算歸屬</h3>
-      <div class="tiny muted">${ruleFrom() ? `新規則已啟用（${esc(ruleFrom())} 年度起）：旅程算旅行，大額先問你，其餘照分類。` : '新規則試算中，統計還是照舊規則。'}</div>
-      <div class="row2 field"><div><label>大額門檻（人民幣）</label><input class="input" id="sbig" inputmode="numeric" value="${bigLimit()}"></div><div></div></div>
-      ${ruleFrom() ? '' : '<button class="linkbtn" id="strial">查看試算結果</button>　'}<button class="linkbtn" id="strips">旅程</button>${ruleFrom() ? '　<button class="linkbtn" id="sruleoff">切回舊規則</button>' : ''}</div>` : ''}
-    <div class="sec" style="margin-top:18px" id="basicSec"><h3>基本費明細</h3>
-      <div class="tiny muted">${(() => { const b = basicItems(); return b && b.length ? `${b.length} 項，每月約 ${fmt(Math.round(basicTotal(b, 'CNY')), 'CNY')}（依今天匯率）${basicGroups(b).length > 1 ? '<br>' + basicGroups(b).map(o => `${esc(o.g)} ${o.n} 項 ${fmt(Math.round(o.v), 'CNY')}`).join('　') : ''}` : '尚未設定：每月固定「基本費」會沿用上個月記的金額。'; })()}</div>
-      <button class="btn soft bedt" id="sbasic" style="margin-top:8px">編輯基本費明細</button></div>
-    <div class="sec" style="margin-top:18px"><h3>最新匯率</h3>
-      <dl class="kv"><dt>1 USD</dt><dd>${(+LATEST.CNY).toFixed(4)} CNY　${(+LATEST.TWD).toFixed(3)} TWD</dd><dt>1 CNY</dt><dd>${(LATEST.TWD / LATEST.CNY).toFixed(3)} TWD</dd><dt>更新於</dt><dd>${esc(s['匯率更新時間'] || '—')}</dd></dl>
-      <button class="linkbtn" id="srate">立即更新匯率</button></div>
-    <div class="sec" style="margin-top:18px"><h3>連線與同步</h3>
-      <dl class="kv"><dt>狀態</dt><dd id="syncState"></dd><dt>上次同步</dt><dd>${esc(Net.lastSync || '—')}</dd><dt>App 版本</dt><dd>${(() => { const m = n => (document.querySelector(`meta[name=${n}]`) || {}).content || ''; const r = m('app-release'), b = m('app-version');
-        return r ? 'v' + esc(r) + `<span class="muted">（${esc(b)}）</span>` : esc(b || '—'); })()}</dd></dl>
-      <button class="linkbtn" id="sconn">修改連線設定</button>　<button class="linkbtn" id="ssyncnow">立即同步</button>　<button class="linkbtn" id="supdate">檢查更新</button>　<button class="linkbtn" id="sreleases">查看版本紀錄</button></div>
-    <div class="sec" style="margin-top:18px" id="shareSec"><h3>分享給家人看</h3>
-      <div class="tiny muted">產生一條連結，對方打開只會看到「統計」這一頁（支出與預算），不能記帳、不能修改。</div>
-      <button class="linkbtn" id="sshare">分享檢視連結</button>　<button class="linkbtn" id="sshareNew">換一條新的（舊的失效）</button>
-      <div class="tiny muted" id="sshareMsg" style="margin-top:4px;word-break:break-all"></div></div>
-    <div class="sec" style="margin-top:18px" id="devSec"><h3>開發備註</h3>
-      <div class="tiny muted">想改的地方、想到的點子先記在這裡，會存進試算表。要請 Claude 做的時候，按「複製」貼給它。</div>
-      <textarea class="input" id="snote" rows="5" placeholder="例如：統計頁想加……" style="margin-top:6px">${esc(s['開發備註'] || '')}</textarea>
-      <button class="linkbtn" id="snoteSave">儲存備註</button>　<button class="linkbtn" id="snoteCopy">複製</button><span class="tiny muted" id="snoteMsg" style="margin-left:10px"></span></div>
-    <p class="tiny muted" style="margin-top:14px">分類、印章字和顏色在試算表的 Categories 分頁修改；改完後按下方「重新載入」。</p>
-    <div class="savebar"><button class="btn ghost" id="sreload">重新載入</button><button class="btn" id="ssave">儲存設定</button></div>`, body => {
-    $('#ssave', body).onclick = async () => {
-      const o = {'預設幣別':$('#sdef', body).value, '換算方式':$('#smode', body).value, '統計起始日':$('#sstart', body).value,
-        '年度起始':String($('#sfm', body).value).padStart(2, '0') + '-' + String($('#sfd', body).value).padStart(2, '0')};
-      const bl = $('#sbig', body), bn = bl ? Math.round(parseAmount(bl.value)) : 0; if (bn > 0 && bn !== bigLimit()) o['大額門檻'] = String(bn);
-      if (store.get('devDraft', null) != null){ o['開發備註'] = $('#snote', body).value; }
-      Object.assign(S.settings, o); S.stats.range = fyOf(S.today); S.list.year = '';
-      closeSheet(); remountForms(); afterChange();
-      try { await call('api_saveSettings', o); if (o['開發備註'] != null && store.get('devDraft', null) === o['開發備註']) store.set('devDraft', null); toast('設定已儲存'); } catch(e){ fail(e); }
-    };
+    <div class="sg noagent" id="attrSec"><h4>預算</h4><div class="sgb" id="basicSec">
+      ${nav('sbasic', '基本費明細', fee.length ? `${fee.length} 項　${fmt(Math.round(basicTotal(fee, 'CNY')), 'CNY')}` : '未設定')}
+      ${attrReady() ? nav('strips', '旅程', S.trips.length ? `${S.trips.length} 趟` : '')
+        + row('大額門檻', `<span class="sr-u">¥</span><input id="sbig" inputmode="numeric" aria-label="大額門檻（人民幣）" value="${bigLimit().toLocaleString('en-US')}">`, '單筆滿這個金額，會問你算哪一項')
+        + (ruleFrom() ? row('預算歸屬', act('sruleoff', '切回舊規則'), `${esc(ruleFrom())} 年度起用新規則`) : nav('strial', '預算歸屬', '查看試算', '新規則試算中')) : ''}</div></div>
+    <div class="sg noagent"><h4>計算方式</h4><div class="sgb">
+      ${row('預設幣別', `<select id="sdef" aria-label="預設幣別">${opts([['CNY','人民幣'],['TWD','台幣'],['USD','美元']], s['預設幣別'] || 'CNY')}</select>`)}
+      ${row('匯率換算', `<select id="smode" aria-label="匯率換算">${opts(Object.keys(MODE).map(k => [k, k]), s['換算方式'] || '當月匯率')}</select>`, `<span id="smodeNote">${MODE[s['換算方式'] || '當月匯率'] || ''}</span>`)}
+      ${row('年度起始日', `<select id="sfm" aria-label="月">${opts(ZH_MONTH.map((_, i) => [i + 1, `${i + 1} 月`]), +fyMD().slice(0, 2))}</select><select id="sfd" aria-label="日">${opts(Array.from({length:28}, (_, i) => [i + 1, `${i + 1} 日`]), +fyMD().slice(3))}</select>`)}
+      ${row('統計起始日', `<input type="date" id="sstart" aria-label="統計起始日" value="${esc(s['統計起始日'] || '2017-03-27')}">`)}</div></div>
+    <div class="sg"><h4>匯率</h4><div class="sgb">
+      ${row('1 美元', `<b>¥ ${(+LATEST.CNY).toFixed(4)}</b><b>NT$ ${(+LATEST.TWD).toFixed(3)}</b>`)}
+      ${row('1 人民幣', `<b>NT$ ${(LATEST.TWD / LATEST.CNY).toFixed(3)}</b>`)}
+      ${row('更新時間', `${esc(String(s['匯率更新時間'] || '—').slice(5).replace('-', '/'))}${act('srate', '更新')}`)}</div></div>
+    <div class="sg noagent" id="devSec"><h4>開發備註<span class="tiny muted" id="snoteMsg"></span>${act('snoteCopy', '複製')}</h4>
+      <textarea class="input" id="snote" rows="4" aria-label="開發備註">${esc(s['開發備註'] || '')}</textarea></div>
+    <div class="sg noagent" id="shareSec"><h4>分享</h4><div class="sgb">
+      ${nav('sshare', '分享給家人看', '', '對方只能看統計頁，不能修改')}
+      ${row('更換連結', act('sshareNew', '換新的'), '舊連結會失效')}</div>
+      <div class="tiny muted" id="sshareMsg" style="margin-top:6px;word-break:break-all"></div></div>
+    <div class="sg"><h4>系統</h4><div class="sgb">
+      ${row('同步', `<span id="syncState"></span>${act('ssyncnow', '立即同步')}`)}
+      ${row('App 版本', `${esc(ver)}${act('supdate', '檢查更新')}`)}
+      ${nav('sreleases', '版本紀錄')}
+      ${nav('sconn', '連線設定')}
+      ${nav('sreload', '重新載入資料', '', '在試算表改過分類之後按這個')}</div></div>`, body => {
+    /* 改了就存，不用再按儲存；存不成功就改回原本的值 */
+    const ctl = () => { const q = S.settings; $('#sdef', body).value = q['預設幣別'] || 'CNY'; $('#smode', body).value = q['換算方式'] || '當月匯率'; $('#smodeNote', body).textContent = MODE[$('#smode', body).value] || '';
+      $('#sfm', body).value = +fyMD().slice(0, 2); $('#sfd', body).value = +fyMD().slice(3); $('#sstart', body).value = q['統計起始日'] || '2017-03-27'; const b = $('#sbig', body); if (b) b.value = bigLimit().toLocaleString('en-US'); };
+    let chain = Promise.resolve();
+    const put = o => { chain = chain.then(async () => {
+      const old = {}; Object.keys(o).forEach(k => { old[k] = S.settings[k]; });
+      const apply = v => { Object.keys(v).forEach(k => { if (v[k] === undefined) delete S.settings[k]; else S.settings[k] = v[k]; });
+        if ('年度起始' in o){ S.stats.range = fyOf(S.today); S.list.year = ''; } if ('年度起始' in o || '預設幣別' in o) remountForms(); afterChange(); ctl(); };
+      apply(o);
+      try { await call('api_saveSettings', o); toast('已儲存'); } catch(e){ apply(old); fail(e); } }); };
+    $('#sdef', body).onchange = e => put({'預設幣別': e.target.value});
+    $('#smode', body).onchange = e => put({'換算方式': e.target.value});
+    $('#sfm', body).onchange = $('#sfd', body).onchange = () => put({'年度起始': String($('#sfm', body).value).padStart(2, '0') + '-' + String($('#sfd', body).value).padStart(2, '0')});
+    $('#sstart', body).onblur = e => { const v = e.target.value; if (!v) ctl(); else if (v !== (S.settings['統計起始日'] || '2017-03-27')) put({'統計起始日': v}); };
+    { const b = $('#sbig', body); if (b) b.onchange = () => { const n = Math.round(parseAmount(b.value)); if (n > 0 && n !== bigLimit()) put({'大額門檻': String(n)}); else ctl(); }; }
     $('#srate', body).onclick = async e => {
-      e.target.textContent = '更新中……';
+      e.target.textContent = '更新中…';
       try { const r = await call('api_refreshRates', true); S.rates = r.rates; S.settings = r.settings; buildRates(); closeSheet(); afterChange(); toast('匯率已更新'); }
-      catch(err){ e.target.textContent = '立即更新匯率'; fail(err); }
+      catch(err){ e.target.textContent = '更新'; fail(err); }
     };
     $('#sreload', body).onclick = () => { closeSheet(); boot(true); };
     $('#sbasic', body).onclick = () => openBasicEditor();
+    const arm = (b, t) => { if (b.classList.contains('armed')) return true; b.classList.add('armed'); b.textContent = t; return false; };
     { const a = $('#strial', body), b = $('#strips', body), c = $('#sruleoff', body);
       if (a) a.onclick = () => openTrial(); if (b) b.onclick = () => openTrips();
-      if (c) c.onclick = async () => { if (!c.classList.contains('armed')){ c.classList.add('armed'); c.textContent = '再按一次切回舊規則'; return; }
-        c.textContent = '切換中…'; try { await switchRule(false); closeSheet(); toast('已切回舊規則；你選過的歸屬和旅程都還留著'); } catch(e){ c.textContent = '切回舊規則'; fail(e); } }; }
+      if (c) c.onclick = async () => { if (!arm(c, '再按一次切回')) return;
+        c.textContent = '切換中…'; try { await switchRule(false); closeSheet(); toast('已切回舊規則；你選過的歸屬和旅程都還留著'); } catch(e){ c.textContent = '切回舊規則'; c.classList.remove('armed'); fail(e); } }; }
     $('#sreleases', body).onclick = () => openReleases();
-    { const ta = $('#snote', body), msg = $('#snoteMsg', body), saved = () => String(S.settings['開發備註'] || '');
-      const draft = store.get('devDraft', null); if (draft != null && draft !== saved()){ ta.value = draft; msg.textContent = '有還沒儲存的內容'; }
-      ta.oninput = () => { store.set('devDraft', ta.value); msg.textContent = '還沒儲存'; };   // 打到一半關掉也不會不見
-      $('#snoteSave', body).onclick = async () => { const v = ta.value; msg.textContent = '儲存中…';
-        try { S.settings = await call('api_saveSettings', {'開發備註': v}); if (ta.value === v) store.set('devDraft', null); msg.textContent = '已儲存'; } catch(e){ msg.textContent = '沒存成功，內容先留在這支手機：' + (e.message || e); } };
+    { const ta = $('#snote', body), msg = $('#snoteMsg', body); let t;   // 停下來一秒就存；沒存成功的先留在這支手機，下次打開再存
+      const saveNote = async () => { const v = ta.value; msg.textContent = '儲存中…';
+        try { await call('api_saveSettings', {'開發備註': v}); S.settings['開發備註'] = v; if (ta.value === v) store.set('devDraft', null); msg.textContent = '已儲存'; } catch(e){ msg.textContent = '還沒存到試算表，先留在這支手機'; } };
+      const later = () => { clearTimeout(t); t = setTimeout(saveNote, 1000); };
+      const draft = store.get('devDraft', null); if (draft != null && draft !== String(S.settings['開發備註'] || '')){ ta.value = draft; later(); }
+      ta.oninput = () => { store.set('devDraft', ta.value); msg.textContent = ''; later(); };
       $('#snoteCopy', body).onclick = async () => { try { await navigator.clipboard.writeText(ta.value); msg.textContent = '已複製'; } catch(e){ ta.focus(); ta.select(); msg.textContent = '請長按複製'; } }; }
-    $('#syncState', body).textContent = Net.outbox.length ? `${Net.outbox.length} 筆待同步` : (Net.lastErr ? '上次同步失敗：' + Net.lastErr : '已同步');
+    const syncText = () => { $('#syncState', body).textContent = Net.outbox.length ? `${Net.outbox.length} 筆待同步` : Net.lastErr ? '失敗：' + Net.lastErr : String(Net.lastSync || '已同步').replace(/^\d{4}-(\d\d)-(\d\d)/, '$1/$2'); }; syncText();
     $('#sconn', body).onclick = () => openConnect(false);
     const shareLink = async reset => {
       const msg = $('#sshareMsg', body); msg.textContent = '產生中…';
@@ -2736,14 +2755,14 @@ function openSettings(){
       } catch(e){ msg.textContent = /未知的功能/.test(e.message || '') ? '後端還是舊版：請先把最新的 Code.gs 貼到 Apps Script 並重新部署。' : '沒有成功：' + (e.message || e); }
     };
     $('#sshare', body).onclick = () => shareLink(false);
-    $('#sshareNew', body).onclick = () => shareLink(true);
+    $('#sshareNew', body).onclick = async e => { const b = e.currentTarget; if (!arm(b, '再按一次換新')) return; b.classList.remove('armed'); b.textContent = '換新的'; await shareLink(true); };
     $('#supdate', body).onclick = async () => {
       const el = $('#supdate', body); el.textContent = '檢查中…';
       const r = await checkVersion(true);
       el.textContent = r === 'latest' ? '已是最新' : r === 'offline' ? '離線' : r === 'error' ? '連不上 GitHub' : '檢查更新';
       if (r === 'available') toast('記帳本有新版本', { action: '更新', onAction: hardUpdate });
     };
-    $('#ssyncnow', body).onclick = async () => { await sync(true); $('#syncState', body).textContent = Net.lastErr ? '同步失敗：' + Net.lastErr : '已同步'; toast(Net.lastErr ? '同步失敗' : '已同步'); };
+    $('#ssyncnow', body).onclick = async () => { await sync(true); syncText(); toast(Net.lastErr ? '同步失敗' : '已同步'); };
   });
 }
 $('#btnSettings').onclick = openSettings;
