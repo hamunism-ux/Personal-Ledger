@@ -433,6 +433,8 @@ table.ytab{width:100%;border-collapse:collapse;font-size:13px}
 .tblwrap{overflow-x:auto}
 
 /* ---------- projects */
+.veil :is(.kpi .v,.kpi:not(.hero) .s,.prow .v,.pcard .fig b,.pcard .bnote,.chartinfo b,svg.axis,.catrow .v,.rec .a){filter:blur(.42em);opacity:.75;cursor:pointer;-webkit-user-select:none;user-select:none}
+.veil .kpi.hero .v{filter:blur(.36em)}.veil svg.axis{filter:blur(5px)}
 .pcard{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--rule);border-radius:var(--r-md);padding:14px;margin-bottom:10px;position:relative}
 .pcard h4{font-family:var(--serif);font-size:17px;margin:0 0 2px;letter-spacing:.04em}
 .pcard .st{position:absolute;right:12px;top:12px;font-size:11px;border:1px solid currentColor;border-radius:3px;padding:0 5px;color:var(--ink-3)}
@@ -505,8 +507,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="bd765c68">
-<meta name="app-release" content="1.20.0">
+<meta name="app-version" content="d97d59b2">
+<meta name="app-release" content="1.21.0">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -2312,8 +2314,16 @@ function prjTotals(name){
     if (r.type === '補貼') s += x; else { e += x; groups[r.cat] = (groups[r.cat] || 0) + x; } });
   return {e, s, n, groups};
 }
+/* 專項金額平常模糊，點任何一個金額才全部顯示；點上方總計、離開這頁或切到別的 App 就再蓋回去 */
+const VEILED = '.kpi .v, .kpi .s, .prow .v, .pcard .fig b, .pcard .bnote, .chartinfo b, svg.axis, .catrow .v, .rec .a';
+function setVeil(show){ S.prj.show = show; $('#v-prj').classList.toggle('veil', !show); }
+$('#v-prj').addEventListener('click', e => {
+  if (!S.prj.show){ if (e.target.closest(VEILED) || e.target.closest('.kpis')){ e.preventDefault(); e.stopPropagation(); setVeil(true); } }
+  else if (e.target.closest('.kpis')) setVeil(false);
+}, true);
+document.addEventListener('visibilitychange', () => { if (document.hidden) setVeil(false); });
 function renderPrj(){
-  const v = $('#v-prj');
+  const v = $('#v-prj'); setVeil(!!S.prj.show);
   if (S.prj.open){ return renderPrjDetail(S.prj.open); }
   const order = p => p.status === '已結束' ? 1 : 0;
   const list = [...S.projects].sort((a, b) => order(a) - order(b) || String(b.start).localeCompare(String(a.start)));
@@ -2346,7 +2356,7 @@ function renderPrj(){
       return `<button class="pcard" data-p="${esc(p.name)}"><span class="st${p.status !== '已結束' ? ' on' : ''}">${esc(p.status)}</span>
         <h4>${esc(p.name)}</h4><div class="tiny muted">${esc((p.start || '').replace(/-/g, '/'))}${p.end ? ' – ' + esc(p.end.replace(/-/g, '/')) : ' 起'}　${t.n} 筆</div>
         <div class="fig"><div>支出<b>${fmt(t.e)}</b></div><div class="p">補貼<b>${fmt(t.s)}</b></div><div>自付<b>${fmt(t.e - t.s)}</b></div></div>
-        ${b ? `<div class="budget"><i class="${t.e > b ? 'over' : ''}" style="width:${Math.min(100, t.e / b * 100).toFixed(1)}%"></i></div><div class="tiny muted" style="margin-top:4px">預算 ${fmt(b)}，已用 ${(t.e / b * 100).toFixed(0)}%</div>` : ''}
+        ${b ? `<div class="budget"><i class="${t.e > b ? 'over' : ''}" style="width:${Math.min(100, t.e / b * 100).toFixed(1)}%"></i></div><div class="tiny muted bnote" style="margin-top:4px">預算 ${fmt(b)}，已用 ${(t.e / b * 100).toFixed(0)}%</div>` : ''}
       </button>`; }).join('')}
     <button class="btn ghost block" id="newPrj">新增專項</button>`;
   $$('.pcard, .prow', v).forEach(b => b.onclick = () => { S.prj.open = b.dataset.p; renderPrj(); window.scrollTo(0, 0); });
@@ -2800,7 +2810,7 @@ $('#askOpen').onclick = openAsk;
  * ===================================================================== */
 function go(view){
   if (isViewMode()) view = 'stats';
-  S.view = view;
+  S.view = view; setVeil(false);
   $$('.tabs button').forEach(b => b.dataset.view === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
   render(); window.scrollTo(0, 0);
