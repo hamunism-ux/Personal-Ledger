@@ -151,8 +151,9 @@ textarea.input{min-height:64px;resize:vertical}
 .datebar{display:flex;gap:6px;align-items:center;min-width:0}
 .datebar .input{flex:1;min-width:0;padding:6px 8px;min-height:36px;font-size:14px}
 .datebar .chip{padding:4px 9px;font-size:12px}
+.kind{display:inline-block;margin:2px 0 4px;padding:3px 10px;border:1px solid var(--plus);border-radius:999px;background:none;color:var(--plus);font-size:13px}.kind[hidden],.form-top .book[hidden]{display:none}
 details.more{margin-top:8px;border-top:1px dashed var(--rule);padding-top:6px}
-details.more summary{cursor:pointer;color:var(--ink-2);font-size:13px;list-style:none}
+details.more summary{cursor:pointer;color:var(--ink-3);padding:4px 0;font-size:13px;list-style:none}
 details.more summary::-webkit-details-marker{display:none}
 details.more summary::before{content:"＋ "}
 details.more[open] summary::before{content:"－ "}
@@ -504,8 +505,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="af319457">
-<meta name="app-release" content="1.19.1">
+<meta name="app-version" content="bd765c68">
+<meta name="app-release" content="1.20.0">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -1134,21 +1135,13 @@ function mountForm(root, rec, {mode, onSaved}){
   const f = {...rec, amountText: rec.amount ? String(rec.amount) : ''};
   const active = S.projects.filter(p => p.status !== '已結束' || p.name === f.project);
   root.innerHTML = `
-    <div class="form-top">
-      <div class="seg type" role="group" aria-label="類型">
-        <button data-v="支出">支出</button><button data-v="補貼">補貼</button>
-      </div>
-      <select class="input book" aria-label="帳本">
-        <option value="">常規帳</option>
-        ${active.map(p => `<option value="${esc(p.name)}">專項：${esc(p.name)}</option>`).join('')}
-      </select>
-    </div>
     <div class="amountbox">
       <div class="amt-line">
         <span class="amt-sym"></span>
         <input class="amt-in" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="金額">
         ${mode === 'add' ? `<button class="qsave save" type="button">記入</button>` : ''}
       </div>
+      <button type="button" class="kind" hidden></button>
       <div class="amt-sub">
         <span class="amt-conv"></span>
         <div class="seg curseg" role="group" aria-label="幣別"><button data-v="CNY">CNY</button><button data-v="TWD">TWD</button><button data-v="USD">USD</button></div>
@@ -1168,13 +1161,20 @@ function mountForm(root, rec, {mode, onSaved}){
     </div>
     ${mode === 'add' ? `<div class="field inl tplwrap"><span class="flabel">每月固定</span><div class="chips tpls"></div><button type="button" class="linkbtn tplbasic" data-basic="1" hidden>基本費明細</button></div>` : ''}
     <details class="more">
-      <summary>攤提、標籤、備註</summary>
+      <summary>更多</summary>
       <div class="row2 field">
         <div><label>攤提月數</label><input class="input spread" type="number" min="1" max="120" inputmode="numeric"></div>
         <div><label>標籤</label><input class="input tags" placeholder="例如：出差"></div>
       </div>
       <div class="tiny muted" style="margin-top:4px">攤提：例如一次付三個月房租填 3，月度統計會平均分到三個月。</div>
       <div class="field"><label>備註</label><textarea class="input note"></textarea></div>
+      <div class="form-top field">
+        <div class="seg type" role="group" aria-label="類型"><button type="button" data-v="支出">支出</button><button type="button" data-v="補貼">補貼</button></div>
+        <select class="input book" aria-label="帳本"${active.length ? '' : ' hidden'}>
+          <option value="">常規帳</option>
+          ${active.map(p => `<option value="${esc(p.name)}">專項：${esc(p.name)}</option>`).join('')}
+        </select>
+      </div>
     </details>
     <div class="formerr" aria-live="polite"></div>
     <div class="savebar">
@@ -1207,6 +1207,8 @@ function mountForm(root, rec, {mode, onSaved}){
   function paintType(){
     $$('.type button', root).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === f.type));
     q('.amountbox').classList.toggle('typeplus', f.type === '補貼');
+    const k = [f.type === '補貼' ? '補貼' : '', f.project ? '專項：' + f.project : ''].filter(Boolean).join('・');   // 平常不顯示；不是一般支出時才提醒，點一下改回來
+    q('.kind').hidden = !k; q('.kind').textContent = k + '　×'; q('.kind').setAttribute('aria-label', k + '，點一下改回一般支出');
   }
   function paintCur(){
     $$('.curseg button', root).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === f.cur));
@@ -1288,13 +1290,21 @@ function mountForm(root, rec, {mode, onSaved}){
   }
   function paintAll(){ paintType(); paintCur(); paintQuick(); paintCats(); paintTpl(); }
 
+  /* 換類型或帳本：分類不同，要重選，所以把分類捲到看得見的地方 */
+  function setKind(type, project){
+    if (type === f.type && project === f.project) return;
+    f.type = type; f.project = project; f.cat = ''; f.sub = ''; q('.book').value = project;
+    paintType(); paintCats(); paintTpl(); paintQuick(); q('.catpanel').scrollIntoView({block:'center', behavior:'smooth'});
+  }
+
   /* events */
   root.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !root.contains(b)) return;
     if (b.dataset.basic){ openBasicEditor(); return; }
     if (b.dataset.at != null){ const x = choices[+b.dataset.at]; f.attr = x.attr; f.trip = x.trip; paintAttr(); return; }
     if (b.dataset.atmore){ pickAttr(draft()).then(x => { if (x){ f.attr = x.attr; f.trip = x.trip; } paintAttr(); }); return; }
-    if (b.closest('.type')){ f.type = b.dataset.v; f.cat = ''; f.sub = ''; paintType(); paintCats(); paintTpl(); paintQuick(); return; }
+    if (b.closest('.type')){ setKind(b.dataset.v, f.project); return; }
+    if (b.classList.contains('kind')){ setKind('支出', ''); return; }
     if (b.closest('.curseg')){ f.cur = b.dataset.v; paintCur(); return; }
     if (b.classList.contains('cat')){
       if (b.dataset.add){
@@ -1315,7 +1325,7 @@ function mountForm(root, rec, {mode, onSaved}){
       removeRecord(rec); return;
     }
   });
-  q('.book').onchange = e => { f.project = e.target.value; f.cat = ''; f.sub = ''; paintCats(); paintTpl(); };
+  q('.book').onchange = e => setKind(f.type, e.target.value);
   amt.oninput = paintConv;
   amt.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); save(); } };
   q('.date').onchange = paintConv;
@@ -1370,7 +1380,8 @@ function mountForm(root, rec, {mode, onSaved}){
       S.records.push(tmp); stampIt(); afterChange();
       toast(`已記入　${out.item || out.sub || out.cat}　${fmt(v, out.cur)}${line ? ' → ' + line : ''}`, {action:'撤銷', onAction: () => removeRecord(tmp, true)});
       amt.value = ''; q('.item').value = ''; q('.note').value = ''; q('.tags').value = ''; q('.spread').value = 1; f.sub = ''; f.cat = ''; f.autoTag = ''; f.attr = ''; f.trip = '';
-      q('.date').value = S.today; f.catManual = false; f.autoCat = false; hint(); paintCats(); paintTpl(); paintConv(); amt.focus();
+      q('.date').value = S.today; f.catManual = false; f.autoCat = false; hint();
+      f.type = '支出'; q('details.more').open = false; paintType(); paintQuick(); paintCats(); paintTpl(); paintConv(); amt.focus();   // 補貼少見，記完就回到支出
       try { const saved = await call('api_addRecord', out); Object.assign(tmp, saved); afterChange(); }
       catch(e){ S.records = S.records.filter(r => r !== tmp); afterChange(); fail(e); }
     } else {
