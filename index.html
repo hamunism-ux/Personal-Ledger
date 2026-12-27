@@ -506,8 +506,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="d2950f4b">
-<meta name="app-release" content="1.23.0">
+<meta name="app-version" content="707c6f11">
+<meta name="app-release" content="1.23.1">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -1748,7 +1748,7 @@ function renderStats(){
     <div class="sumbox">
       <div class="sm-h"><span>${esc(X.R.label)}淨支出</span><span>${X.start.replace(/-/g, '/')} – ${X.end.replace(/-/g, '/')}，${X.days.toLocaleString()} 天</span></div>
       <div class="sm-v">${fmt(X.net)}</div>
-      <div class="sm-s">支出 ${fmt(X.exp)}（${X.nExp.toLocaleString()} 筆）${X.sub > 0 ? `　補貼 <b>${fmt(X.sub)}</b>（${(X.sub / X.exp * 100).toFixed(1)}%）` : ''}</div>
+      ${X.sub > 0 ? `<div class="sm-s">已扣補貼 <b>${fmt(X.sub)}</b></div>` : ''}
       <div class="sm-row">
         <div><span>日均</span><b>${fmt(X.net / X.days)}</b></div>
         <div><span>月均</span><b>${fmt(perMonth)}</b></div>
