@@ -504,8 +504,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="0336f393">
-<meta name="app-release" content="1.19.0">
+<meta name="app-version" content="af319457">
+<meta name="app-release" content="1.19.1">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -2289,6 +2289,144 @@ function openBudgetEditor(year){
       if (S.view === 'stats') renderStats();
     };
     paint();
+  });
+}
+
+/* =====================================================================
+ *  View: 專項
+ * ===================================================================== */
+function prjTotals(name){
+  let e = 0, s = 0, n = 0; const groups = {};
+  S.records.forEach(r => { if (r.project !== name) return; const x = val(r); n++;
+    if (r.type === '補貼') s += x; else { e += x; groups[r.cat] = (groups[r.cat] || 0) + x; } });
+  return {e, s, n, groups};
+}
+function renderPrj(){
+  const v = $('#v-prj');
+  if (S.prj.open){ return renderPrjDetail(S.prj.open); }
+  const order = p => p.status === '已結束' ? 1 : 0;
+  const list = [...S.projects].sort((a, b) => order(a) - order(b) || String(b.start).localeCompare(String(a.start)));
+  const T = list.map(p => ({p, t: prjTotals(p.name)}));
+  const sumE = T.reduce((a, x) => a + x.t.e, 0), sumS = T.reduce((a, x) => a + x.t.s, 0);
+  const maxE = Math.max(1, ...T.map(x => x.t.e));
+  const ranked = [...T].sort((a, b) => b.t.e - a.t.e);
+  const pd = S.records.filter(r => r.project).map(r => r.date).sort();
+  let span = '';
+  if (pd.length){
+    const a = pd[0], z = pd[pd.length - 1], mo = monthsBetween(ym(a), ym(z));
+    span = `${a.replace(/-/g, '/')} – ${z.replace(/-/g, '/')}（跨 ${mo >= 12 ? Math.floor(mo / 12) + ' 年' : ''}${mo % 12 ? ' ' + (mo % 12) + ' 個月' : ''}）`.replace('（跨  ', '（跨 ');
+  }
+  v.innerHTML = `<h2 class="vt">專項帳</h2>
+    <p class="muted tiny" style="margin:-6px 0 14px">特殊大額開支${span ? `　${span}` : ''}</p>
+    ${T.length ? `<div class="kpis" style="margin-bottom:6px">
+      <div class="kpi hero"><div class="l">全部專項自付（支出 − 補貼）</div><div class="v">${fmt(sumE - sumS)}</div><div class="s">${T.length} 個專項</div></div>
+      <div class="kpi"><div class="l">支出</div><div class="v">${fmt(sumE)}</div></div>
+      <div class="kpi"><div class="l">補貼</div><div class="v" style="color:var(--plus)">${fmt(sumS)}</div><div class="s">${sumE ? (sumS / sumE * 100).toFixed(0) + '%' : '—'}</div></div>
+    </div>
+    <div class="sec" style="margin-top:18px"><h3>各專項花費</h3>
+      ${ranked.map(({p, t}) => { const sub = Math.min(t.s, t.e);
+        return `<button class="prow" data-p="${esc(p.name)}"><span class="nm">${esc(p.name)}</span>
+          <span class="pbar"><span style="width:${(t.e / maxE * 100).toFixed(1)}%"><i class="own" style="flex:${Math.max(0, t.e - sub)}"></i><i class="sub" style="flex:${sub}"></i></span></span>
+          <span class="v">${fmt(t.e)}<small>${t.s ? `自付 ${fmt(t.e - t.s)}` : ''}</small></span></button>`; }).join('')}
+      <div class="legend prj-legend"><span style="--c:var(--ink)">自付</span><span style="--c:var(--plus)">補貼</span><span class="muted">長條全長＝支出</span></div>
+    </div>
+    <div class="sec"><h3>全部專項</h3></div>` : ''}
+    ${list.map(p => { const t = prjTotals(p.name); const b = p.budget ? conv(+p.budget, p.budgetCur || 'CNY', S.today, S.disp) : 0;
+      return `<button class="pcard" data-p="${esc(p.name)}"><span class="st${p.status !== '已結束' ? ' on' : ''}">${esc(p.status)}</span>
+        <h4>${esc(p.name)}</h4><div class="tiny muted">${esc((p.start || '').replace(/-/g, '/'))}${p.end ? ' – ' + esc(p.end.replace(/-/g, '/')) : ' 起'}　${t.n} 筆</div>
+        <div class="fig"><div>支出<b>${fmt(t.e)}</b></div><div class="p">補貼<b>${fmt(t.s)}</b></div><div>自付<b>${fmt(t.e - t.s)}</b></div></div>
+        ${b ? `<div class="budget"><i class="${t.e > b ? 'over' : ''}" style="width:${Math.min(100, t.e / b * 100).toFixed(1)}%"></i></div><div class="tiny muted" style="margin-top:4px">預算 ${fmt(b)}，已用 ${(t.e / b * 100).toFixed(0)}%</div>` : ''}
+      </button>`; }).join('')}
+    <button class="btn ghost block" id="newPrj">新增專項</button>`;
+  $$('.pcard, .prow', v).forEach(b => b.onclick = () => { S.prj.open = b.dataset.p; renderPrj(); window.scrollTo(0, 0); });
+  $('#newPrj').onclick = () => editProject();
+}
+function renderPrjDetail(name){
+  const v = $('#v-prj'), p = S.projects.find(x => x.name === name);
+  if (!p){ S.prj.open = null; return renderPrj(); }
+  const t = prjTotals(name);
+  const rows = S.records.filter(r => r.project === name).sort(byNewest);
+  const g = Object.entries(t.groups).sort((a, b) => b[1] - a[1]); const max = g.length ? g[0][1] : 1;
+  const groups = splitList(p.groups);
+  v.innerHTML = `<button class="back" id="pback">‹ 全部專項</button>
+    <h2 class="vt" style="margin-top:2px">${esc(p.name)}</h2>
+    ${p.note ? `<p class="muted tiny" style="margin:-8px 0 12px">${esc(p.note)}</p>` : ''}
+    <div class="kpis">
+      <div class="kpi hero"><div class="l">自付（支出 − 補貼）</div><div class="v">${fmt(t.e - t.s)}</div></div>
+      <div class="kpi"><div class="l">支出</div><div class="v">${fmt(t.e)}</div><div class="s">${t.n} 筆</div></div>
+      <div class="kpi"><div class="l">補貼</div><div class="v" style="color:var(--plus)">${fmt(t.s)}</div><div class="s">${t.e ? (t.s / t.e * 100).toFixed(0) + '%' : '—'}</div></div>
+    </div>
+    <div class="savebar"><button class="btn" id="paddrec">記一筆到這裡</button><button class="btn ghost" id="pedit">編輯專項</button></div>
+    ${rows.length ? `<div class="sec"><h3>每月支出</h3><div class="chartinfo" id="pinfo"></div><div class="chartwrap" id="pchart"></div></div>` : ''}
+    <div class="sec"><h3>分組</h3>${g.map(([k, x]) => { const i = groups.indexOf(k); const col = PALETTE[(i < 0 ? hash(k) : i) % PALETTE.length];
+      return `<div class="catrow" style="--c:${col}"><span class="seal sm" style="--c:${col}">${esc(k.charAt(0))}</span><span><span class="nm"><span>${esc(k)}</span><span>${(x / t.e * 100).toFixed(1)}%</span></span><span class="track"><i style="width:${(x / max * 100).toFixed(1)}%"></i></span></span><span class="v">${fmt(x)}</span></div>`; }).join('') || '<div class="empty">還沒有支出</div>'}</div>
+    <div class="sec"><h3>明細</h3>${rows.map(rowHTML).join('') || '<div class="empty">還沒有紀錄。按「記一筆到這裡」開始。</div>'}</div>`;
+  if (rows.length) drawPrjChart(rows);
+  $('#pback').onclick = () => { S.prj.open = null; renderPrj(); };
+  $('#pedit').onclick = () => editProject(p);
+  $('#paddrec').onclick = () => openSheet(`<h3>記一筆到「${esc(name)}」</h3><div class="pform"></div>`, body => {
+    const fm = mountForm($('.pform', body), blankRec({project:name}), {mode:'add'});
+    fm.focus();
+  });
+}
+function drawPrjChart(rows){
+  const wrap = $('#pchart'); if (!wrap) return;
+  const mm = {}; rows.forEach(r => { const m = ym(r.date), o = mm[m] || (mm[m] = {e:0, s:0}); r.type === '補貼' ? o.s += val(r) : o.e += val(r); });
+  const ms = Object.keys(mm).sort(), a = ms[0], n = monthsBetween(a, ms[ms.length - 1]) + 1;
+  const keys = []; for (let i = 0; i < n; i++) keys.push(addMonths(a, i));
+  const data = keys.map(k => mm[k] || {e:0, s:0});
+  const H = 150, padT = 8, padB = 20, axisW = 38, plotH = H - padT - padB;
+  const maxE = Math.max(1, ...data.map(d => d.e)), maxS = Math.max(0, ...data.map(d => d.s)), tot = maxE + maxS;
+  const zeroY = padT + plotH * maxE / tot, sc = plotH / tot;
+  const avail = wrap.clientWidth - axisW - 26, step = Math.max(16, avail / keys.length), bw = Math.min(26, step * 0.64), W = step * keys.length + 6;
+  let ax = `<svg class="axis" width="${axisW}" height="${H}" aria-hidden="true">`, svg = `<svg width="${W}" height="${H}" role="img" aria-label="專項每月支出">`;
+  niceTicks(maxE).forEach(t => { const y = zeroY - t * sc; svg += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="var(--rule-soft)"/>`; ax += `<text x="${axisW - 5}" y="${y + 4}" text-anchor="end">${compact(t)}</text>`; });
+  ax += '</svg>'; svg += `<line x1="0" x2="${W}" y1="${zeroY}" y2="${zeroY}" stroke="var(--ink-2)"/><g class="bars">`;
+  keys.forEach((k, i) => { const x = i * step + (step - bw) / 2, d = data[i];
+    svg += `<g class="bar" data-i="${i}"><rect x="${i * step}" y="${padT}" width="${step}" height="${plotH}" fill="transparent"/>`;
+    if (d.e) svg += `<rect x="${x}" y="${zeroY - d.e * sc}" width="${bw}" height="${d.e * sc}" fill="var(--ink)" rx="1"/>`;
+    if (d.s) svg += `<rect x="${x}" y="${zeroY}" width="${bw}" height="${d.s * sc}" fill="var(--plus)" rx="1"/>`;
+    svg += '</g>';
+    const lab = i === 0 || k.endsWith('-01') ? k.slice(2, 4) + '/' + +k.slice(5) : (keys.length <= 12 ? +k.slice(5) + '月' : '');
+    if (lab) svg += `<text x="${x + bw / 2}" y="${H - 5}" text-anchor="middle">${lab}</text>`; });
+  svg += '</g></svg>';
+  wrap.innerHTML = ax + `<div class="scroll">${svg}</div>`;
+  const info = i => { const d = data[i], k = keys[i];
+    $('#pinfo').innerHTML = `<span>${k.slice(0, 4)} 年 ${+k.slice(5)} 月</span><span>支出 <b>${fmt(d.e)}</b></span>${d.s ? `<span class="p">補貼 <b>${fmt(d.s)}</b></span>` : ''}`;
+    $$('.bar', wrap).forEach(g => g.style.opacity = +g.dataset.i === i ? 1 : .55); };
+  $$('.bar', wrap).forEach(g => g.addEventListener('click', () => info(+g.dataset.i)));
+  let big = 0; data.forEach((d, i) => { if (d.e > data[big].e) big = i; }); info(big);
+}
+
+function editProject(p){
+  const isNew = !p; p = p || {name:'', status:'進行中', start:S.today, end:'', budget:'', budgetCur:'CNY', groups:'', note:''};
+  openSheet(`<h3>${isNew ? '新增專項' : '編輯專項'}</h3>
+    <div class="field"><label>名稱</label><input class="input" id="pn" value="${esc(p.name)}" placeholder="例如：買車、裝修"></div>
+    <div class="row2 field"><div><label>開始</label><input class="input" type="date" id="ps" value="${esc(p.start)}"></div><div><label>結束</label><input class="input" type="date" id="pe" value="${esc(p.end)}"></div></div>
+    <div class="row2 field"><div><label>預算（可空白）</label><input class="input" id="pb" inputmode="decimal" value="${esc(p.budget)}"></div>
+      <div><label>預算幣別</label><select class="input" id="pc">${['CNY','TWD','USD'].map(c => `<option${c === p.budgetCur ? ' selected' : ''}>${c}</option>`).join('')}</select></div></div>
+    <div class="field"><label>分組（用逗號分隔，含「補貼」二字的分組用於記補貼）</label><input class="input" id="pg" value="${esc(p.groups)}" placeholder="例如：車價,保險,配件,家庭補貼"></div>
+    <div class="field"><label>狀態</label><div class="seg" id="pst"><button data-v="進行中">進行中</button><button data-v="已結束">已結束</button></div></div>
+    <div class="field"><label>說明</label><textarea class="input" id="pnote">${esc(p.note)}</textarea></div>
+    <div class="formerr" id="perr"></div>
+    <div class="savebar"><button class="btn ghost" id="pcancel">取消</button><button class="btn" id="psave">${isNew ? '建立專項' : '儲存'}</button></div>`, body => {
+    let status = p.status;
+    const paint = () => $$('#pst button', body).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === status));
+    $$('#pst button', body).forEach(b => b.onclick = () => { status = b.dataset.v; paint(); }); paint();
+    $('#pcancel', body).onclick = closeSheet;
+    $('#psave', body).onclick = async () => {
+      const np = {name:$('#pn', body).value.trim(), status, start:$('#ps', body).value, end:$('#pe', body).value,
+        budget:$('#pb', body).value.trim() === '' ? '' : parseAmount($('#pb', body).value), budgetCur:$('#pc', body).value, groups:$('#pg', body).value.trim(), note:$('#pnote', body).value.trim()};
+      if (!np.name){ $('#perr', body).textContent = '請輸入名稱'; return; }
+      if (np.budget !== '' && !isFinite(np.budget)){ $('#perr', body).textContent = '預算請填數字'; return; }
+      $('#psave', body).disabled = true;
+      try {
+        S.projects = await call('api_saveProject', np, isNew ? '' : p.name);
+        if (!isNew && p.name !== np.name) S.records.forEach(r => { if (r.project === p.name) r.project = np.name; });
+        if (S.prj.open === p.name) S.prj.open = np.name;
+        closeSheet(); remountForms(); afterChange(); toast(isNew ? '已建立專項' : '已儲存');
+      } catch(e){ $('#psave', body).disabled = false; $('#perr', body).textContent = e.message || String(e); }
+    };
   });
 }
 
