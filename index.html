@@ -507,8 +507,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="d97d59b2">
-<meta name="app-release" content="1.21.0">
+<meta name="app-version" content="85b3bdf4">
+<meta name="app-release" content="1.21.1">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -1150,7 +1150,7 @@ function mountForm(root, rec, {mode, onSaved}){
       </div>
       <div class="stamp" aria-hidden="true">已記</div>
     </div>
-    <div class="field itemfield"><input class="input item" list="dl-items" placeholder="買了什麼？例如：拿鐵、打車回家、超市" aria-label="買了什麼" autocomplete="off"><datalist id="dl-items"></datalist>
+    <div class="field itemfield"><input class="input item" list="dl-items" aria-label="買了什麼" autocomplete="off"><datalist id="dl-items"></datalist>
       <div class="autohint" aria-live="polite"></div></div>
     <div class="field inl attrwrap" hidden><span class="flabel">算進</span><div class="chips attrs"></div></div>
     ${mode === 'add' ? `<div class="field inl"><span class="flabel">常用</span><div class="chips quick"></div></div>` : ''}
