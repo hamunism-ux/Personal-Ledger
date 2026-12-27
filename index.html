@@ -248,7 +248,7 @@ body.agent #basicSec, body.agent .tplbasic{display:none !important}
 .attrban b{white-space:nowrap}
 .rec .tag.pend{border-color:#B8862E;color:#8A6420}.rec .tag.trip{border-color:#9A5B34;color:#9A5B34}
 .btn:disabled{opacity:.5}
-body.agent #attrSec{display:none !important}
+body.agent #attrSec, body.agent #devSec{display:none !important}
 .prow2 .x{background:none;border:0;color:var(--ink-3);font-size:18px;padding:0 2px;line-height:1}
 .aipreview .pact{display:flex;gap:8px;margin-top:8px;align-items:center}
 .aipreview .pact .btn{flex:1;padding:9px 12px;font-size:14px}
@@ -383,35 +383,44 @@ svg text{font-family:var(--num);fill:var(--ink-3);font-size:11px}
 .bud .legend span::before{content:"";display:inline-block;width:10px;height:6px;border-radius:3px;margin-right:4px;vertical-align:middle;background:var(--c)}
 .bud .legend .pace::before{width:2px;height:10px;background:var(--ink)}
 .seg.block{display:flex}.seg.block button{flex:1}
-.btree{margin-top:6px;border:1px solid var(--rule);border-radius:var(--r-md);background:var(--card);padding:4px 10px 8px}
-.bt-g{font-family:var(--serif);font-weight:700;font-size:14px;margin-top:10px;padding-bottom:2px;border-bottom:1px solid var(--rule-soft)}
-.bt-l{padding:7px 0 2px;border-bottom:1px solid var(--rule-soft)}.bt-l:last-child{border-bottom:0}
-.bt-l.in{margin-left:10px;padding-left:10px;border-left:2px solid var(--rule)}
-.bt-n{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}.bt-n .num{font-size:12px;color:var(--ink-3)}
-.bt-c{font-size:12px;color:var(--ink-2);line-height:1.6;padding-left:4.6em;text-indent:-4.6em}
-.bt-c span{display:inline-block;width:4.2em;margin-right:.4em;text-indent:0;color:var(--ink-3)}
-.bt-c.muted{padding-left:0;text-indent:0;color:var(--ink-3)}
-.bt-all{font-size:11px;color:var(--ink-3);margin-top:2px}
-.bt-l.none b,.bm-r.none .nm{color:var(--seal)}
 .bm-warn{margin-top:10px;border:1px solid var(--seal);border-radius:var(--r-md);padding:8px 10px;font-size:12px;color:var(--seal)}
-.bm-cat{display:flex;align-items:center;gap:8px;margin-top:14px;padding-bottom:4px;border-bottom:1px solid var(--rule);font-size:14px}
-.bm-cat small{margin-left:auto;font-family:var(--num);font-size:12px;color:var(--ink-3)}
-.bm-r{display:flex;align-items:center;gap:8px;padding:4px 0 4px 6px;border-bottom:1px solid var(--rule-soft)}
-.bm-r.viaall{background:var(--rule-soft)}
 .bm-r .nm{flex:1;min-width:0;font-size:13px}.bm-r .nm i{font-style:normal;color:var(--ink-3)}
 .bm-r .nm small{display:block;font-family:var(--num);font-size:11px;color:var(--ink-3)}
 .bm-r select.input{width:46%;flex:none;min-height:34px;padding:4px 8px;font-size:13px}
 .bm-r.none select.input{border-color:var(--seal)}
-.bedit{border:1px solid var(--rule);border-radius:var(--r-md);background:var(--card);padding:10px;margin-top:10px}
-.bedit .r1,.bedit .r2{display:flex;gap:8px;align-items:center}
-.bedit .r2{margin-top:8px}
-.bedit .input{min-height:38px;padding:6px 10px;font-size:14px}
-.bedit .g{width:34%}.bedit .n{flex:1}.bedit .amt{flex:1;font-family:var(--num);font-size:16px}
-.bedit .x{background:none;border:0;color:var(--ink-3);font-size:20px;padding:0 4px}
-.bedit .mapbtn{display:block;width:100%;text-align:left;margin-top:8px;background:none;border:1px dashed var(--rule);border-radius:6px;padding:6px 10px;font-size:12px;color:var(--ink-2)}
-.bedit .mapchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.bedit .mapchips .chip{font-size:12px;padding:3px 9px}
-.bedit .mapchips .cathead{width:100%;font-size:12px;color:var(--ink-3);margin-top:4px}
+.mapchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mapchips .chip{font-size:13px;padding:4px 10px}
+.mapchips .cathead{width:100%;font-size:12px;color:var(--ink-3);margin-top:4px}
+.be-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.be-top select.input{width:auto;min-height:36px;padding:4px 8px;font-size:14px}
+.be-tot{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:8px}.be-tot b{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:28px;font-weight:500;line-height:1.2}.be-tot span{font-size:13px;color:var(--ink-2)}
+.be-bar{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;margin-top:8px}.be-bar i{display:block;min-width:2px}
+.be-leg{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:6px;font-size:12px;color:var(--ink-2)}.be-leg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.be-hint{margin-top:10px;padding:7px 10px;border:1px solid #B8862E;border-radius:var(--r-md);background:rgba(184,134,46,.08);font-size:13px}.be-hint .linkbtn{padding:0;margin-left:4px}
+.be-g{margin-top:12px;border:1px solid var(--rule);border-radius:var(--r-md);background:var(--card);padding:0 12px}
+.be-gh{display:flex;align-items:center;gap:8px;padding:9px 0 7px;border-bottom:1px solid var(--rule)}
+.be-gh input{flex:1;min-width:0;border:0;background:none;padding:0;font-family:var(--serif);font-weight:700;font-size:16px;color:var(--ink)}
+.be-gs{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:15px;color:var(--ink-2);white-space:nowrap}
+.be{border-bottom:1px solid var(--rule-soft)}.be:last-child{border-bottom:0}
+.be-r{display:flex;align-items:center;gap:10px;min-height:54px}
+.be-n{flex:1;min-width:0;align-self:stretch;display:flex;align-items:center;gap:7px;text-align:left;background:none;border:0;padding:6px 0;color:var(--ink);font-family:inherit}
+.be-n::before{content:"";flex:none;width:6px;height:6px;border-right:1.5px solid var(--ink-3);border-bottom:1.5px solid var(--ink-3);transform:rotate(-45deg);transition:transform .15s}
+.be.on .be-n::before,.bm-c.on .bm-h::after{transform:rotate(45deg)}
+.be-n span{min-width:0}.be-n b{font-size:15px;font-weight:500}.be-n em{font-style:normal;font-size:11px;color:var(--ink-3);border:1px solid var(--rule);border-radius:3px;padding:0 4px;margin-left:6px}
+.be-n small{display:block;font-size:12px;color:var(--ink-3);margin-top:1px}.be-n small:empty{display:none}.be-n .hi{color:#8A6420}
+.be-a{flex:none;display:flex;align-items:center;gap:5px;font-size:13px;color:var(--ink-3)}
+.be-a .input{color:var(--ink);width:104px;min-height:38px;padding:4px 9px;text-align:right;font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:18px;background:var(--paper)}
+.be-e{padding:4px 0 12px 13px;display:grid;gap:10px}.be-e label{font-size:12px;color:var(--ink-2)}
+.be-o{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.be-m{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--ink-2);border-top:1px solid var(--rule-soft);padding-top:8px}.be-m .linkbtn{flex:none;padding:0}
+.be-x{display:flex;gap:16px}.be-x .linkbtn{padding:2px 0}.be-x .del{margin-left:auto;color:var(--seal)}
+.be-add{display:block;padding:9px 0 10px}
+.be-foot{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));z-index:4;margin:14px -16px calc(-20px - env(safe-area-inset-bottom));padding:8px 16px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--rule)}
+.be-foot .formerr{margin:0;min-height:0}.be-ft{display:flex;align-items:center;gap:10px}.be-ft>span{flex:1;font-size:13px;color:var(--ink-2)}.be-ft b{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:16px;color:var(--ink)}.be-ft .btn{flex:none;padding:9px 20px}
+.bm-c{border-bottom:1px solid var(--rule-soft)}.bm-c:last-child{border-bottom:0}
+.bm-h{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:6px 0;background:none;border:0;text-align:left;color:var(--ink);font-family:inherit}
+.bm-h>span:nth-of-type(2){flex:1;min-width:0}.bm-h b{font-size:15px;font-weight:500}.bm-h small{display:block;font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bm-h .num{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:14px;color:var(--ink-2)}
+.bm-h::after{content:"";flex:none;width:6px;height:6px;border-right:1.5px solid var(--ink-3);border-bottom:1.5px solid var(--ink-3);transform:rotate(-45deg);transition:transform .15s;margin-right:2px}
+.bm-r{display:flex;align-items:center;gap:8px;min-height:46px;padding:4px 0 4px 12px;border-top:1px solid var(--rule-soft)}.bm-r.none .nm{color:var(--seal)}
+.be-tree{margin-top:14px;font-size:13px;color:var(--ink-2)}.be-tree summary{padding:8px 0}.bt-l{padding:7px 0;border-top:1px solid var(--rule-soft)}.bt-l b{color:var(--ink);font-weight:500;font-size:14px}.bt-l small{display:block;font-size:12px;line-height:1.55;margin-top:1px}
 .histsep{margin-top:14px;padding-top:10px;border-top:1px dashed var(--rule);font-size:12px;color:var(--ink-3)}
 .catrow .v{font-family:var(--num);font-size:16px;min-width:5.5em;text-align:right}
 table.ytab{width:100%;border-collapse:collapse;font-size:13px}
@@ -495,8 +504,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="ee02f1e3">
-<meta name="app-release" content="1.18.0">
+<meta name="app-version" content="0336f393">
+<meta name="app-release" content="1.19.0">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -2131,19 +2140,35 @@ function drawBudget(){
   $$('.brow[data-g]', el).forEach(b => b.onclick = () => { const g = groups.find(z => z.g === b.dataset.g); if (g) openBudDetail(g, B, year, view); });
 }
 
+/* 編輯器裡的灰字：本年度每一項實際花多少（人民幣）。每月項目給月平均，按年的給累計；規劃時對照用 */
+function budActuals(){
+  const d = S.disp, out = {}; S.disp = 'CNY';
+  try { const y = fyOf(S.today), B = computeBudget(y, 'y'); if (!B) return out;
+    const mon = Math.max(1, (daysBetween(fyStart(y), S.today) + 1) / 30.44);
+    B.rows.forEach(x => { if (x.l.period === '年'){ out[x.l.name] = {v:x.actual, per:'年'}; return; }
+      const n = x.l.fixed ? new Set((B.items.get(x.l) || []).map(it => ym(it.d))).size || 1 : mon; out[x.l.name] = {v:x.actual / n, per:'月'}; }); }
+  finally { S.disp = d; }
+  return out;
+}
+S.budDraft = {};   // 沒存就關掉的修改，下次打開還在
 function openBudgetEditor(year){
   year = String(year);
-  const curY = fyOf(S.today);
+  const curY = fyOf(S.today), W = n => Math.round(n).toLocaleString('en-US');
   const yearsOpt = [...new Set([String(+curY - 1), curY, String(+curY + 1), String(+curY + 2), year].concat(S.budgets.map(b => b.year)))].sort();
+  let from = '';
   const load = y => {
-    let src = S.budgets.filter(b => b.year === y);
-    if (!src.length){ const prev = [...new Set(S.budgets.map(b => b.year))].filter(x => x < y).sort().pop(); src = prev ? S.budgets.filter(b => b.year === prev) : DEFAULT_BUDGET; }
+    let src = S.budgets.filter(b => b.year === y); from = '';
+    if (!src.length){ const prev = [...new Set(S.budgets.map(b => b.year))].filter(x => x < y).sort().pop(); src = prev ? S.budgets.filter(b => b.year === prev) : DEFAULT_BUDGET; from = prev || '範本'; }
     return src.map(b => ({group:b.group || '', name:b.name, amount:b.amount, period:b.period, map:b.map, cur:b.cur || 'CNY', fixed:!!b.fixed}));
   };
-  let lines = load(year), openMap = -1, tab = 'lines';
+  let lines, base, restored, open = -1, openMap = false, tab = 'lines', openCat = '';
+  const start = y => { lines = load(y); base = JSON.stringify(lines); const d = S.budDraft[y]; restored = !!d && d !== base; if (restored) lines = JSON.parse(d); open = -1; openMap = false; };
+  start(year);
+  const act = budActuals();
+  const annual = l => (Number(l.amount) || 0) * (l.period === '月' ? 12 : 1), total = ls => ls.reduce((a, l) => a + annual(l), 0);
+  const changed = () => { const j = JSON.stringify(lines); if (j === base) delete S.budDraft[year]; else S.budDraft[year] = j; };
   const cats = S.cats.filter(c => c.type === '支出' && c.name !== '日常彙總');
-  const mapText = budMapText;
-  /* ---------- 對應總覽：每個分類／子分類最後會算進哪個預算項目（規則同 budLineOf：子分類 > 整個分類 > 其他未對應） */
+  /* 對應：子分類 > 整個分類 > 其他未對應（規則同 catLineOf） */
   const canon = l => budTokens(l.map).map(t => t.all ? '*' : t.cat + (t.sub ? '/' + t.sub : ''));
   const resolve = (cat, sub) => {
     let i = sub ? lines.findIndex(l => canon(l).includes(cat + '/' + sub)) : -1; if (i >= 0) return {i, how:'sub'};
@@ -2151,246 +2176,119 @@ function openBudgetEditor(year){
     i = lines.findIndex(l => canon(l).includes('*')); if (i >= 0) return {i, how:'all'};
     return {i:-1, how:'none'};
   };
-  const assign = (cat, sub, li) => {
-    const key = sub ? cat + '/' + sub : cat;
-    lines.forEach(l => { l.map = canon(l).filter(t => t !== key).join(','); });
-    if (li >= 0 && resolve(cat, sub).i !== li) lines[li].map = canon(lines[li]).concat([key]).join(',');
-  };
-  // 近 12 個月各分類／子分類花了多少（幫忙判斷哪些值得單獨對應）；紀錄裡出現過、但分類表沒列的子分類也補進來
+  const setTok = (key, li) => { lines.forEach(l => { l.map = canon(l).filter(t => t !== key).join(','); }); if (li >= 0) lines[li].map = canon(lines[li]).concat([key]).join(','); };
+  const assign = (cat, sub, li) => { const key = sub ? cat + '/' + sub : cat; setTok(key, -1); if (li >= 0 && resolve(cat, sub).i !== li) setTok(key, li); };
+  // 近 12 個月花費；紀錄裡出現過、分類表沒列的子分類也補進來
   const since = addMonths(ym(S.today), -11) + '-01', spent = {}, extra = {};
   S.records.forEach(r => { if (r.project || r.type === '補貼' || r.date < since || r.cat === '日常彙總') return;
     const v = val(r); spent[r.cat] = (spent[r.cat] || 0) + v; spent[r.cat + '/' + (r.sub || '')] = (spent[r.cat + '/' + (r.sub || '')] || 0) + v;
     const c = cats.find(x => x.name === r.cat); if (c && r.sub && !c.subs.includes(r.sub)) (extra[r.cat] = extra[r.cat] || new Set()).add(r.sub); });
   const subsOf = c => c.subs.concat(extra[c.name] ? [...extra[c.name]] : []);
-  const lineLabel = l => (l.group && l.group !== l.name ? l.group + '／' : '') + (l.name || '（未命名）');
-  openSheet(`<h3>年度預算</h3>
-    <div class="row2 field" style="margin-top:8px"><div><label>年度</label><select class="input" id="byear">${yearsOpt.map(y => `<option${y === year ? ' selected' : ''}>${y}</option>`).join('')}</select></div>
-      <div><label>全年合計</label><div class="num" id="btot" style="font-size:17px;padding-top:8px;line-height:1.35"></div></div></div>
-    <div class="seg block" id="btab" role="group" aria-label="檢視" style="margin-top:10px"><button data-t="lines">預算項目</button><button data-t="map">對應總覽</button></div>
-    <div id="bpaneLines">
-    <div class="tiny muted" style="margin-top:8px">金額用人民幣。每筆支出會依「對應分類」歸到項目；想把某筆算進特定項目，在那筆的標籤寫上項目名稱（例如「機動費用」）。標「固定」的項目（房租、社保等月初一次付清）不會提醒「比時間進度快」。同一個群組的項目在統計裡只顯示群組合計。</div>
-    <div id="blist"></div>
-    <button class="btn ghost block" id="badd" style="margin-top:10px">新增項目</button>
-    </div>
-    <div id="bmap" hidden></div>
-    <div class="formerr" id="berr"></div>
-    <div class="savebar"><button class="btn ghost" id="bcancel">取消</button><button class="btn" id="bsave">儲存預算</button></div>`, body => {
+  const grouped = l => !!l.group && l.group !== l.name;
+  /* 依群組排好：同群組的放一起；沒有群組的項目各自一格 */
+  const blocks = () => { const out = []; lines.forEach((l, i) => { if (!grouped(l)){ const last = out[out.length - 1]; if (last && !last.g) last.idx.push(i); else out.push({g:'', idx:[i]}); return; }
+    const b = out.find(x => x.g === l.group); if (b) b.idx.push(i); else out.push({g:l.group, idx:[i]}); }); return out; };
+
+  openSheet(`<div class="be-top"><h3>年度預算</h3><select class="input" id="byear" aria-label="年度">${yearsOpt.map(y => `<option value="${y}"${y === year ? ' selected' : ''}>${y} 年度</option>`).join('')}</select></div>
+    <div id="bsumm"></div>
+    <div class="seg block" id="btab" role="group" aria-label="檢視" style="margin-top:12px"><button data-t="lines">金額</button><button data-t="map">分類對應</button></div>
+    <div id="bmain"></div>
+    <div class="be-foot"><div class="formerr" id="berr"></div><div class="be-ft"><span id="bft"></span><button class="btn ghost" id="bcancel">取消</button><button class="btn" id="bsave">儲存</button></div></div>`, body => {
+    const main = $('#bmain', body);
+    const COL = ['#2E4A62', '#3D6B4F', '#9A5B34', '#6B5B8C', '#9D2B4E', '#A8893A', '#5E7C80'];
+    const paintSum = () => {
+      const tot = total(lines), gs = []; lines.forEach(l => { const g = l.group || l.name || '（未命名）'; let o = gs.find(x => x.g === g); if (!o) gs.push(o = {g, v:0}); o.v += annual(l); });
+      $('#bsumm', body).innerHTML = `<div class="be-tot"><b>¥ ${W(tot)}</b><span>全年　每月約 ¥ ${W(tot / 12)}</span></div>
+        ${tot > 0 ? `<div class="be-bar">${gs.map((o, i) => o.v > 0 ? `<i style="width:${(o.v / tot * 100).toFixed(2)}%;background:${COL[i % COL.length]}"></i>` : '').join('')}</div>
+        <div class="be-leg">${gs.map((o, i) => o.v > 0 ? `<span><i style="background:${COL[i % COL.length]}"></i>${esc(o.g)} ${W(o.v)}</span>` : '').join('')}</div>` : ''}
+        ${restored ? '<div class="be-hint">已帶回上次還沒儲存的修改。<button type="button" class="linkbtn" id="bdrop">放棄修改</button></div>' : from ? `<div class="be-hint">${esc(year)} 年度還沒有預算，先帶入${from === '範本' ? '空白範本' : ` ${esc(from)} 年度的內容`}，改好後儲存。</div>` : ''}`;
+      const d = tot - total(JSON.parse(base)), dirty = JSON.stringify(lines) !== base;
+      $('#bft', body).innerHTML = dirty ? (Math.abs(d) >= 1 ? `全年 <b>${d > 0 ? '+' : '−'}${W(Math.abs(d))}</b>` : '有修改') : '';
+      $('#bsave', body).disabled = !dirty && !from;
+      const x = $('#bdrop', body); if (x) x.onclick = () => { delete S.budDraft[year]; start(year); paint(); };
+      $$('.be-gs', main).forEach(el => { const ls = lines.filter(l => grouped(l) && l.group === el.dataset.g); el.textContent = `${W(total(ls) / 12)}／月`; });
+    };
+    const actText = l => { const a = act[l.name]; if (!a || !(a.v >= 1)) return ''; const over = a.per === l.period && a.v > (Number(l.amount) || 0) * 1.05;
+      return `<span class="${over ? 'hi' : ''}">${a.per === '年' ? `本年度已花 ${W(a.v)}` : `實際約 ${W(a.v)}／月`}</span>`; };
+    const rowHTML = i => { const l = lines[i], on = open === i, a = actText(l);
+      return `<div class="be${on ? ' on' : ''}" data-i="${i}"><div class="be-r"><button type="button" class="be-n" data-open="${i}" aria-expanded="${on}"><span><b>${esc(l.name || '（未命名）')}</b>${l.fixed ? '<em>固定</em>' : ''}<small>${a}</small></span></button>
+          <label class="be-a"><input class="input" data-k="amount" inputmode="decimal" value="${l.amount ? W(l.amount) : ''}" placeholder="0" aria-label="${esc(l.name)} 金額"><span>／${l.period}</span></label></div>${on ? editHTML(l, i) : ''}</div>`; };
+    const editHTML = (l, i) => { const gs = [...new Set(lines.filter(grouped).map(x => x.group))], tk = budTokens(l.map), has = (c, sb) => tk.some(t => t.cat === c && (t.sub || '') === (sb || '')), role = /旅行/.test(l.name) ? '旅行' : /機動/.test(l.name) ? '機動' : '';
+      return `<div class="be-e">
+        <div class="row2"><div><label>名稱</label><input class="input" data-k="name" value="${esc(l.name)}"></div>
+          <div><label>群組</label><select class="input" data-k="group"><option value="">不分組</option>${gs.map(g => `<option${g === l.group && grouped(l) ? ' selected' : ''}>${esc(g)}</option>`).join('')}<option value="__new">＋ 新群組…</option></select></div></div>
+        ${role ? `<div class="tiny muted">App 靠名稱裡的「${role}」認出這一項，改名時請保留。</div>` : ''}
+        <div class="be-o"><div class="seg"><button type="button" data-per="月" aria-pressed="${l.period === '月'}">每月</button><button type="button" data-per="年" aria-pressed="${l.period === '年'}">每年</button></div>
+          <label class="toggle"><input type="checkbox" data-fix="1"${l.fixed ? ' checked' : ''}>固定開銷</label><span class="tiny muted">像房租，一次付清</span></div>
+        <div class="be-m"><span>${esc(l.map ? budMapText(l.map) : '沒有對應分類')}</span><button type="button" class="linkbtn" data-map="1">${openMap ? '收起' : '改對應'}</button></div>
+        ${openMap ? `<div class="mapchips"><button type="button" class="chip" data-tok="*" aria-pressed="${tk.some(t => t.all)}">其他未對應的支出</button>
+          ${cats.map(c => `<div class="cathead">${esc(c.name)}</div><button type="button" class="chip" data-tok="${esc(c.name)}" aria-pressed="${has(c.name, '')}">整個分類</button>${subsOf(c).map(sb => `<button type="button" class="chip" data-tok="${esc(c.name + '/' + sb)}" aria-pressed="${has(c.name, sb)}">${esc(sb)}</button>`).join('')}`).join('')}</div>` : ''}
+        <div class="be-x"><button type="button" class="linkbtn" data-mv="-1">上移</button><button type="button" class="linkbtn" data-mv="1">下移</button><button type="button" class="linkbtn del" data-del="1">刪除這一項</button></div></div>`; };
+    const paintLines = () => {
+      main.innerHTML = '<div class="tiny muted" style="margin-top:10px">金額可以直接改，點名稱看其他設定。灰字是本年度的實際花費。</div>' + blocks().map(b => `<div class="be-g">
+        ${b.g ? `<div class="be-gh"><input data-gn="${esc(b.g)}" value="${esc(b.g)}" aria-label="群組名稱"><span class="be-gs" data-g="${esc(b.g)}"></span></div>` : ''}
+        ${b.idx.map(rowHTML).join('')}${b.g ? `<button type="button" class="linkbtn be-add" data-add="${esc(b.g)}">＋ 加一項</button>` : ''}</div>`).join('')
+        + '<button type="button" class="btn ghost block" data-add="" style="margin-top:12px">＋ 新增項目</button>';
+    };
+    const target = i => i < 0 ? '不計入預算' : lines[i].name || '（未命名）';
     const paintMap = () => {
-      const all = lines.findIndex(l => canon(l).includes('*'));
-      // 結構圖：每個預算項目底下實際包含哪些分類／子分類
-      const under = lines.map(() => ({})); const none = {};
-      cats.forEach(c => [''].concat(subsOf(c)).forEach(sb => { const r = resolve(c.name, sb); const box = r.i >= 0 ? under[r.i] : none; (box[c.name] = box[c.name] || []).push({sb, how:r.how}); }));
-      const catText = (box, viaAll) => Object.entries(box).map(([c, xs]) => {
-        const cat = cats.find(x => x.name === c), full = xs.length === subsOf(cat).length + 1;
-        const names = xs.map(x => x.sb || '未選子分類');
-        return `<div class="bt-c"><span>${esc(c)}</span>${full ? '全部' : esc(names.join('、'))}</div>`; }).join('');
-      let lastG = null;
-      const tree = lines.map((l, i) => {
-        const g = l.group || l.name, head = g !== lastG && l.group && l.group !== l.name ? `<div class="bt-g">${esc(g)}</div>` : ''; lastG = g;
-        const has = Object.keys(under[i]).length;
-        return head + `<div class="bt-l${l.group && l.group !== l.name ? ' in' : ''}"><div class="bt-n"><b>${esc(l.name || '（未命名）')}</b><span class="num">¥ ${Math.round(Number(l.amount) || 0).toLocaleString()}／${l.period}</span></div>
-          ${i === all ? '<div class="bt-all">沒有另外指定的，都算在這裡：</div>' : ''}${has ? catText(under[i]) : `<div class="bt-c muted">（${attrOn(year) ? esc(lineDesc(l, lines.map(x => ({...x, tokens:budTokens(x.map)})))) : '沒有對應任何分類；只有標籤寫了這個名稱的紀錄會算進來'}）</div>`}</div>`; }).join('');
-      const nNone = Object.values(none).reduce((a, xs) => a + xs.length, 0);
-      const opts = sel => lines.map((l, i) => `<option value="${i}"${i === sel ? ' selected' : ''}>${esc(lineLabel(l))}</option>`).join('') + (all < 0 ? `<option value="-1"${sel < 0 ? ' selected' : ''}>不計入預算</option>` : '');
-      const row = (c, sb) => { const r = resolve(c.name, sb), amt = spent[c.name + '/' + sb] || 0;
-        return `<div class="bm-r${r.how === 'none' ? ' none' : r.how === 'all' ? ' viaall' : ''}"><span class="nm">${sb ? esc(sb) : '<i>整個分類／未選子分類</i>'}${amt >= 1 ? `<small>${fmt(amt)}</small>` : ''}</span>
-          <select class="input" data-c="${esc(c.name)}" data-s="${esc(sb)}" aria-label="${esc(c.name + ' ' + sb)} 算進哪個預算項目">${opts(r.i)}</select></div>`; };
-      $('#bmap', body).innerHTML = `
-        ${nNone ? `<div class="bm-warn">有 ${nNone} 個分類／子分類沒有算進任何預算項目（下面標紅的）。把其中一個預算項目的對應加上「其他未對應的支出」，或在下面逐一指定。</div>` : ''}
-        <div class="bd-h" style="margin-top:12px">結構：每個預算項目包含什麼</div>
-        <div class="btree">${tree}${nNone ? `<div class="bt-l none"><div class="bt-n"><b>不計入預算</b></div>${catText(none)}</div>` : ''}</div>
-        <div class="bd-h" style="margin-top:18px">逐一調整<span>右邊小字是近 12 個月的花費</span></div>
-        <div class="tiny muted" style="margin-top:4px">規則：子分類有指定就照子分類，否則照「整個分類」，再沒有就算進${all >= 0 ? `「${esc(lines[all].name)}」` : '「其他未對應的支出」（目前沒有設）'}。底色淺灰的是落在最後這一層的。${attrOn(year) ? `旅程期間的花費和單筆滿 ¥${bigLimit().toLocaleString()} 的支出會先另外判斷，不看這裡。` : ''}</div>
-        ${cats.map(c => { const info = catInfo({cat:c.name, type:'支出'});
-          return `<div class="bm-cat" style="--c:${info.color}"><span style="--c:${info.color};display:contents">${catIcon(c.name, info.seal, 'sm')}</span><b>${esc(c.name)}</b>${spent[c.name] >= 1 ? `<small>${fmt(spent[c.name])}</small>` : ''}</div>` +
-            row(c, '') + subsOf(c).map(sb => row(c, sb)).join(''); }).join('')}`;
+      const none = [], opts = sel => lines.map((l, i) => `<option value="${i}"${i === sel ? ' selected' : ''}>${esc(lineLabelOf(l))}</option>`).join('') + (sel < 0 ? '<option value="-1" selected>不計入預算</option>' : '');
+      const catRow = c => { const all = [''].concat(subsOf(c)), rs = all.map(sb => ({sb, r:resolve(c.name, sb)})), m = new Map(); rs.forEach(x => { if (x.r.i < 0) none.push(c.name); const t = target(x.r.i); m.set(t, (m.get(t) || 0) + 1); });
+        const info = catInfo({cat:c.name, type:'支出'}), on = openCat === c.name, sum = m.size === 1 ? [...m.keys()][0] : [...m.keys()].join('、');
+        return `<div class="bm-c${on ? ' on' : ''}"><button type="button" class="bm-h" data-cat="${esc(c.name)}" aria-expanded="${on}"><span style="--c:${info.color};display:contents">${catIcon(c.name, info.seal, 'sm')}</span><span><b>${esc(c.name)}</b><small>→ ${esc(sum)}</small></span>${spent[c.name] >= 1 ? `<span class="num">${fmt(spent[c.name])}</span>` : ''}</button>
+          ${on ? rs.map(({sb, r}) => { const amt = spent[c.name + '/' + sb] || 0; return `<div class="bm-r${r.how === 'none' ? ' none' : ''}"><span class="nm">${sb ? esc(sb) : '沒選子分類'}${amt >= 1 ? `<small>${fmt(amt)}</small>` : ''}</span>
+            <select class="input" data-c="${esc(c.name)}" data-s="${esc(sb)}" aria-label="${esc(c.name + ' ' + sb)} 算進哪個預算項目">${opts(r.i)}</select></div>`; }).join('') : ''}</div>`; };
+      const list = cats.map(catRow).join('');
+      const tree = lines.map((l, i) => { const by = cats.map(c => { const xs = [''].concat(subsOf(c)).filter(sb => resolve(c.name, sb).i === i); return !xs.length ? '' : c.name + (xs.length === subsOf(c).length + 1 ? '' : '：' + xs.map(x => x || '沒選子分類').join('、')); }).filter(Boolean);
+        return `<div class="bt-l"><b>${esc(lineLabelOf(l))}</b><small>${esc(by.join('；')) || (attrOn(year) ? esc(lineDesc(l, lines.map(x => ({...x, tokens:budTokens(x.map)})))) : '沒有對應任何分類')}</small></div>`; }).join('');
+      main.innerHTML = `<div class="tiny muted" style="margin-top:10px">點一個分類，選它算進哪個預算項目。右邊是近 12 個月的花費。${attrOn(year) ? `旅程期間的花費和單筆滿 ¥${bigLimit().toLocaleString()} 的支出會先另外判斷。` : ''}</div>
+        ${none.length ? `<div class="bm-warn">${esc([...new Set(none)].join('、'))} 有些花費沒有算進任何預算項目，點開指定一下。</div>` : ''}
+        <div class="be-g">${list}</div>
+        <details class="be-tree"${main.dataset.tree ? ' open' : ''}><summary>反過來看：每個預算項目包含什麼</summary>${tree}</details>`;
+      $('.be-tree', main).ontoggle = e => { main.dataset.tree = e.target.open ? '1' : ''; };
     };
-    const paintTab = () => { $$('#btab button', body).forEach(b => b.setAttribute('aria-pressed', b.dataset.t === tab)); $('#bpaneLines', body).hidden = tab !== 'lines'; $('#bmap', body).hidden = tab !== 'map'; };
-    $$('#btab button', body).forEach(b => b.onclick = () => { tab = b.dataset.t; paintTab(); if (tab === 'map') paintMap(); else paint(); });
-    $('#bmap', body).addEventListener('change', e => { const el = e.target; if (el.tagName !== 'SELECT') return;
-      const y = $('#sheet').scrollTop; assign(el.dataset.c, el.dataset.s, +el.value); paintMap(); $('#sheet').scrollTop = y; });
-    const paint = () => {
-      const tot = lines.reduce((a, l) => a + (Number(l.amount) || 0) * (l.period === '月' ? 12 : 1), 0);
-      $('#btot', body).innerHTML = '¥ ' + Math.round(tot).toLocaleString() + '<br><span class="tiny muted">每月約 ¥ ' + Math.round(tot / 12).toLocaleString() + '</span>';
-      $('#blist', body).innerHTML = lines.map((l, i) => {
-        const tk = budTokens(l.map), has = (c, sb) => tk.some(t => t.cat === c && (t.sub || '') === (sb || ''));
-        return `<div class="bedit" data-i="${i}">
-          <div class="r1"><input class="input g" data-k="group" value="${esc(l.group)}" placeholder="群組（可空）"><input class="input n" data-k="name" value="${esc(l.name)}" placeholder="項目名稱"><button class="x" data-del="${i}" aria-label="刪除">×</button></div>
-          <div class="r2"><input class="input amt" data-k="amount" inputmode="decimal" value="${esc(l.amount)}"><div class="seg"><button data-per="月" aria-pressed="${l.period === '月'}">每月</button><button data-per="年" aria-pressed="${l.period === '年'}">每年</button></div><button class="chip" data-fix="${i}" aria-pressed="${!!l.fixed}">固定</button></div>
-          <button class="mapbtn" data-map="${i}">對應：${esc(mapText(l.map))}</button>
-          ${openMap === i ? `<div class="mapchips">
-            <button class="chip" data-tok="*" aria-pressed="${tk.some(t => t.all)}">其他未對應的支出</button>
-            ${cats.map(c => `<div class="cathead">${esc(c.name)}</div><button class="chip" data-tok="${esc(c.name)}" aria-pressed="${has(c.name, '')}">全部</button>${c.subs.map(sb => `<button class="chip" data-tok="${esc(c.name + '/' + sb)}" aria-pressed="${has(c.name, sb)}">${esc(sb)}</button>`).join('')}`).join('')}
-          </div>` : ''}
-        </div>`; }).join('');
-    };
-    $('#blist', body).addEventListener('input', e => { const box = e.target.closest('.bedit'); if (!box || !e.target.dataset.k) return;
-      const l = lines[+box.dataset.i], k = e.target.dataset.k; l[k] = k === 'amount' ? (parseAmount(e.target.value) || 0) : e.target.value;
-      if (k === 'amount'){ const tot = lines.reduce((a, x) => a + (Number(x.amount) || 0) * (x.period === '月' ? 12 : 1), 0); $('#btot', body).innerHTML = '¥ ' + Math.round(tot).toLocaleString() + '<br><span class="tiny muted">每月約 ¥ ' + Math.round(tot / 12).toLocaleString() + '</span>'; } });
-    $('#blist', body).addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b) return; const box = b.closest('.bedit'); const i = box ? +box.dataset.i : -1;
-      if (b.dataset.del != null){ lines.splice(+b.dataset.del, 1); openMap = -1; paint(); return; }
-      if (b.dataset.per){ lines[i].period = b.dataset.per; paint(); return; }
-      if (b.dataset.fix != null){ lines[i].fixed = !lines[i].fixed; paint(); return; }
-      if (b.dataset.map != null){ openMap = openMap === i ? -1 : i; paint(); return; }
-      if (b.dataset.tok != null){
-        const tok = b.dataset.tok; let ts = String(lines[i].map || '').split(/[,，、]/).map(t => t.trim()).filter(Boolean);
-        ts = ts.includes(tok) ? ts.filter(t => t !== tok) : ts.concat([tok]);
-        lines[i].map = ts.join(','); paint(); return;
-      }
+    const paint = () => { const sh = $('#sheet'), y = sh.scrollTop; $$('#btab button', body).forEach(b => b.setAttribute('aria-pressed', b.dataset.t === tab)); if (tab === 'map') paintMap(); else paintLines(); paintSum(); sh.scrollTop = y; };
+    const touch = () => { changed(); paint(); };
+
+    $$('#btab button', body).forEach(b => b.onclick = () => { tab = b.dataset.t; paint(); });
+    main.addEventListener('input', e => { const t = e.target;
+      if (t.dataset.gn != null){ const old = t.dataset.gn, v = t.value.trim(); if (!v || (v !== old && lines.some(l => l.group === v))) return; lines.forEach(l => { if (grouped(l) && l.group === old) l.group = v; }); t.dataset.gn = v; const g = t.parentNode.querySelector('.be-gs'); g.dataset.g = v; const ad = t.closest('.be-g').querySelector('.be-add'); if (ad) ad.dataset.add = v; changed(); paintSum(); return; }
+      const box = t.closest('.be'); if (!box || !t.dataset.k || t.tagName === 'SELECT') return; const l = lines[+box.dataset.i];
+      if (t.dataset.k === 'amount') l.amount = Math.max(0, parseAmount(t.value) || 0);
+      if (t.dataset.k === 'name'){ const solo = !grouped(l) && l.group; l.name = t.value; if (solo) l.group = l.name; $('.be-n b', box).textContent = l.name || '（未命名）'; }
+      changed(); paintSum(); });
+    main.addEventListener('focusin', e => { if (e.target.dataset.k === 'amount') setTimeout(() => e.target.select && e.target.select(), 0); });
+    main.addEventListener('change', e => { const t = e.target;
+      if (t.dataset.c != null){ assign(t.dataset.c, t.dataset.s, +t.value); touch(); return; }
+      const box = t.closest('.be'); if (!box) return; const i = +box.dataset.i, l = lines[i];
+      if (t.dataset.fix){ l.fixed = t.checked; touch(); return; }
+      if (t.dataset.k === 'amount'){ t.value = l.amount ? W(l.amount) : ''; return; }
+      if (t.dataset.k === 'group'){ let g = t.value; if (g === '__new') g = (prompt('新群組名稱') || '').trim(); else if (!g) g = l.name; if (g) l.group = g; touch(); } });
+    main.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.cat != null){ openCat = openCat === b.dataset.cat ? '' : b.dataset.cat; paint(); return; }
+      if (b.dataset.add != null){ const g = b.dataset.add, l = {group:g, name:'', amount:0, period:'月', map:'', cur:'CNY', fixed:false}; let at = lines.length; if (g) lines.forEach((x, k) => { if (x.group === g) at = k + 1; });
+        lines.splice(at, 0, l); open = at; openMap = false; touch(); const n = $('.be.on [data-k=name]', main); if (n){ n.scrollIntoView({block:'center'}); n.focus(); } return; }
+      const box = b.closest('.be'); if (!box) return; const i = +box.dataset.i, l = lines[i];
+      if (b.dataset.open != null){ open = open === i ? -1 : i; openMap = false; paint(); return; }
+      if (b.dataset.per){ l.period = b.dataset.per; touch(); return; }
+      if (b.dataset.map){ openMap = !openMap; paint(); return; }
+      if (b.dataset.tok){ setTok(b.dataset.tok, canon(l).includes(b.dataset.tok) ? -1 : i); touch(); return; }
+      if (b.dataset.mv){ const bl = blocks().find(x => x.idx.includes(i)), k = bl.idx.indexOf(i) + +b.dataset.mv; if (k < 0 || k >= bl.idx.length) return; const o = bl.idx[k]; [lines[i], lines[o]] = [lines[o], lines[i]]; open = o; touch(); return; }
+      if (b.dataset.del){ if (!b.classList.contains('armed')){ b.classList.add('armed'); b.textContent = '再按一次刪除'; return; } lines.splice(i, 1); open = -1; touch(); }
     });
-    $('#byear', body).onchange = e => { year = e.target.value; lines = load(year); openMap = -1; paint(); if (tab === 'map') paintMap(); };
-    $('#badd', body).onclick = () => { lines.push({group:'', name:'', amount:0, period:'月', map:'', cur:'CNY', fixed:false}); openMap = lines.length - 1; paint(); };
-    paintTab();
-    $('#bcancel', body).onclick = closeSheet;
+    $('#byear', body).onchange = e => { year = e.target.value; start(year); paint(); };
+    $('#bcancel', body).onclick = () => { delete S.budDraft[year]; closeSheet(); };
     $('#bsave', body).onclick = async () => {
-      const clean = lines.filter(l => String(l.name).trim());
-      if (!clean.length){ $('#berr', body).textContent = '至少要有一個預算項目'; return; }
-      $('#bsave', body).disabled = true;
+      const err = $('#berr', body), clean = blocks().flatMap(b => b.idx.map(i => lines[i])).filter(l => String(l.name).trim()).map(l => ({...l, name:l.name.trim()})), nm = clean.map(l => l.name), dup = nm.find((n, i) => nm.indexOf(n) !== i);
+      if (!clean.length){ err.textContent = '至少要有一個預算項目'; return; }
+      if (dup){ err.textContent = `有兩個項目都叫「${dup}」，請改成不同名稱`; return; }
+      const btn = $('#bsave', body); btn.disabled = true; btn.textContent = '儲存中…'; err.textContent = '';
       try { S.budgets = await call('api_saveBudget', year, clean); }
-      catch(e){ $('#bsave', body).disabled = false; $('#berr', body).textContent = e.message || String(e); return; }
-      closeSheet(); toast(year + ' 年度預算已儲存' + (S.view === 'stats' && budTarget() !== year ? `，在上方期間選「${year} 年度」可查看` : ''));
+      catch(e){ btn.disabled = false; btn.textContent = '儲存'; err.textContent = e.message || String(e); return; }
+      delete S.budDraft[year]; closeSheet(); toast(year + ' 年度預算已儲存' + (S.view === 'stats' && budTarget() !== year ? `，在上方期間選「${year} 年度」可查看` : ''));
       if (S.view === 'stats') renderStats();
     };
     paint();
-  });
-}
-
-/* =====================================================================
- *  View: 專項
- * ===================================================================== */
-function prjTotals(name){
-  let e = 0, s = 0, n = 0; const groups = {};
-  S.records.forEach(r => { if (r.project !== name) return; const x = val(r); n++;
-    if (r.type === '補貼') s += x; else { e += x; groups[r.cat] = (groups[r.cat] || 0) + x; } });
-  return {e, s, n, groups};
-}
-function renderPrj(){
-  const v = $('#v-prj');
-  if (S.prj.open){ return renderPrjDetail(S.prj.open); }
-  const order = p => p.status === '已結束' ? 1 : 0;
-  const list = [...S.projects].sort((a, b) => order(a) - order(b) || String(b.start).localeCompare(String(a.start)));
-  const T = list.map(p => ({p, t: prjTotals(p.name)}));
-  const sumE = T.reduce((a, x) => a + x.t.e, 0), sumS = T.reduce((a, x) => a + x.t.s, 0);
-  const maxE = Math.max(1, ...T.map(x => x.t.e));
-  const ranked = [...T].sort((a, b) => b.t.e - a.t.e);
-  const pd = S.records.filter(r => r.project).map(r => r.date).sort();
-  let span = '';
-  if (pd.length){
-    const a = pd[0], z = pd[pd.length - 1], mo = monthsBetween(ym(a), ym(z));
-    span = `${a.replace(/-/g, '/')} – ${z.replace(/-/g, '/')}（跨 ${mo >= 12 ? Math.floor(mo / 12) + ' 年' : ''}${mo % 12 ? ' ' + (mo % 12) + ' 個月' : ''}）`.replace('（跨  ', '（跨 ');
-  }
-  v.innerHTML = `<h2 class="vt">專項帳</h2>
-    <p class="muted tiny" style="margin:-6px 0 14px">特殊大額開支${span ? `　${span}` : ''}</p>
-    ${T.length ? `<div class="kpis" style="margin-bottom:6px">
-      <div class="kpi hero"><div class="l">全部專項自付（支出 − 補貼）</div><div class="v">${fmt(sumE - sumS)}</div><div class="s">${T.length} 個專項</div></div>
-      <div class="kpi"><div class="l">支出</div><div class="v">${fmt(sumE)}</div></div>
-      <div class="kpi"><div class="l">補貼</div><div class="v" style="color:var(--plus)">${fmt(sumS)}</div><div class="s">${sumE ? (sumS / sumE * 100).toFixed(0) + '%' : '—'}</div></div>
-    </div>
-    <div class="sec" style="margin-top:18px"><h3>各專項花費</h3>
-      ${ranked.map(({p, t}) => { const sub = Math.min(t.s, t.e);
-        return `<button class="prow" data-p="${esc(p.name)}"><span class="nm">${esc(p.name)}</span>
-          <span class="pbar"><span style="width:${(t.e / maxE * 100).toFixed(1)}%"><i class="own" style="flex:${Math.max(0, t.e - sub)}"></i><i class="sub" style="flex:${sub}"></i></span></span>
-          <span class="v">${fmt(t.e)}<small>${t.s ? `自付 ${fmt(t.e - t.s)}` : ''}</small></span></button>`; }).join('')}
-      <div class="legend prj-legend"><span style="--c:var(--ink)">自付</span><span style="--c:var(--plus)">補貼</span><span class="muted">長條全長＝支出</span></div>
-    </div>
-    <div class="sec"><h3>全部專項</h3></div>` : ''}
-    ${list.map(p => { const t = prjTotals(p.name); const b = p.budget ? conv(+p.budget, p.budgetCur || 'CNY', S.today, S.disp) : 0;
-      return `<button class="pcard" data-p="${esc(p.name)}"><span class="st${p.status !== '已結束' ? ' on' : ''}">${esc(p.status)}</span>
-        <h4>${esc(p.name)}</h4><div class="tiny muted">${esc((p.start || '').replace(/-/g, '/'))}${p.end ? ' – ' + esc(p.end.replace(/-/g, '/')) : ' 起'}　${t.n} 筆</div>
-        <div class="fig"><div>支出<b>${fmt(t.e)}</b></div><div class="p">補貼<b>${fmt(t.s)}</b></div><div>自付<b>${fmt(t.e - t.s)}</b></div></div>
-        ${b ? `<div class="budget"><i class="${t.e > b ? 'over' : ''}" style="width:${Math.min(100, t.e / b * 100).toFixed(1)}%"></i></div><div class="tiny muted" style="margin-top:4px">預算 ${fmt(b)}，已用 ${(t.e / b * 100).toFixed(0)}%</div>` : ''}
-      </button>`; }).join('')}
-    <button class="btn ghost block" id="newPrj">新增專項</button>`;
-  $$('.pcard, .prow', v).forEach(b => b.onclick = () => { S.prj.open = b.dataset.p; renderPrj(); window.scrollTo(0, 0); });
-  $('#newPrj').onclick = () => editProject();
-}
-function renderPrjDetail(name){
-  const v = $('#v-prj'), p = S.projects.find(x => x.name === name);
-  if (!p){ S.prj.open = null; return renderPrj(); }
-  const t = prjTotals(name);
-  const rows = S.records.filter(r => r.project === name).sort(byNewest);
-  const g = Object.entries(t.groups).sort((a, b) => b[1] - a[1]); const max = g.length ? g[0][1] : 1;
-  const groups = splitList(p.groups);
-  v.innerHTML = `<button class="back" id="pback">‹ 全部專項</button>
-    <h2 class="vt" style="margin-top:2px">${esc(p.name)}</h2>
-    ${p.note ? `<p class="muted tiny" style="margin:-8px 0 12px">${esc(p.note)}</p>` : ''}
-    <div class="kpis">
-      <div class="kpi hero"><div class="l">自付（支出 − 補貼）</div><div class="v">${fmt(t.e - t.s)}</div></div>
-      <div class="kpi"><div class="l">支出</div><div class="v">${fmt(t.e)}</div><div class="s">${t.n} 筆</div></div>
-      <div class="kpi"><div class="l">補貼</div><div class="v" style="color:var(--plus)">${fmt(t.s)}</div><div class="s">${t.e ? (t.s / t.e * 100).toFixed(0) + '%' : '—'}</div></div>
-    </div>
-    <div class="savebar"><button class="btn" id="paddrec">記一筆到這裡</button><button class="btn ghost" id="pedit">編輯專項</button></div>
-    ${rows.length ? `<div class="sec"><h3>每月支出</h3><div class="chartinfo" id="pinfo"></div><div class="chartwrap" id="pchart"></div></div>` : ''}
-    <div class="sec"><h3>分組</h3>${g.map(([k, x]) => { const i = groups.indexOf(k); const col = PALETTE[(i < 0 ? hash(k) : i) % PALETTE.length];
-      return `<div class="catrow" style="--c:${col}"><span class="seal sm" style="--c:${col}">${esc(k.charAt(0))}</span><span><span class="nm"><span>${esc(k)}</span><span>${(x / t.e * 100).toFixed(1)}%</span></span><span class="track"><i style="width:${(x / max * 100).toFixed(1)}%"></i></span></span><span class="v">${fmt(x)}</span></div>`; }).join('') || '<div class="empty">還沒有支出</div>'}</div>
-    <div class="sec"><h3>明細</h3>${rows.map(rowHTML).join('') || '<div class="empty">還沒有紀錄。按「記一筆到這裡」開始。</div>'}</div>`;
-  if (rows.length) drawPrjChart(rows);
-  $('#pback').onclick = () => { S.prj.open = null; renderPrj(); };
-  $('#pedit').onclick = () => editProject(p);
-  $('#paddrec').onclick = () => openSheet(`<h3>記一筆到「${esc(name)}」</h3><div class="pform"></div>`, body => {
-    const fm = mountForm($('.pform', body), blankRec({project:name}), {mode:'add'});
-    fm.focus();
-  });
-}
-function drawPrjChart(rows){
-  const wrap = $('#pchart'); if (!wrap) return;
-  const mm = {}; rows.forEach(r => { const m = ym(r.date), o = mm[m] || (mm[m] = {e:0, s:0}); r.type === '補貼' ? o.s += val(r) : o.e += val(r); });
-  const ms = Object.keys(mm).sort(), a = ms[0], n = monthsBetween(a, ms[ms.length - 1]) + 1;
-  const keys = []; for (let i = 0; i < n; i++) keys.push(addMonths(a, i));
-  const data = keys.map(k => mm[k] || {e:0, s:0});
-  const H = 150, padT = 8, padB = 20, axisW = 38, plotH = H - padT - padB;
-  const maxE = Math.max(1, ...data.map(d => d.e)), maxS = Math.max(0, ...data.map(d => d.s)), tot = maxE + maxS;
-  const zeroY = padT + plotH * maxE / tot, sc = plotH / tot;
-  const avail = wrap.clientWidth - axisW - 26, step = Math.max(16, avail / keys.length), bw = Math.min(26, step * 0.64), W = step * keys.length + 6;
-  let ax = `<svg class="axis" width="${axisW}" height="${H}" aria-hidden="true">`, svg = `<svg width="${W}" height="${H}" role="img" aria-label="專項每月支出">`;
-  niceTicks(maxE).forEach(t => { const y = zeroY - t * sc; svg += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="var(--rule-soft)"/>`; ax += `<text x="${axisW - 5}" y="${y + 4}" text-anchor="end">${compact(t)}</text>`; });
-  ax += '</svg>'; svg += `<line x1="0" x2="${W}" y1="${zeroY}" y2="${zeroY}" stroke="var(--ink-2)"/><g class="bars">`;
-  keys.forEach((k, i) => { const x = i * step + (step - bw) / 2, d = data[i];
-    svg += `<g class="bar" data-i="${i}"><rect x="${i * step}" y="${padT}" width="${step}" height="${plotH}" fill="transparent"/>`;
-    if (d.e) svg += `<rect x="${x}" y="${zeroY - d.e * sc}" width="${bw}" height="${d.e * sc}" fill="var(--ink)" rx="1"/>`;
-    if (d.s) svg += `<rect x="${x}" y="${zeroY}" width="${bw}" height="${d.s * sc}" fill="var(--plus)" rx="1"/>`;
-    svg += '</g>';
-    const lab = i === 0 || k.endsWith('-01') ? k.slice(2, 4) + '/' + +k.slice(5) : (keys.length <= 12 ? +k.slice(5) + '月' : '');
-    if (lab) svg += `<text x="${x + bw / 2}" y="${H - 5}" text-anchor="middle">${lab}</text>`; });
-  svg += '</g></svg>';
-  wrap.innerHTML = ax + `<div class="scroll">${svg}</div>`;
-  const info = i => { const d = data[i], k = keys[i];
-    $('#pinfo').innerHTML = `<span>${k.slice(0, 4)} 年 ${+k.slice(5)} 月</span><span>支出 <b>${fmt(d.e)}</b></span>${d.s ? `<span class="p">補貼 <b>${fmt(d.s)}</b></span>` : ''}`;
-    $$('.bar', wrap).forEach(g => g.style.opacity = +g.dataset.i === i ? 1 : .55); };
-  $$('.bar', wrap).forEach(g => g.addEventListener('click', () => info(+g.dataset.i)));
-  let big = 0; data.forEach((d, i) => { if (d.e > data[big].e) big = i; }); info(big);
-}
-
-function editProject(p){
-  const isNew = !p; p = p || {name:'', status:'進行中', start:S.today, end:'', budget:'', budgetCur:'CNY', groups:'', note:''};
-  openSheet(`<h3>${isNew ? '新增專項' : '編輯專項'}</h3>
-    <div class="field"><label>名稱</label><input class="input" id="pn" value="${esc(p.name)}" placeholder="例如：買車、裝修"></div>
-    <div class="row2 field"><div><label>開始</label><input class="input" type="date" id="ps" value="${esc(p.start)}"></div><div><label>結束</label><input class="input" type="date" id="pe" value="${esc(p.end)}"></div></div>
-    <div class="row2 field"><div><label>預算（可空白）</label><input class="input" id="pb" inputmode="decimal" value="${esc(p.budget)}"></div>
-      <div><label>預算幣別</label><select class="input" id="pc">${['CNY','TWD','USD'].map(c => `<option${c === p.budgetCur ? ' selected' : ''}>${c}</option>`).join('')}</select></div></div>
-    <div class="field"><label>分組（用逗號分隔，含「補貼」二字的分組用於記補貼）</label><input class="input" id="pg" value="${esc(p.groups)}" placeholder="例如：車價,保險,配件,家庭補貼"></div>
-    <div class="field"><label>狀態</label><div class="seg" id="pst"><button data-v="進行中">進行中</button><button data-v="已結束">已結束</button></div></div>
-    <div class="field"><label>說明</label><textarea class="input" id="pnote">${esc(p.note)}</textarea></div>
-    <div class="formerr" id="perr"></div>
-    <div class="savebar"><button class="btn ghost" id="pcancel">取消</button><button class="btn" id="psave">${isNew ? '建立專項' : '儲存'}</button></div>`, body => {
-    let status = p.status;
-    const paint = () => $$('#pst button', body).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === status));
-    $$('#pst button', body).forEach(b => b.onclick = () => { status = b.dataset.v; paint(); }); paint();
-    $('#pcancel', body).onclick = closeSheet;
-    $('#psave', body).onclick = async () => {
-      const np = {name:$('#pn', body).value.trim(), status, start:$('#ps', body).value, end:$('#pe', body).value,
-        budget:$('#pb', body).value.trim() === '' ? '' : parseAmount($('#pb', body).value), budgetCur:$('#pc', body).value, groups:$('#pg', body).value.trim(), note:$('#pnote', body).value.trim()};
-      if (!np.name){ $('#perr', body).textContent = '請輸入名稱'; return; }
-      if (np.budget !== '' && !isFinite(np.budget)){ $('#perr', body).textContent = '預算請填數字'; return; }
-      $('#psave', body).disabled = true;
-      try {
-        S.projects = await call('api_saveProject', np, isNew ? '' : p.name);
-        if (!isNew && p.name !== np.name) S.records.forEach(r => { if (r.project === p.name) r.project = np.name; });
-        if (S.prj.open === p.name) S.prj.open = np.name;
-        closeSheet(); remountForms(); afterChange(); toast(isNew ? '已建立專項' : '已儲存');
-      } catch(e){ $('#psave', body).disabled = false; $('#perr', body).textContent = e.message || String(e); }
-    };
   });
 }
 
@@ -2625,15 +2523,20 @@ function openSettings(){
       <div class="tiny muted">產生一條連結，對方打開只會看到「統計」這一頁（支出與預算），不能記帳、不能修改。</div>
       <button class="linkbtn" id="sshare">分享檢視連結</button>　<button class="linkbtn" id="sshareNew">換一條新的（舊的失效）</button>
       <div class="tiny muted" id="sshareMsg" style="margin-top:4px;word-break:break-all"></div></div>
+    <div class="sec" style="margin-top:18px" id="devSec"><h3>開發備註</h3>
+      <div class="tiny muted">想改的地方、想到的點子先記在這裡，會存進試算表。要請 Claude 做的時候，按「複製」貼給它。</div>
+      <textarea class="input" id="snote" rows="5" placeholder="例如：統計頁想加……" style="margin-top:6px">${esc(s['開發備註'] || '')}</textarea>
+      <button class="linkbtn" id="snoteSave">儲存備註</button>　<button class="linkbtn" id="snoteCopy">複製</button><span class="tiny muted" id="snoteMsg" style="margin-left:10px"></span></div>
     <p class="tiny muted" style="margin-top:14px">分類、印章字和顏色在試算表的 Categories 分頁修改；改完後按下方「重新載入」。</p>
     <div class="savebar"><button class="btn ghost" id="sreload">重新載入</button><button class="btn" id="ssave">儲存設定</button></div>`, body => {
     $('#ssave', body).onclick = async () => {
       const o = {'預設幣別':$('#sdef', body).value, '換算方式':$('#smode', body).value, '統計起始日':$('#sstart', body).value,
         '年度起始':String($('#sfm', body).value).padStart(2, '0') + '-' + String($('#sfd', body).value).padStart(2, '0')};
       const bl = $('#sbig', body), bn = bl ? Math.round(parseAmount(bl.value)) : 0; if (bn > 0 && bn !== bigLimit()) o['大額門檻'] = String(bn);
+      if (store.get('devDraft', null) != null){ o['開發備註'] = $('#snote', body).value; }
       Object.assign(S.settings, o); S.stats.range = fyOf(S.today); S.list.year = '';
       closeSheet(); remountForms(); afterChange();
-      try { await call('api_saveSettings', o); toast('設定已儲存'); } catch(e){ fail(e); }
+      try { await call('api_saveSettings', o); if (o['開發備註'] != null && store.get('devDraft', null) === o['開發備註']) store.set('devDraft', null); toast('設定已儲存'); } catch(e){ fail(e); }
     };
     $('#srate', body).onclick = async e => {
       e.target.textContent = '更新中……';
@@ -2647,6 +2550,12 @@ function openSettings(){
       if (c) c.onclick = async () => { if (!c.classList.contains('armed')){ c.classList.add('armed'); c.textContent = '再按一次切回舊規則'; return; }
         c.textContent = '切換中…'; try { await switchRule(false); closeSheet(); toast('已切回舊規則；你選過的歸屬和旅程都還留著'); } catch(e){ c.textContent = '切回舊規則'; fail(e); } }; }
     $('#sreleases', body).onclick = () => openReleases();
+    { const ta = $('#snote', body), msg = $('#snoteMsg', body), saved = () => String(S.settings['開發備註'] || '');
+      const draft = store.get('devDraft', null); if (draft != null && draft !== saved()){ ta.value = draft; msg.textContent = '有還沒儲存的內容'; }
+      ta.oninput = () => { store.set('devDraft', ta.value); msg.textContent = '還沒儲存'; };   // 打到一半關掉也不會不見
+      $('#snoteSave', body).onclick = async () => { const v = ta.value; msg.textContent = '儲存中…';
+        try { S.settings = await call('api_saveSettings', {'開發備註': v}); if (ta.value === v) store.set('devDraft', null); msg.textContent = '已儲存'; } catch(e){ msg.textContent = '沒存成功，內容先留在這支手機：' + (e.message || e); } };
+      $('#snoteCopy', body).onclick = async () => { try { await navigator.clipboard.writeText(ta.value); msg.textContent = '已複製'; } catch(e){ ta.focus(); ta.select(); msg.textContent = '請長按複製'; } }; }
     $('#syncState', body).textContent = Net.outbox.length ? `${Net.outbox.length} 筆待同步` : (Net.lastErr ? '上次同步失敗：' + Net.lastErr : '已同步');
     $('#sconn', body).onclick = () => openConnect(false);
     const shareLink = async reset => {
