@@ -218,6 +218,37 @@ body.agent #basicSec, body.agent .tplbasic{display:none !important}
 .prow2 .m{font-size:11px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prow2 .a{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:16px;white-space:nowrap}
 .prow2.plus .a{color:var(--plus)}
+.prow2{flex-wrap:wrap}.prow2 .pat{flex:0 0 100%;text-align:left;background:none;border:0;padding:1px 0 2px 34px;font-size:12px;color:var(--ink-3)}
+.prow2 .pat b{font-weight:600;color:var(--ink-2)}.prow2 .pat.ask b{color:var(--seal)}
+.field[hidden]{display:none}
+.attrwrap.ask{border:1px solid #B8862E;border-radius:var(--r-md);padding:5px 8px;background:rgba(184,134,46,.08)}
+.attrs .askt{color:#8A6420;align-self:center}
+.tripstrip{display:flex;justify-content:space-between;align-items:center;width:100%;margin:0 0 10px;padding:7px 12px;border:1px solid var(--rule);border-radius:var(--r-md);background:var(--card);color:var(--ink-2);font-size:13px}
+.tripstrip[hidden]{display:none}.tripstrip b{color:var(--ink)}
+.ovl{position:fixed;inset:0;z-index:80;background:rgba(10,16,20,.45);display:flex;align-items:flex-end;justify-content:center}
+.ovlbox{width:100%;max-width:560px;max-height:80vh;overflow:auto;background:var(--paper);border-radius:14px 14px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.ovlbox h3{margin:0 0 2px;font-family:var(--serif);font-size:17px}
+.ovlist{display:grid;gap:6px;margin:12px 0}.ovlist button{text-align:left;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--r-md);background:var(--card);color:var(--ink);font-size:14px}
+.ovlist button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.askrow2{margin:12px 0;padding-top:10px;border-top:1px solid var(--rule-soft)}
+.askrow2 .t,.trow .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}
+.askrow2 .t .num,.trow .t .num{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-weight:500;white-space:nowrap}
+.askrow2 .bigs{display:grid;gap:8px;margin-top:8px}.askrow2 .btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.trow{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule-soft);padding:8px 0;color:var(--ink);font-family:inherit}
+.trow small{display:block;font-size:12px;color:var(--ink-3);margin-top:1px}.trow small b{color:var(--ink-2)}
+.trow .bigs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.trow.big:not(.done){border-left:3px solid #B8862E;padding-left:8px}
+.trt{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}.trt th{font-weight:400;font-size:12px;color:var(--ink-3);text-align:right;padding:4px 0}.trt th:first-child,.trt td:first-child{text-align:left}
+.trt td{text-align:right;padding:5px 0;border-top:1px solid var(--rule-soft);font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;white-space:nowrap}.trt td:first-child{font-family:inherit}
+.trt .sum td{border-top:1px solid var(--ink);font-weight:600}.trt .off td{color:var(--seal)}
+.triprow,.tripby{display:flex;justify-content:space-between;align-items:center;width:100%;padding:8px 0;border:0;border-bottom:1px solid var(--rule-soft);background:none;color:var(--ink);font-size:14px;text-align:left;font-family:inherit}
+.triprow small{display:block;font-size:12px;color:var(--ink-3)}.triprow .num,.tripby .num,.tripstrip .num{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;white-space:nowrap}
+.tripby{padding:5px 0;font-size:13px;color:var(--ink-2)}
+.attrban{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin-bottom:14px;padding:9px 12px;border:1px solid #B8862E;border-radius:var(--r-md);background:rgba(184,134,46,.08);color:var(--ink);font-size:13px;text-align:left}
+.attrban b{white-space:nowrap}
+.rec .tag.pend{border-color:#B8862E;color:#8A6420}.rec .tag.trip{border-color:#9A5B34;color:#9A5B34}
+.btn:disabled{opacity:.5}
+body.agent #attrSec{display:none !important}
 .prow2 .x{background:none;border:0;color:var(--ink-3);font-size:18px;padding:0 2px;line-height:1}
 .aipreview .pact{display:flex;gap:8px;margin-top:8px;align-items:center}
 .aipreview .pact .btn{flex:1;padding:9px 12px;font-size:14px}
@@ -464,8 +495,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="17d9bf04">
-<meta name="app-release" content="1.17.1">
+<meta name="app-version" content="ee02f1e3">
+<meta name="app-release" content="1.18.0">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -583,9 +614,10 @@ async function sync(force){
 }
 function applyPull(data, rev){
   Net.cache = { rev, records: data.records || [], categories: data.categories || [], projects: data.projects || [], rates: data.rates || [],
-    settings: data.settings || {}, templates: data.templates || [], budgets: data.budgets || [] };
+    settings: data.settings || {}, templates: data.templates || [], budgets: data.budgets || [], trips: data.trips };   // trips 沒有＝後端還是舊版
   // 拉取期間若又記了新的，把還沒送出的重新疊回去
-  Net.outbox.forEach(o => { if (o.fn === 'api_addRecord' || o.fn === 'api_updateRecord') upsertLocal(o.args[0]); if (o.fn === 'api_deleteRecord') Net.cache.records = Net.cache.records.filter(r => r.id !== o.args[0]); });
+  Net.outbox.forEach(o => { if (o.fn === 'api_addRecord' || o.fn === 'api_updateRecord') upsertLocal(o.args[0]); if (o.fn === 'api_deleteRecord') Net.cache.records = Net.cache.records.filter(r => r.id !== o.args[0]);
+    if (o.fn === 'api_setAttrs') o.args[0].forEach(x => { const r = Net.cache.records.find(y => y.id === x.id); if (r){ r.attr = x.attr; r.trip = x.trip; } }); });
   if (Net.booted){ applyData(Net.cache); render(); }   // 先換成新資料，再存檔（saveCache 以畫面上的 S.records 為準）
   saveCache();
 }
@@ -610,6 +642,9 @@ async function call(fn, ...args){
     case 'api_saveProject': { const j = await api(fn, args); Net.cache.projects = j.result; if (args[1] && args[1] !== args[0].name) (S.records || []).forEach(r => { if (r.project === args[1]) r.project = args[0].name; }); adoptRev(j.rev); saveCache(); return j.result; }
     case 'api_saveBudget': { const j = await api(fn, args); Net.cache.budgets = j.result; adoptRev(j.rev); saveCache(); return j.result; }
     case 'api_saveSettings': { const j = await api(fn, args); Net.cache.settings = j.result; adoptRev(j.rev); saveCache(); return j.result; }
+    case 'api_saveTrip': { const j = await api(fn, args); Net.cache.trips = j.result; if (args[1] && args[1] !== args[0].name) (S.records || []).forEach(r => { if (r.trip === args[1]) r.trip = args[0].name; }); adoptRev(j.rev); saveCache(); return j.result; }
+    case 'api_deleteTrip': { const j = await api(fn, args); Net.cache.trips = j.result; (S.records || []).forEach(r => { if (r.trip === args[0]) r.trip = ''; }); adoptRev(j.rev); saveCache(); return j.result; }
+    case 'api_setRule': { const j = await api(fn, args); Net.cache.settings = j.result.settings; Net.cache.budgets = j.result.budgets; adoptRev(j.rev); saveCache(); return j.result; }
     case 'api_refreshRates': { const j = await api(fn, args); Net.cache.rates = j.result.rates; Net.cache.settings = j.result.settings; adoptRev(j.rev); saveCache(); return j.result; }
     case 'api_ask': { const j = await api(fn, args, 120000); return j.result; }
     case 'api_parse': { const j = await api(fn, args, 60000); return j.result; }
@@ -1083,7 +1118,7 @@ function suggestCat(text, type){
  *  Record form (shared by 記一筆 and 編輯)
  * ===================================================================== */
 function blankRec(over = {}){
-  return {type:'支出', project:'', cat:'', sub:'', item:'', amount:'', cur:S.settings['預設幣別'] || 'CNY', date:S.today, spread:1, tags:'', note:'', ...over};
+  return {type:'支出', project:'', cat:'', sub:'', item:'', amount:'', cur:S.settings['預設幣別'] || 'CNY', date:S.today, spread:1, tags:'', note:'', attr:'', trip:'', ...over};
 }
 
 function mountForm(root, rec, {mode, onSaved}){
@@ -1113,6 +1148,7 @@ function mountForm(root, rec, {mode, onSaved}){
     </div>
     <div class="field itemfield"><input class="input item" list="dl-items" placeholder="買了什麼？例如：拿鐵、打車回家、超市" aria-label="買了什麼" autocomplete="off"><datalist id="dl-items"></datalist>
       <div class="autohint" aria-live="polite"></div></div>
+    <div class="field inl attrwrap" hidden><span class="flabel">算進</span><div class="chips attrs"></div></div>
     ${mode === 'add' ? `<div class="field inl"><span class="flabel">常用</span><div class="chips quick"></div></div>` : ''}
     <div class="catpanel">
       <div class="field"><span class="flabel cat-label">分類</span><div class="catgrid"></div></div>
@@ -1144,6 +1180,20 @@ function mountForm(root, rec, {mode, onSaved}){
   q('.item').value = f.item; q('.date').value = f.date; q('.spread').value = f.spread || 1;
   q('.tags').value = f.tags; q('.note').value = f.note;
   if (f.spread > 1 || f.tags || f.note) q('details.more').open = true;
+  f.attr = rec.attr || ''; f.trip = rec.trip || '';
+
+  /* 「算進哪一項」：跟著金額、分類、日期、標籤即時更新，點一下就改 */
+  const draft = () => ({date: q('.date').value || S.today, type:f.type, project:f.project, cat:f.cat, sub:f.project ? '' : f.sub, item:q('.item').value.trim(),
+    amount:Math.max(0, parseAmount(amt.value) || 0), cur:f.cur, tags:q('.tags').value.trim(), attr:f.attr, trip:f.trip});
+  const attrShown = d => f.type === '支出' && !f.project && f.cat !== '日常彙總' && attrOn(fyOf(d.date));
+  let choices = [];
+  function paintAttr(){
+    const w = q('.attrwrap'), d = draft(), on = attrShown(d) && !!f.cat; w.hidden = !on; if (!on){ choices = []; return; }
+    const c = attrChoices(d); choices = c.list; w.classList.toggle('ask', c.pending);
+    q('.attrs').innerHTML = (c.pending ? `<span class="tiny askt">滿 ¥${bigLimit().toLocaleString()}</span>` : '')
+      + choices.map((x, i) => `<button type="button" class="chip" data-at="${i}" aria-pressed="${x.on}">${esc(x.label)}</button>`).join('')
+      + '<button type="button" class="chip" data-atmore="1" aria-label="其他項目">⋯</button>';
+  }
 
   function paintType(){
     $$('.type button', root).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === f.type));
@@ -1155,7 +1205,7 @@ function mountForm(root, rec, {mode, onSaved}){
     paintConv();
   }
   function paintConv(){
-    const v = parseAmount(amt.value);
+    const v = parseAmount(amt.value); paintAttr();
     if (!isFinite(v) || !v){ q('.amt-conv').textContent = ''; return; }
     const others = ['CNY','TWD','USD'].filter(c => c !== f.cur);
     const d = q('.date').value || S.today;
@@ -1187,6 +1237,7 @@ function mountForm(root, rec, {mode, onSaved}){
     return [...set.keys()];
   }
   function paintSubs(){
+    paintAttr();
     const subs = subOptions();
     q('.subwrap').hidden = !subs.length;
     const cc = S.cats.find(x => x.name === f.cat && x.type === f.type);
@@ -1232,6 +1283,8 @@ function mountForm(root, rec, {mode, onSaved}){
   root.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !root.contains(b)) return;
     if (b.dataset.basic){ openBasicEditor(); return; }
+    if (b.dataset.at != null){ const x = choices[+b.dataset.at]; f.attr = x.attr; f.trip = x.trip; paintAttr(); return; }
+    if (b.dataset.atmore){ pickAttr(draft()).then(x => { if (x){ f.attr = x.attr; f.trip = x.trip; } paintAttr(); }); return; }
     if (b.closest('.type')){ f.type = b.dataset.v; f.cat = ''; f.sub = ''; paintType(); paintCats(); paintTpl(); paintQuick(); return; }
     if (b.closest('.curseg')){ f.cur = b.dataset.v; paintCur(); return; }
     if (b.classList.contains('cat')){
@@ -1268,7 +1321,9 @@ function mountForm(root, rec, {mode, onSaved}){
     el.innerHTML = `<span style="--c:${c.color};display:contents">${catIcon(sg.cat, c.seal, 'fill')}</span><span>自動分類為 <b>${esc(sg.cat)}${sg.sub ? '／' + esc(sg.sub) : ''}</b>${sg.tag ? `，標籤 <b>${esc(sg.tag)}</b>` : ''}<span class="tiny muted">　不對可點下面改</span></span>`;
   }
   let autoT;
+  q('.tags').addEventListener('input', paintAttr);
   q('.item').addEventListener('input', () => {
+    paintAttr();
     clearTimeout(autoT);
     autoT = setTimeout(() => {
       if (f.catManual || f.project) return;
@@ -1280,7 +1335,9 @@ function mountForm(root, rec, {mode, onSaved}){
     }, 220);
   });
 
+  let asking = false;
   async function save(){
+    if (asking) return;
     const v = parseAmount(amt.value);
     const err = q('.formerr');
     const bad = msg => { err.textContent = msg; toast(msg, {err:true}); };
@@ -1290,12 +1347,20 @@ function mountForm(root, rec, {mode, onSaved}){
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)){ bad('請選擇日期'); return; }
     err.textContent = '';
     const out = {id:rec.id, date, type:f.type, project:f.project, cat:f.cat, sub:f.project ? '' : f.sub, item:q('.item').value.trim(),
-      amount:v, cur:f.cur, spread:Math.max(1, parseInt(q('.spread').value, 10) || 1), tags:q('.tags').value.trim(), note:q('.note').value.trim()};
+      amount:v, cur:f.cur, spread:Math.max(1, parseInt(q('.spread').value, 10) || 1), tags:q('.tags').value.trim(), note:q('.note').value.trim(), attr:f.attr, trip:f.trip};
+    let line = '';
+    if (attrShown(out)){
+      // 滿門檻且還沒決定 → 問一次；修改舊紀錄時，原本就待決定的不重複問
+      if (attribute(out).pending && !(mode === 'edit' && attribute(rec).pending)){
+        asking = true; const ok = await askBig([out]); asking = false; if (!ok) return;
+      }
+      line = lineShort(attribute(out));
+    }
     if (mode === 'add'){
       const tmp = {...out, id:'tmp' + Date.now(), src:'App', created:''};
       S.records.push(tmp); stampIt(); afterChange();
-      toast(`已記入　${out.item || out.sub || out.cat}　${fmt(v, out.cur)}`, {action:'撤銷', onAction: () => removeRecord(tmp, true)});
-      amt.value = ''; q('.item').value = ''; q('.note').value = ''; q('.tags').value = ''; q('.spread').value = 1; f.sub = ''; f.cat = ''; f.autoTag = '';
+      toast(`已記入　${out.item || out.sub || out.cat}　${fmt(v, out.cur)}${line ? ' → ' + line : ''}`, {action:'撤銷', onAction: () => removeRecord(tmp, true)});
+      amt.value = ''; q('.item').value = ''; q('.note').value = ''; q('.tags').value = ''; q('.spread').value = 1; f.sub = ''; f.cat = ''; f.autoTag = ''; f.attr = ''; f.trip = '';
       q('.date').value = S.today; f.catManual = false; f.autoCat = false; hint(); paintCats(); paintTpl(); paintConv(); amt.focus();
       try { const saved = await call('api_addRecord', out); Object.assign(tmp, saved); afterChange(); }
       catch(e){ S.records = S.records.filter(r => r !== tmp); afterChange(); fail(e); }
@@ -1308,7 +1373,7 @@ function mountForm(root, rec, {mode, onSaved}){
   function stampIt(){ const s = q('.stamp'); s.classList.remove('go'); void s.offsetWidth; s.classList.add('go'); }
   paintAll();
   return {focus: () => amt.focus(), stamp: stampIt,
-    load(r){ f.type = r.type || '支出'; f.project = r.project || ''; f.cat = r.cat || ''; f.sub = r.sub || ''; f.cur = r.cur || f.cur; f.catManual = true; f.autoCat = false;
+    load(r){ f.type = r.type || '支出'; f.project = r.project || ''; f.cat = r.cat || ''; f.sub = r.sub || ''; f.cur = r.cur || f.cur; f.catManual = true; f.autoCat = false; f.attr = r.attr || ''; f.trip = r.trip || '';
       q('.book').value = f.project; amt.value = r.amount ? String(r.amount) : ''; q('.item').value = r.item || ''; q('.date').value = r.date || S.today;
       q('.tags').value = r.tags || ''; q('.note').value = r.note || ''; if (r.tags || r.note) q('details.more').open = true;
       paintType(); paintCur(); paintCats(); hint(); amt.focus(); }};
@@ -1355,6 +1420,8 @@ function renderAdd(){
       <div class="aipreview" hidden></div>
       <div class="stamp" aria-hidden="true">已記</div>
     </div><div id="addForm"></div>`;
+    const strip = document.createElement('button'); strip.type = 'button'; strip.className = 'tripstrip'; strip.hidden = true; $('.moderow', v).after(strip);
+    strip.onclick = () => openTrip(strip.dataset.t);
     addForm = mountForm($('#addForm'), blankRec(), {mode:'add'});
     mountAIBox(v);
     const setMode = m => { S.addMode = m; store.set('addMode', m); v.dataset.mode = m; $$('.modeseg button', v).forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); if (m === 'ai') setTimeout(() => $('.aitext', v).focus({ preventScroll: true }), 50); };
@@ -1369,6 +1436,8 @@ function renderAddSide(){
   let mExp = 0, mSub = 0, tExp = 0;
   reg.forEach(r => { if (ym(r.date) !== m) return; const x = val(r); if (r.type === '補貼') mSub += x; else { mExp += x; if (r.date === S.today) tExp += x; } });
   $$('#v-add .todaystrip, #v-add .todaystrip2').forEach(strip => { strip.innerHTML = `<span>今天</span><b>${fmt(tExp)}</b>`; });
+  const ts = $('#v-add .tripstrip'), t = attrOn(fyOf(S.today)) ? liveTrip(S.today) : '';
+  if (ts){ ts.hidden = !t; ts.dataset.t = t; if (t) ts.innerHTML = `<span>旅程中　<b>${esc(t)}</b></span><span class="num">${fmt(tripStat(t).v)}　›</span>`; }
 }
 
 /* =====================================================================
@@ -1389,6 +1458,8 @@ function parseLocal(text){
   const segs = pre.split(/[，,、；;\n]|\s+(?:和|還有|跟|以及)\s+|(?<=\d)\s*(?:和|還有|跟)\s*/).map(x => x.trim()).filter(Boolean);
   const out = [];
   for (let seg of segs){
+    const tk = attrOn(fyOf(S.today)) ? takeAttr(seg) : null;
+    if (tk){ seg = tk.rest; if (!seg && out.length){ Object.assign(out[out.length - 1], tk.set); continue; } }   // 「拉麵 80，算旅行」：套在前一筆
     let date = S.today;
     for (const [re, d] of DATE_WORDS) if (re.test(seg)){ date = shiftDay(S.today, d); seg = seg.replace(re, ' '); break; }
     const md = seg.match(/(\d{1,2})\s*[\/月]\s*(\d{1,2})\s*[日號]?/); if (md && +md[1] <= 12 && +md[2] <= 31){ date = S.today.slice(0, 4) + '-' + String(+md[1]).padStart(2, '0') + '-' + String(+md[2]).padStart(2, '0'); seg = seg.replace(md[0], ' '); }
@@ -1400,11 +1471,26 @@ function parseLocal(text){
     const type = /退款|退回|報銷|报销|返現|返现|補貼|补贴|給我|给我|收到/.test(seg) ? '補貼' : '支出';
     let item = seg.replace(/人民幣|台幣|臺幣|美金|美元|rmb|usd|twd|cny|nt\$?|¥|\$|花了|花費|買了|买了|付了|用了|的|了/gi, ' ').replace(/\s+/g, ' ').trim();
     const sg = item ? suggestCat(item, type) : null;
-    out.push({ date, type, cat: sg ? sg.cat : '', sub: sg ? sg.sub : '', item, amount, cur, tags: sg && sg.tag ? sg.tag : '', note: '', project: '', spread: 1, raw: seg });
+    out.push({ date, type, cat: sg ? sg.cat : '', sub: sg ? sg.sub : '', item, amount, cur, tags: sg && sg.tag ? sg.tag : '', note: '', project: '', spread: 1, attr: '', trip: '', ...(tk ? tk.set : {}), raw: seg });
   }
   return out;
 }
+/* 話裡明說「算旅行／算機動費用／算生活費／不算旅行」就照做 */
+function takeAttr(seg){
+  const m = seg.match(/(不要算|不算|算|記|歸)(?:進|在|到|入|是)?\s*(旅行|機動費用|機動|生活費)(?:的|裡|上)?/); if (!m) return null;
+  const no = m[1].startsWith('不'), k = m[2];
+  if (no && k !== '旅行') return null;
+  return {rest: seg.replace(m[0], ' ').trim(), set: no ? {attr:'', trip:'-'} : {attr: k.startsWith('機動') ? '機動費用' : k, trip:''}};
+}
+function budgetWord(w){   // AI 回傳的 budget 欄
+  w = String(w || '').trim(); if (!w) return {};
+  if ((S.trips || []).some(t => t.name === w)) return {attr:'', trip:w};
+  const t = takeAttr(/^不/.test(w) ? w : '算' + w); return t ? t.set : {};
+}
 S.ai = { items: [], src: '' };
+const aiAttrShown = r => r.type === '支出' && !r.project && !!r.cat && r.amount > 0 && attrOn(fyOf(r.date));
+const attrLineHTML = (r, i) => { if (!aiAttrShown(r)) return ''; const a = attribute(r);
+  return `<button class="pat${a.pending ? ' ask' : ''}" data-pat="${i}">算進　<b>${a.pending ? '待決定' : esc(lineShort(a))}</b>　更改</button>`; };
 /* 後端還沒升級分類表時，先在本機補上新加的子分類（升級後試算表裡就有，這段不會再動到） */
 function ensureCats(){
   const c = (S.cats || []).find(x => x.name === '家庭人情' && x.type === '支出');
@@ -1430,11 +1516,12 @@ function mountAIBox(v){
       L.map((r, i) => { const c = catInfo(r); const plus = r.type === '補貼';
         return `<div class="prow2${plus ? ' plus' : ''}"><button class="bd" data-edit="${i}"><span style="--c:${c.color};display:contents">${catIcon(c.name, c.seal, 'sm' + (plus ? ' fill' : ''))}</span>
           <span style="min-width:0"><div class="t">${esc(r.item || r.sub || r.cat || '（未命名）')}</div><div class="m">${esc(r.cat || '未分類')}${r.sub ? '／' + esc(r.sub) : ''}${r.date !== S.today ? '　' + r.date.slice(5).replace('-', '/') : ''}${r.tags ? '　#' + esc(r.tags) : ''}${r.project ? '　' + esc(r.project) : ''}</div></span></button>
-          <span class="a">${plus ? '+' : ''}${fmt(r.amount, r.cur)}</span><button class="x" data-del="${i}" aria-label="移除">×</button></div>`; }).join('') +
+          <span class="a">${plus ? '+' : ''}${fmt(r.amount, r.cur)}</span><button class="x" data-del="${i}" aria-label="移除">×</button>${attrLineHTML(r, i)}</div>`; }).join('') +
       `<div class="pact"><button class="btn pconfirm">確定記入${L.length > 1 ? `（${L.length} 筆）` : ''}</button>${S.ai.src !== 'ai' && !isAgentMode() ? '<button class="linkbtn pai">改用 AI 解析</button>' : ''}<button class="linkbtn pclear">清除</button></div>`;
   };
   pv.onclick = async e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.pat != null){ const r = S.ai.items[+b.dataset.pat], x = await pickAttr(r); if (x){ r.attr = x.attr; r.trip = x.trip; } paint(); return; }
     if (b.dataset.del != null){ S.ai.items.splice(+b.dataset.del, 1); paint(); return; }
     if (b.dataset.edit != null){ const r = S.ai.items.splice(+b.dataset.edit, 1)[0]; paint(); v.setMode('manual'); addForm.load(r); window.scrollTo(0, 0); return; }
     if (b.classList.contains('pclear')){ S.ai.items = []; paint(); return; }
@@ -1442,6 +1529,8 @@ function mountAIBox(v){
     if (b.classList.contains('pconfirm')){
       const bad = S.ai.items.find(r => !(r.amount > 0) || !r.cat);
       if (bad){ toast(!(bad.amount > 0) ? `「${bad.item || bad.raw}」沒有金額，點它補一下` : `「${bad.item}」還沒選分類，點它補一下`, { err: true }); return; }
+      const big = S.ai.items.filter(r => aiAttrShown(r) && attribute(r).pending);
+      if (big.length && !await askBig(big)){ paint(); return; }
       const list = S.ai.items.slice(); S.ai.items = []; paint(); ta.value = ''; ta.style.height = 'auto';
       const st = $('.aibox .stamp', v); st.classList.remove('go'); void st.offsetWidth; st.classList.add('go');
       toast(`已記入 ${list.length} 筆`); ta.focus({ preventScroll: true });
@@ -1459,7 +1548,7 @@ function mountAIBox(v){
     if (!forceAI && complete){ S.ai.items = items; S.ai.src = 'local'; paint(); return; }
     if (isAgentMode()){ S.ai.items = items; S.ai.src = 'local'; paint(); if (!complete) toast('有幾筆沒解析出來，點一下補齊', { err: true }); return; }
     go.disabled = true; go.classList.add('busy'); go.innerHTML = 'AI 解析中<span class="dots"><i></i><i></i><i></i></span>';
-    try { const r = await call('api_parse', text, S.ai.cur, S.today); S.ai.items = applyCur((r || []).map(x => ({ ...x, raw: '' }))); S.ai.src = 'ai'; paint();
+    try { const r = await call('api_parse', text, S.ai.cur, S.today); S.ai.items = applyCur((r || []).map(({ budget, ...x }) => ({ ...x, attr: '', trip: '', ...budgetWord(budget), raw: '' }))); S.ai.src = 'ai'; paint();
       if (!S.ai.items.length) toast('AI 沒解析出內容，換個說法試試', { err: true }); }
     catch(e){ S.ai.items = items; S.ai.src = 'local'; paint(); toast((e.message || e) + (items.length ? '；先用本機解析的結果' : ''), { err: true }); }
     finally { go.disabled = false; go.classList.remove('busy'); go.textContent = '解析'; }
@@ -1497,10 +1586,12 @@ function recRowHTML(r, it){
   const c = catInfo(r), full = val(r), v = it ? it.v : full, plus = r.type === '補貼';
   const title = r.item || r.sub || r.cat, partial = it && Math.abs(it.v - full) > 0.005;
   const meta = [`${+r.date.slice(5, 7)}/${+r.date.slice(8)} 週${weekday(r.date)}`, r.project ? r.cat : (r.sub ? r.cat + '／' + r.sub : r.cat)].join('　');
+  let at = ''; if (!plus && !r.project && r.cat !== '日常彙總' && attrOn(fyOf(r.date))){ const a = attribute(r), R = budRoles(attrLines(fyOf(r.date)));
+    at = a.pending ? '<span class="tag pend">待決定</span>' : a.trip ? `<span class="tag trip">${esc(a.trip)}</span>` : a.l && a.l === R.cont ? `<span class="tag">${esc(a.l.name)}</span>` : ''; }
   return `<button class="rec${plus ? ' plus' : ''}" data-id="${esc(r.id)}">
     <span style="--c:${c.color};display:contents">${catIcon(c.name, c.seal, 'sm' + (plus ? ' fill' : ''))}</span>
     <span class="body"><div class="t">${esc(title)}</div>
-      <div class="m">${r.project ? `<span class="tag prj">${esc(r.project)}</span>` : ''}${r.spread > 1 ? `<span class="tag">攤${r.spread}月</span>` : ''}${esc(meta)}${r.note ? '　' + esc(r.note) : ''}</div></span>
+      <div class="m">${at}${r.project ? `<span class="tag prj">${esc(r.project)}</span>` : ''}${r.spread > 1 ? `<span class="tag">攤${r.spread}月</span>` : ''}${esc(meta)}${r.note ? '　' + esc(r.note) : ''}</div></span>
     <span class="a"><div class="v">${plus ? '+' : ''}${fmt(v)}</div>${partial ? `<div class="o">共 ${fmt(full)}</div>` : r.cur !== S.disp ? `<div class="o">${fmt(r.amount, r.cur)}</div>` : ''}</span>
   </button>`;
 }
@@ -1775,30 +1866,127 @@ function budLineOf(r, lines){
   l = lines.find(x => x.tokens.some(t => t.cat === r.cat && !t.sub)); if (l) return l;
   return lines.find(x => x.tokens.some(t => t.all)) || null;
 }
+/* =====================================================================
+ *  歸屬：這筆算進哪個預算項目（看「為什麼花」，分類只看「買了什麼」）
+ *  手動、AI、統計、旅程全部走 attribute() 這一個函式。依序：
+ *   1 使用者自己選的（歸屬欄、指定旅程、標籤） 2 旅程期間 → 旅行 3 單筆滿門檻且非例行 → 先算機動費用並標「待決定」 4 分類對應
+ *  Settings「歸屬規則」＝從哪個年度起啟用；沒有值＝還在試算，統計照舊規則
+ * ===================================================================== */
+const attrReady = () => Array.isArray(S.trips);
+const ruleFrom = () => String(S.settings['歸屬規則'] || '');
+const attrOn = year => attrReady() && /^\d{4}$/.test(ruleFrom()) && String(year) >= ruleFrom();
+const bigLimit = () => { const n = +S.settings['大額門檻']; return n > 0 ? n : 1000; };
+/* 例行支出：金額再大也不問。可用 Settings「例行支出」覆蓋 */
+const ROUTINE_DEFAULT = '居住/房租,居住/水電網話費,居住/物業,健康/健身運動,家庭人情/家用生活費,家庭人情/小荷包注資,稅保';
+const TRIP_CATS = ['餐飲', '交通', '旅遊娛樂'];
+const TRIP_ITEM_RE = /漫遊|漫游|e-?sim|sim\s*卡|網卡|簽證|旅平險|旅遊險|旅行險|旅遊保險|行李/i;
+const tagList = r => String(r.tags || '').split(/[,，\s]+/).filter(Boolean);
+function catLineOf(r, lines){
+  return lines.find(x => x.tokens.some(t => t.cat === r.cat && t.sub && t.sub === r.sub))
+    || lines.find(x => x.tokens.some(t => t.cat === r.cat && !t.sub)) || lines.find(x => x.tokens.some(t => t.all)) || null;
+}
+/* 三個有特殊意義的項目：靠名稱認，使用者改了金額或分類都不影響 */
+function budRoles(lines){
+  const star = lines.find(l => l.tokens.some(t => t.all)) || null;
+  return { star, living: star ? (star.group || star.name) : '生活費',
+    travel: lines.find(l => /旅行/.test(l.name)) || null, cont: lines.find(l => /機動/.test(l.name)) || null };
+}
+/* 新規則的對應：餐飲沒選子分類算吃飯；機動費用不再靠分類（家具家電、3C 未滿門檻進小購物，其餘落到「其他未對應」） */
+function ruleMaps(lines){
+  const out = lines.map(l => ({...l, tokens: budTokens(l.map)})), R = budRoles(out);
+  const key = t => t.all ? '*' : t.cat + (t.sub ? '/' + t.sub : '');
+  const eat = out.find(l => l.tokens.some(t => t.cat === '餐飲' && /早餐|午餐|晚餐/.test(t.sub)));
+  if (eat && !out.some(l => l.tokens.some(t => t.cat === '餐飲' && !t.sub))) eat.tokens.push({cat:'餐飲', sub:''});
+  if (R.cont){
+    const shop = out.find(l => l !== R.cont && l.tokens.some(t => t.cat === '購物'));
+    const moved = R.cont.tokens.filter(t => !t.all && (t.cat === '購物' || (t.cat === '居住' && t.sub === '家具家電')));
+    R.cont.tokens = R.cont.tokens.filter(t => t.all);
+    if (shop) moved.forEach(t => shop.tokens.push(t));
+  }
+  out.forEach(l => { l.map = l.tokens.map(key).join(','); });
+  return out;
+}
+/* 某年度在新規則下的預算項目：啟用後就是存著的對應；試算時先套用新對應。沒設預算的年度借最近一年的 */
+let _al = {src:null, m:{}};
+function attrLines(year){
+  year = String(year); const k = year + '|' + ruleFrom();
+  if (_al.src !== S.budgets) _al = {src:S.budgets, m:{}};
+  if (_al.m[k]) return _al.m[k];
+  let ls = budLinesFor(year);
+  if (!ls.length){ const y = [...new Set(S.budgets.map(b => b.year))].sort().reverse()[0]; ls = y ? budLinesFor(y) : []; }
+  return _al.m[k] = attrOn(year) ? ls : ruleMaps(ls);
+}
+const isTplRec = r => S.templates.some(t => t.key && t.type === r.type && String(r.item).includes(t.key));   // 每月固定（基本費等）
+const isRoutine = (r, cl) => {
+  if (cl && cl.fixed) return true;
+  const list = String(S.settings['例行支出'] || ROUTINE_DEFAULT).split(/[,，、]/).map(x => x.trim());
+  return list.includes(r.cat) || list.includes(r.cat + '/' + r.sub) || isTplRec(r);
+};
+const liveTrip = date => { const t = (S.trips || []).filter(x => x.start <= date && date <= x.end).sort((a, b) => a.start < b.start ? 1 : -1)[0]; return t ? t.name : ''; };
+/* 漫遊、eSIM、簽證這類就算記在「水電網話費」也算旅行；每月基本費裡的漫遊是例行支出，不算 */
+const tripEligible = (r, routine) => (!routine && TRIP_CATS.includes(r.cat)) || (!['購物', '健康'].includes(r.cat) && TRIP_ITEM_RE.test(String(r.item)) && !isTplRec(r));
+/* 回傳 {l 預算項目, why 原因, trip 旅程名稱, pending 大額待決定} */
+function attribute(r, lines){
+  lines = lines || attrLines(fyOf(r.date));
+  const R = budRoles(lines), cl = catLineOf(r, lines);
+  const tripOf = () => r.trip === '-' ? '' : (r.trip || liveTrip(r.date));
+  const out = (l, why, x) => ({l, why, trip:'', pending:false, ...x});
+  const inLiving = l => !!l && (l.group || l.name) === R.living;
+  const a = String(r.attr || '');
+  if (a){
+    if (a === R.living || a === '生活費') return out(inLiving(cl) ? cl : R.star || cl, 'manual');
+    const l = lines.find(x => x.name === a) || (/旅行/.test(a) ? R.travel : /機動/.test(a) ? R.cont : null);
+    if (l) return out(l, 'manual', {trip: l === R.travel ? tripOf() : ''});
+  }
+  if (r.trip && r.trip !== '-' && R.travel) return out(R.travel, 'trip', {trip:r.trip});
+  const tags = tagList(r), tl = lines.find(x => tags.includes(x.name));
+  if (tl) return out(tl, 'tag', {trip: tl === R.travel ? tripOf() : ''});
+  const routine = isRoutine(r, cl);
+  if (R.travel && r.trip !== '-' && tripEligible(r, routine)){ const t = liveTrip(r.date); if (t) return out(R.travel, 'trip', {trip:t}); }
+  if (R.cont && !routine && cl !== R.travel && conv(r.amount, r.cur, r.date, 'CNY') >= bigLimit()) return out(R.cont, 'big', {pending:true});
+  return out(cl, 'cat');
+}
+const lineLabelOf = l => l ? (l.group && l.group !== l.name ? l.group + '／' : '') + l.name : '不計入預算';
+/* 新規則下的說明文字 */
+const lineDesc = (l, lines) => { const R = budRoles(lines), base = l.map ? budMapText(l.map) : '';
+  if (R.travel && l.name === R.travel.name) return '旅程期間的餐飲、交通、旅遊娛樂、漫遊' + (base ? '；沒掛旅程時：' + base : '');
+  if (R.cont && l.name === R.cont.name) return `單筆滿 ¥${bigLimit().toLocaleString()} 且非例行，由你決定` + (base ? '；' + base : '');
+  return base || '尚未設定對應分類'; };
+/* 存一筆的歸屬（只動歸屬與旅程，不動其他欄位）；離線也行，之後自動同步 */
+function saveAttr(r, attr, trip){
+  r.attr = attr || ''; r.trip = trip || '';
+  enqueue({fn:'api_setAttrs', args:[[{id:r.id, attr:r.attr, trip:r.trip}]]}); persistSoon();
+}
+
 function budTarget(){ return /^\d{4}$/.test(S.stats.range) ? S.stats.range : fyOf(S.today); }
 const budMapText = m => { const ts = budTokens(m); if (!ts.length) return '尚未設定對應分類'; const by = {};
   ts.forEach(t => { if (t.all){ by['＊'] = ['其他未對應的支出']; return; } (by[t.cat] = by[t.cat] || []).push(t.sub || '全部'); });
   return Object.entries(by).map(([c, ss]) => c === '＊' ? ss[0] : c + '：' + ss.join('、')).join('；'); };
-function computeBudget(year, view){
-  const lines = budLinesFor(year); if (!lines.length) return null;
-  const curY = fyOf(S.today), curM = ym(S.today), fs = fyStart(year), fe = fyEnd(year);
+/* opt（試算頁用）：rule 強制用新／舊規則，today 只算到某一天 */
+function computeBudget(year, view, opt = {}){
+  const rule = opt.rule != null ? opt.rule : attrOn(year), today = opt.today || S.today;
+  const lines = rule ? (budLinesFor(year).length ? attrLines(year) : []) : budLinesFor(year); if (!lines.length) return null;
+  const R = rule ? budRoles(lines) : {}, lumpy = l => rule && (l === R.travel || l === R.cont);   // 旅行、機動費用不是平均花的：不比時間進度
+  const curY = fyOf(today), curM = ym(today), fs = fyStart(year), fe = fyEnd(year), pend = new Set();
   const inRange = p => view === 'm' ? p.m === curM : (p.d >= fs && p.d <= fe && p.m <= curM);
   const act = new Map(lines.map(l => [l, 0])), actNow = new Map(lines.map(l => [l, 0])); let none = 0, sub = 0, hist = 0;   // actNow：這個月已付（固定開銷用）
   const items = new Map(lines.map(l => [l, []])), histItems = [];   // 每個項目實際算進了哪些紀錄（給「各項參考」點進去看）
   S.records.forEach(r => {
-    if (r.project) return;
+    if (r.project || (opt.today && r.date > opt.today)) return;
+    let at = null;
     portions(r, S.stats.spread).forEach(p => {
       if (!inRange(p)) return;
       if (r.type === '補貼'){ sub += p.v; return; }
       if (r.cat === '日常彙總'){ hist += p.v; histItems.push({r, v:p.v, d:p.d}); return; }   // 以前按月合併的日常開銷：不分到細項，只算進生活費小計
-      const l = budLineOf(r, lines); if (l){ act.set(l, act.get(l) + p.v); if (p.m === curM) actNow.set(l, actNow.get(l) + p.v); items.get(l).push({r, v:p.v, d:p.d}); } else none += p.v;
+      if (rule && !at){ at = attribute(r, lines); if (at.pending) pend.add(r); }
+      const l = rule ? at.l : budLineOf(r, lines); if (l){ act.set(l, act.get(l) + p.v); if (p.m === curM) actNow.set(l, actNow.get(l) + p.v); items.get(l).push({r, v:p.v, d:p.d}); } else none += p.v;
     });
   });
   const toDisp = (amt, cur) => conv(amt, cur || 'CNY', S.today, S.disp);
   let pace;
-  if (view === 'm'){ pace = +S.today.slice(8) / +lastDay(curM).slice(8); }
+  if (view === 'm'){ pace = +today.slice(8) / +lastDay(curM).slice(8); }
   else if (String(year) < curY) pace = 1; else if (String(year) > curY) pace = 0;
-  else pace = (daysBetween(fs, S.today) + 1) / (daysBetween(fs, fe) + 1);
+  else pace = (daysBetween(fs, today) + 1) / (daysBetween(fs, fe) + 1);
   const live = pace > 0 && pace < 1;
   const doneMonths = Math.min(12, monthsBetween(ym(fs), curM));   // 年度內已經「過完」的月份數（不含本月）
   const rows = lines.filter(l => view === 'y' || l.period === '月').map(l => {
@@ -1806,8 +1994,8 @@ function computeBudget(year, view){
     // 正常進度一律按天數算；只有每月固定開銷（房租、家用、保險這類）按「實際該付的時點」：
     // 過完的月份算整月預算，本月算到已付的金額為止（還沒付就是 0），不會月初就把整個月的固定開銷算成應花
     const mFix = l.fixed && l.period === '月' ? toDisp(l.amount, l.cur) : 0;
-    const expected = !live ? null : l.fixed ? (view === 'm' ? null : mFix ? mFix * doneMonths + Math.min(mFix, actNow.get(l)) : budget * pace) : budget * pace;
-    return {l, budget, actual, expected};
+    const expected = !live || lumpy(l) ? null : l.fixed ? (view === 'm' ? null : mFix ? mFix * doneMonths + Math.min(mFix, actNow.get(l)) : budget * pace) : budget * pace;
+    return {l, budget, actual, expected, lumpy: lumpy(l)};
   });
   const sumExp = xs => live ? xs.reduce((a, x) => a + (x.expected == null ? Math.min(x.actual, x.budget) : x.expected), 0) : null;
   const skipped = lines.filter(l => view === 'm' && l.period === '年'), skippedAct = skipped.reduce((a, l) => a + act.get(l), 0);
@@ -1815,17 +2003,21 @@ function computeBudget(year, view){
   const histGroup = (lines.find(l => l.tokens.some(t => t.all)) || lines.find(l => l.period === '月') || lines[0]);
   const te = live ? sumExp(rows) : null;
   const tfix = rows.reduce((a, x) => a + (x.l.fixed ? x.actual : 0), 0);   // 固定開銷已付
-  return {rows, skipped, skippedAct, tfix, pace, tb, ta, te, sumExp, none, sub, hist, items, histItems, histGroup: histGroup.group || histGroup.name};
+  // 全年推估（新規則）：生活費照目前速度放大；固定開銷＝已付＋剩下月份的預算；旅行、機動費用當作整筆預算會用完，超出就用實際數
+  const proj = !rule || !live ? null : hist / pace + rows.reduce((a, x) => a + (x.lumpy ? Math.max(x.budget, x.actual)
+    : x.l.fixed ? x.actual + Math.max(0, x.budget - (x.expected == null ? x.budget : x.expected)) : x.actual / pace), 0);
+  return {rule, year:String(year), lines, proj, pending:[...pend], rows, skipped, skippedAct, tfix, pace, tb, ta, te, sumExp, none, sub, hist, items, histItems, histGroup: histGroup.group || histGroup.name};
 }
 /* expected＝照時間「應該花到」的金額；固定開銷沒有 expected（月初一次付清屬正常） */
-function budStatus(actual, budget, expected){
+function budStatus(actual, budget, expected, lumpy){
   if (budget <= 0) return actual > 0 ? 'over' : '';
   if (actual > budget * 1.005) return 'over';
+  if (lumpy) return actual >= budget * 0.9 ? 'warn' : '';   // 旅行、機動費用：只在快用完時提醒
   if (actual >= budget * 0.97) return 'full';
   if (expected != null && actual > expected + budget * 0.1) return 'warn';
   return '';
 }
-function budBar(actual, budget, expected, fixed){
+function budBar(actual, budget, expected, fixed, lumpy){
   if (budget > 0 && actual > budget * 1.005){
     // 超出：整條長度＝實際花費，預算線之前是用完的預算（灰），之後是超出的部分（紅色斜紋）
     const lim = budget / actual * 100;
@@ -1838,14 +2030,14 @@ function budBar(actual, budget, expected, fixed){
   const fx = fixed > 0 && budget > 0 ? Math.min(pct, fixed / budget * 100) : 0;
   const bars = fx > 0.5
     ? `<i class="fx" style="width:${fx.toFixed(1)}%"></i>${pct - fx > 0.3 ? `<i class="${budStatus(actual, budget, expected)} rest" style="left:${fx.toFixed(1)}%;width:${(pct - fx).toFixed(1)}%"></i>` : ''}`
-    : `<i class="${budStatus(actual, budget, expected)}" style="width:${pct.toFixed(1)}%"></i>`;
+    : `<i class="${budStatus(actual, budget, expected, lumpy)}" style="width:${pct.toFixed(1)}%"></i>`;
   return `<div class="bbar">${bars}${mk != null ? `<b style="left:calc(${mk.toFixed(1)}% - 1px)"></b>` : ''}</div>`;
 }
 /* 各項參考：一行精簡顯示（名稱｜細長條｜金額），重點留給上方的年度總計 */
-function budLineHTML(name, actual, budget, expected, key){
-  const st = budStatus(actual, budget, expected), over = budget > 0 && actual > budget * 1.005;
-  return `<${key != null ? `button type="button" data-g="${esc(key)}"` : 'div'} class="brow"><span class="nm">${esc(name)}</span>${budBar(actual, budget, expected)}
-    <span class="v">${fmt(actual)}<small> / ${fmt(budget).replace(/^[^\d−]+/, '')}</small>${over ? `<em class="over">+${Math.round((actual - budget) / budget * 100)}%</em>` : st === 'warn' ? `<em class="warn">偏快</em>` : ''}</span>${key != null ? '<span class="go" aria-hidden="true">›</span>' : ''}</${key != null ? 'button' : 'div'}>`;
+function budLineHTML(name, actual, budget, expected, key, lumpy){
+  const st = budStatus(actual, budget, expected, lumpy), over = budget > 0 && actual > budget * 1.005;
+  return `<${key != null ? `button type="button" data-g="${esc(key)}"` : 'div'} class="brow"><span class="nm">${esc(name)}</span>${budBar(actual, budget, expected, 0, lumpy)}
+    <span class="v">${fmt(actual)}<small> / ${fmt(budget).replace(/^[^\d−]+/, '')}</small>${over ? `<em class="over">+${Math.round((actual - budget) / budget * 100)}%</em>` : st === 'warn' ? `<em class="warn">${lumpy ? '快用完' : '偏快'}</em>` : ''}</span>${key != null ? '<span class="go" aria-hidden="true">›</span>' : ''}</${key != null ? 'button' : 'div'}>`;
 }
 /* 點「各項參考」的一項：看它怎麼歸類、實際算進了哪些紀錄 */
 function openBudDetail(g, B, year, view){
@@ -1860,14 +2052,16 @@ function openBudDetail(g, B, year, view){
   const per = view === 'm' ? `${+S.today.slice(5, 7)} 月` : `${year} 年度`;
   openSheet(`<h3>${esc(g.g)}<span class="tiny muted" style="font-weight:400;margin-left:8px">${per}</span></h3>
     <div class="bdsum"><span class="num">${fmt(ga)}</span><span class="muted"> / ${fmt(gb)}</span></div>
-    ${budBar(ga, gb, B.sumExp(g.rows))}
-    <div class="bd-h" style="margin-top:16px">分類方式${multi ? '<span>點一項只看它的紀錄</span>' : ''}</div>
+    ${budBar(ga, gb, g.rows.every(x => x.lumpy) ? null : B.sumExp(g.rows), 0, g.rows.every(x => x.lumpy))}
+    ${B.rule && g.rows.some(x => x.l === budRoles(B.lines).travel) ? tripListHTML(year) : ''}
+    <div class="bd-h" style="margin-top:16px">${B.rule ? '歸屬方式' : '分類方式'}${multi ? '<span>點一項只看它的紀錄</span>' : ''}</div>
     <div class="bdlines">${g.rows.map(x => `<button type="button" class="bdline" data-l="${esc(x.l.name)}"${multi ? '' : ' disabled'}>
         <span class="t"><b>${esc(x.l.name)}</b><span class="num">${fmt(x.actual)}<small> / ${fmt(x.budget).replace(/^[^\d−]+/, '')}</small></span></span>
-        <span class="m">${esc(budMapText(x.l.map))}</span></button>`).join('')}
+        <span class="m">${esc(B.rule ? lineDesc(x.l, B.lines) : budMapText(x.l.map))}</span></button>`).join('')}
       ${h ? `<button type="button" class="bdline" data-l="${HIST}"><span class="t"><b>${HIST}</b><span class="num">${fmt(h)}</span></span><span class="m">以前按月合併記的日常開銷，沒有拆到各項</span></button>` : ''}</div>
-    <div class="tiny muted" style="margin-top:6px">標籤寫了項目名稱的，優先算進那一項。</div>
+    <div class="tiny muted" style="margin-top:6px">${B.rule ? '你自己選的歸屬和已填的標籤最優先。' : '標籤寫了項目名稱的，優先算進那一項。'}</div>
     <div id="bdRecs"></div>`, body => {
+    bindTripList(body, () => { closeSheet(); render(); });
     const paint = () => {
       const L = sel ? all.filter(it => it.line === sel) : all, part = L.slice(0, shown);
       $$('.bdline', body).forEach(b => b.setAttribute('aria-pressed', b.dataset.l === sel));
@@ -1896,7 +2090,7 @@ function drawBudget(){
   const view = year === curY ? S.bud.view : 'y';
   const used = B.tb ? B.ta / B.tb : 0;
   // 全年推估與進度線用同一把尺：實花 ÷ 照時間應花（固定開銷按已過月份、其他按天數），再放大到全年預算
-  const proj = view === 'y' && B.pace > 0.08 && B.pace < 1 && B.te > 0 ? B.ta / B.te * B.tb : null;
+  const proj = view === 'y' && B.pace > 0.08 && B.pace < 1 && B.te > 0 ? (B.rule ? B.proj : B.ta / B.te * B.tb) : null;
   // 不寫「還剩多少可花」，改跟時間進度比：照正常速度到今天應該花到 te，實際花了 ta
   const gap = B.te != null ? B.te - B.ta : null;
   const paceHTML = B.ta > B.tb * 1.005 ? `<div class="o"><span>已超出預算</span><b>${fmt(B.ta - B.tb)}</b></div>`
@@ -1905,6 +2099,7 @@ function drawBudget(){
     : `<div class="o"><span>比正常進度多花</span><b>${fmt(-gap)}</b></div>`;
   const groups = []; B.rows.forEach(x => { const g = x.l.group || x.l.name; let o = groups.find(z => z.g === g); if (!o){ o = {g, rows:[]}; groups.push(o); } o.rows.push(x); });
   el.innerHTML = `<div class="sec bud">
+    ${attrBanner(B, year)}
     <h3>${esc(year)} 年度預算${year === curY ? `<div class="seg" id="budView"><button data-v="y" aria-pressed="${view === 'y'}">全年</button><button data-v="m" aria-pressed="${view === 'm'}">本月</button></div>` : ''}</h3>
     <div class="btotal">
       <div class="bt-h"><span class="muted">${view === 'm' ? +S.today.slice(5, 7) + ' 月已花' : (B.pace === 0 ? '還沒開始' : year === curY ? '本年度已花' : '全年度花費')}</span><span class="muted">預算 ${fmt(B.tb)}</span></div>
@@ -1913,13 +2108,13 @@ function drawBudget(){
       ${B.tfix > 0 && B.ta <= B.tb * 1.005 ? `<div class="bt-leg"><span><i class="fx"></i>固定開銷 ${fmt(B.tfix)}</span><span><i></i>其他 ${fmt(B.ta - B.tfix)}</span></div>` : ''}
       ${paceHTML ? `<div class="bt-stats">${paceHTML}</div>` : ''}
       ${view === 'y' ? `<div class="tiny muted" style="margin-top:8px">${fyRangeText(year)}</div>` : ''}
-      ${proj ? `<div class="note">照目前速度，全年約 ${fmt(proj)}，${proj > B.tb ? `會<b style="color:var(--seal)">超出</b>預算 ${fmt(proj - B.tb)}` : '守得住預算'}。</div>` : ''}
+      ${proj ? `<div class="note">${B.rule ? '生活費照目前速度、旅行與機動費用以整筆預算計，' : '照目前速度，'}全年約 ${fmt(proj)}，${proj > B.tb ? `會<b style="color:var(--seal)">超出</b>預算 ${fmt(proj - B.tb)}` : '守得住預算'}。</div>` : ''}
     </div>
     <div class="bdetail">
       <div class="bd-h">各項參考</div>
       ${groups.map(g => {
         const h = B.hist > 0 && g.g === B.histGroup ? B.hist : 0;
-        if (g.rows.length === 1 && g.rows[0].l.name === g.g && !h) return budLineHTML(g.g, g.rows[0].actual, g.rows[0].budget, g.rows[0].expected, g.g);
+        if (g.rows.length === 1 && !h && (g.rows[0].lumpy || g.rows[0].l.name === g.g)) return budLineHTML(g.g, g.rows[0].actual, g.rows[0].budget, g.rows[0].expected, g.g, g.rows[0].lumpy);
         const ga = g.rows.reduce((a, x) => a + x.actual, 0) + h, gb = g.rows.reduce((a, x) => a + x.budget, 0);
         return budLineHTML(g.g, ga, gb, B.sumExp(g.rows), g.g);
       }).join('')}
@@ -1932,6 +2127,7 @@ function drawBudget(){
   </div>`;
   $$('#budView button').forEach(b => b.onclick = () => { S.bud.view = b.dataset.v; drawBudget(); });
   $('#budEdit').onclick = () => openBudgetEditor(year);
+  const ab = $('.attrban', el); if (ab) ab.onclick = () => ab.dataset.k === 'trial' ? openTrial() : openPending();
   $$('.brow[data-g]', el).forEach(b => b.onclick = () => { const g = groups.find(z => z.g === b.dataset.g); if (g) openBudDetail(g, B, year, view); });
 }
 
@@ -1993,7 +2189,7 @@ function openBudgetEditor(year){
         const g = l.group || l.name, head = g !== lastG && l.group && l.group !== l.name ? `<div class="bt-g">${esc(g)}</div>` : ''; lastG = g;
         const has = Object.keys(under[i]).length;
         return head + `<div class="bt-l${l.group && l.group !== l.name ? ' in' : ''}"><div class="bt-n"><b>${esc(l.name || '（未命名）')}</b><span class="num">¥ ${Math.round(Number(l.amount) || 0).toLocaleString()}／${l.period}</span></div>
-          ${i === all ? '<div class="bt-all">沒有另外指定的，都算在這裡：</div>' : ''}${has ? catText(under[i]) : '<div class="bt-c muted">（沒有對應任何分類；只有標籤寫了這個名稱的紀錄會算進來）</div>'}</div>`; }).join('');
+          ${i === all ? '<div class="bt-all">沒有另外指定的，都算在這裡：</div>' : ''}${has ? catText(under[i]) : `<div class="bt-c muted">（${attrOn(year) ? esc(lineDesc(l, lines.map(x => ({...x, tokens:budTokens(x.map)})))) : '沒有對應任何分類；只有標籤寫了這個名稱的紀錄會算進來'}）</div>`}</div>`; }).join('');
       const nNone = Object.values(none).reduce((a, xs) => a + xs.length, 0);
       const opts = sel => lines.map((l, i) => `<option value="${i}"${i === sel ? ' selected' : ''}>${esc(lineLabel(l))}</option>`).join('') + (all < 0 ? `<option value="-1"${sel < 0 ? ' selected' : ''}>不計入預算</option>` : '');
       const row = (c, sb) => { const r = resolve(c.name, sb), amt = spent[c.name + '/' + sb] || 0;
@@ -2004,7 +2200,7 @@ function openBudgetEditor(year){
         <div class="bd-h" style="margin-top:12px">結構：每個預算項目包含什麼</div>
         <div class="btree">${tree}${nNone ? `<div class="bt-l none"><div class="bt-n"><b>不計入預算</b></div>${catText(none)}</div>` : ''}</div>
         <div class="bd-h" style="margin-top:18px">逐一調整<span>右邊小字是近 12 個月的花費</span></div>
-        <div class="tiny muted" style="margin-top:4px">規則：子分類有指定就照子分類，否則照「整個分類」，再沒有就算進${all >= 0 ? `「${esc(lines[all].name)}」` : '「其他未對應的支出」（目前沒有設）'}。底色淺灰的是落在最後這一層的。</div>
+        <div class="tiny muted" style="margin-top:4px">規則：子分類有指定就照子分類，否則照「整個分類」，再沒有就算進${all >= 0 ? `「${esc(lines[all].name)}」` : '「其他未對應的支出」（目前沒有設）'}。底色淺灰的是落在最後這一層的。${attrOn(year) ? `旅程期間的花費和單筆滿 ¥${bigLimit().toLocaleString()} 的支出會先另外判斷，不看這裡。` : ''}</div>
         ${cats.map(c => { const info = catInfo({cat:c.name, type:'支出'});
           return `<div class="bm-cat" style="--c:${info.color}"><span style="--c:${info.color};display:contents">${catIcon(c.name, info.seal, 'sm')}</span><b>${esc(c.name)}</b>${spent[c.name] >= 1 ? `<small>${fmt(spent[c.name])}</small>` : ''}</div>` +
             row(c, '') + subsOf(c).map(sb => row(c, sb)).join(''); }).join('')}`;
@@ -2199,6 +2395,204 @@ function editProject(p){
 }
 
 /* =====================================================================
+ *  歸屬的介面：選項、大額詢問、旅程、試算與啟用
+ * ===================================================================== */
+const lineShort = a => !a.l ? '不計入預算' : a.trip ? a.l.name + '・' + a.trip : a.l.name;
+/* 記帳時可以掛的旅程：進行中、剛結束、還沒出發的 */
+const nearTrips = date => (S.trips || []).filter(t => t.end >= shiftDay(date, -45) && t.start <= shiftDay(date, 240)).sort((a, b) => Math.abs(daysBetween(date, a.start)) - Math.abs(daysBetween(date, b.start)));
+/* 一排選項：生活費／旅行／機動費用（目前算在別的項目時，那一項排最前面） */
+function attrChoices(r){
+  const lines = attrLines(fyOf(r.date)), R = budRoles(lines), now = attribute(r, lines), auto = attribute({...r, attr:'', trip:''}, lines);
+  const inLiving = l => !!l && (l.group || l.name) === R.living;
+  const mk = (label, attr, trip) => {
+    const t = attribute({...r, attr, trip}, lines), same = !auto.pending && t.l === auto.l && t.trip === auto.trip;
+    return {label, attr: same ? '' : attr, trip: same ? '' : trip, on: !now.pending && t.l === now.l && (t.l !== R.travel || t.trip === now.trip)};
+  };
+  const list = [];
+  if (now.l && !inLiving(now.l) && now.l !== R.travel && now.l !== R.cont) list.push({label: now.l.name, attr:r.attr || '', trip:r.trip || '', on:true});
+  const lv = attribute({...r, attr:R.living, trip:''}, lines); list.push(mk(R.living + (lv.l && lv.l.name !== R.living ? '・' + lv.l.name : ''), R.living, ''));
+  if (R.travel){
+    const t = now.trip || liveTrip(r.date) || (/機票|高鐵|火車|住宿|門票/.test(r.sub + r.item) && r.trip !== '-' ? (nearTrips(r.date).find(x => x.start >= r.date) || {}).name : '') || '';
+    list.push(t ? mk(R.travel.name + '・' + t, '', t) : mk(R.travel.name, R.travel.name, ''));
+  }
+  if (R.cont) list.push(mk(R.cont.name, R.cont.name, ''));
+  if (auto.pending) list.sort((a, b) => (b.attr === R.cont.name ? 1 : 0) - (a.attr === R.cont.name ? 1 : 0));   // 大額：機動費用排第一個
+  return {list, pending: now.pending};
+}
+/* 疊在最上層的小面板（不影響底下正在編輯的內容） */
+function openOvl(html, mount){
+  const el = document.createElement('div'); el.className = 'ovl'; el.innerHTML = `<div class="ovlbox" role="dialog" aria-modal="true">${html}</div>`;
+  document.body.appendChild(el);
+  return new Promise(res => { const done = v => { el.remove(); res(v); }; el.addEventListener('click', e => { if (e.target === el) done(null); }); mount($('.ovlbox', el), done); });
+}
+/* 完整選單：所有預算項目＋可掛的旅程 */
+function pickAttr(r){
+  const lines = attrLines(fyOf(r.date)), R = budRoles(lines), now = attribute(r, lines), auto = attribute({...r, attr:'', trip:''}, lines);
+  const opts = [{label:`自動判斷（${auto.pending ? '大額，待決定' : lineShort(auto)}）`, attr:'', trip:'', on: !r.attr && !r.trip}];
+  if (R.travel){ nearTrips(r.date).slice(0, 5).forEach(t => opts.push({label:`${R.travel.name}・${t.name}`, attr:'', trip:t.name, on: now.trip === t.name && !!(r.trip || r.attr)}));
+    opts.push({label:`${R.travel.name}（不掛旅程）`, attr:R.travel.name, trip:'-', on: now.l === R.travel && !now.trip && !!r.attr}); }
+  lines.filter(l => l !== R.travel).forEach(l => opts.push({label: lineLabelOf(l), attr:l.name, trip:'', on: !!r.attr && now.l === l}));
+  return openOvl(`<h3>這筆算進哪裡？</h3><div class="tiny muted">${esc(r.item || r.sub || r.cat)}　${fmt(r.amount, r.cur)}</div>
+    <div class="ovlist">${opts.map((o, i) => `<button type="button" data-i="${i}" aria-pressed="${o.on}">${esc(o.label)}</button>`).join('')}</div>
+    <button type="button" class="linkbtn" data-x="1">取消</button>`, (box, done) => { box.onclick = e => { const b = e.target.closest('button'); if (!b) return; done(b.dataset.x ? null : {attr: opts[+b.dataset.i].attr, trip: opts[+b.dataset.i].trip}); }; });
+}
+/* 大額：問一次。直接把選擇寫回傳進來的物件；取消回 false */
+function askBig(list){
+  const row = (r, i) => { const c = attrChoices(r).list; const order = [...c].sort((a, b) => (/機動/.test(b.label) ? 1 : 0) - (/機動/.test(a.label) ? 1 : 0)); r._c = order;
+    return `<div class="askrow2" data-r="${i}"><div class="t"><span>${esc(r.item || r.sub || r.cat)}</span><b class="num">${fmt(r.amount, r.cur)}</b></div>
+      <div class="bigs">${order.map((x, j) => `<button type="button" class="btn ghost" data-j="${j}">${esc(x.label)}</button>`).join('')}</div></div>`; };
+  const got = list.map(() => false);
+  return openOvl(`<h3>大額支出，算進哪裡？</h3><div class="tiny muted">單筆滿 ¥${bigLimit().toLocaleString()}</div>${list.map(row).join('')}<button type="button" class="linkbtn" data-x="1">先不記</button>`, (box, done) => {
+    box.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.x) return done(null);
+      const w = b.closest('.askrow2'), i = +w.dataset.r, x = list[i]._c[+b.dataset.j]; list[i].attr = x.attr; list[i].trip = x.trip; got[i] = true;
+      $$('button', w).forEach(y => y.setAttribute('aria-pressed', y === b)); if (got.every(Boolean)) done(true); };
+  }).then(v => { list.forEach(r => { delete r._c; }); return !!v; });
+}
+
+/* ---------- 旅程 */
+function tripStat(name){
+  const recs = []; let v = 0; const by = {};
+  S.records.forEach(r => { if (r.project || r.type === '補貼' || r.cat === '日常彙總') return;
+    const a = attribute(r); if (a.trip !== name) return; const x = val(r); recs.push(r); v += x; const k = r.sub ? r.cat + '／' + r.sub : r.cat; by[k] = (by[k] || 0) + x; });
+  recs.sort(byNewest); return {recs, v, by: Object.entries(by).sort((a, b) => b[1] - a[1])};
+}
+const tripDates = t => `${t.start.slice(5).replace('-', '/')} – ${t.end.slice(5).replace('-', '/')}`;
+function tripListHTML(year){
+  const ts = (S.trips || []).filter(t => !year || fyOf(t.start) === String(year) || fyOf(t.end) === String(year));
+  return `<div class="bd-h" style="margin-top:16px">旅程${ts.length ? `<span>${ts.length} 趟</span>` : ''}</div>
+    ${ts.map(t => { const s = tripStat(t.name); return `<button type="button" class="triprow" data-trip="${esc(t.name)}"><span><b>${esc(t.name)}</b><small>${tripDates(t)}　${s.recs.length} 筆</small></span><span class="num">${fmt(s.v)}　›</span></button>`; }).join('')}
+    ${isViewMode() || isAgentMode() ? '' : '<button type="button" class="linkbtn" data-newtrip="1">＋ 新增旅程</button>'}`;
+}
+function bindTripList(body, back){
+  $$('[data-trip]', body).forEach(b => b.onclick = () => openTrip(b.dataset.trip, back));
+  const n = $('[data-newtrip]', body); if (n) n.onclick = () => openTripEdit(null, back);
+}
+function openTrips(){ openSheet(`<h3>旅程</h3><div class="tiny muted">期間內的餐飲、交通、旅遊娛樂、漫遊會自動算進旅行；購物、醫療、理髮不算。</div>${tripListHTML()}`, body => bindTripList(body, openTrips)); }
+function openTrip(name, back){
+  const t = (S.trips || []).find(x => x.name === name); if (!t) return; const s = tripStat(name), days = daysBetween(t.start, t.end) + 1;
+  openSheet(`<h3>${esc(t.name)}</h3><div class="tiny muted">${t.start.replace(/-/g, '/')} – ${t.end.replace(/-/g, '/')}　${days} 天${t.note ? '　' + esc(t.note) : ''}</div>
+    <div class="bdsum"><span class="num">${fmt(s.v)}</span><span class="muted">　${s.recs.length} 筆</span></div>
+    ${s.by.map(([k, v]) => `<div class="tripby"><span>${esc(k)}</span><span class="num">${fmt(v)}</span></div>`).join('')}
+    <div class="bd-h" style="margin-top:16px">紀錄</div>${s.recs.map(r => recRowHTML(r)).join('') || '<div class="empty">這趟還沒有紀錄。</div>'}
+    <div class="savebar">${back ? '<button class="btn ghost" id="tback">返回</button>' : ''}${isViewMode() || isAgentMode() ? '' : '<button class="btn" id="tedit">修改旅程</button>'}</div>`, body => {
+    const b = $('#tback', body), e = $('#tedit', body); if (b) b.onclick = back; if (e) e.onclick = () => openTripEdit(t, back); });
+}
+function openTripEdit(t, back){
+  const isNew = !t; t = t || {name:'', start:S.today, end:S.today, note:''};
+  openSheet(`<h3>${isNew ? '新增旅程' : '修改旅程'}</h3>
+    <div class="field"><label>名稱</label><input class="input" id="tn" value="${esc(t.name)}" placeholder="例如：東京、台北過年" autocomplete="off"></div>
+    <div class="row2 field"><div><label>開始</label><input class="input" type="date" id="ts" value="${t.start}"></div><div><label>結束</label><input class="input" type="date" id="te" value="${t.end}"></div></div>
+    <div class="note" id="tpv"></div><div class="formerr" id="terr"></div>
+    <div class="savebar">${isNew ? '<button class="btn ghost" id="tcancel">取消</button>' : '<button class="btn danger" id="tdel">刪除</button>'}<button class="btn" id="tsave">儲存</button></div>`, body => {
+    const g = k => $('#' + k, body), done = () => { render(); if (back) back(); else closeSheet(); };
+    const pv = () => {   // 存之前先看會算進哪些
+      const a = g('ts').value, b = g('te').value, nm = g('tn').value.trim() || '（這趟）'; if (!a || !b || b < a){ g('tpv').textContent = ''; return; }
+      const keep = S.trips; S.trips = keep.filter(x => x.name !== t.name).concat([{name:nm, start:a, end:b}]); let st; try { st = tripStat(nm); } finally { S.trips = keep; }
+      g('tpv').textContent = st.recs.length ? `目前有 ${st.recs.length} 筆會算進這趟，共 ${fmt(st.v)}。` : '目前沒有紀錄落在這段期間。';
+    };
+    ['ts', 'te', 'tn'].forEach(k => g(k).oninput = () => { if (k === 'ts' && isNew && g('te').value < g('ts').value) g('te').value = g('ts').value; pv(); }); pv();
+    if (g('tcancel')) g('tcancel').onclick = () => back ? back() : closeSheet();
+    g('tsave').onclick = async () => {
+      const o = {name: s2t(g('tn').value.trim()), start:g('ts').value, end:g('te').value, note:t.note || ''};
+      if (!o.name || o.name === '-'){ g('terr').textContent = '請輸入旅程名稱'; return; } if (!o.start || !o.end || o.end < o.start){ g('terr').textContent = '結束日不能早於開始日'; return; }
+      g('tsave').disabled = true; try { S.trips = await call('api_saveTrip', o, isNew ? '' : t.name); done(); toast('旅程已儲存'); } catch(e){ g('tsave').disabled = false; g('terr').textContent = e.message || String(e); }
+    };
+    if (g('tdel')) g('tdel').onclick = async () => { const b = g('tdel'); if (!b.classList.contains('armed')){ b.classList.add('armed'); b.textContent = '再按一次刪除'; return; }
+      try { S.trips = await call('api_deleteTrip', t.name); done(); toast('旅程已刪除，紀錄都還在'); } catch(e){ g('terr').textContent = e.message || String(e); } };
+  });
+}
+
+/* ---------- 統計頁上的提示 */
+function attrBanner(B, year){
+  if (!attrReady() || isViewMode() || isAgentMode() || String(year) !== fyOf(S.today)) return '';
+  if (!ruleFrom()) return '<button type="button" class="attrban" data-k="trial"><span>新的歸屬規則試算中，統計還是舊規則</span><b>查看 ›</b></button>';
+  const n = B.rule ? computeBudget(year, 'y').pending.length : 0;
+  return n ? `<button type="button" class="attrban" data-k="pend"><span>${n} 筆大額還沒決定算哪裡（先算機動費用）</span><b>決定 ›</b></button>` : '';
+}
+const bigRowHTML = (r, o) => { const c = attrChoices(r), d = !c.pending; return `<div class="trow big${d ? ' done' : ''}" data-id="${esc(r.id)}"><div class="t"><span>${esc(r.item || r.sub || r.cat)}<small>${r.date.slice(5).replace('-', '/')}　${esc(r.sub ? r.cat + '／' + r.sub : r.cat)}${o ? '　原本：' + esc(o) : ''}</small></span><b class="num">${fmt(val(r))}</b></div>
+  <div class="bigs">${c.list.map((x, j) => `<button type="button" class="chip" data-big="${j}" aria-pressed="${x.on}">${esc(x.label)}</button>`).join('')}</div></div>`; };
+function bindBig(body, repaint){
+  body.querySelectorAll('.trow').forEach(w => w.onclick = async e => { const r = S.records.find(x => x.id === w.dataset.id); if (!r) return; const b = e.target.closest('[data-big]');
+    if (b){ const x = attrChoices(r).list[+b.dataset.big]; saveAttr(r, x.attr, x.trip); repaint(); return; }
+    if (w.classList.contains('big')) return; const x = await pickAttr(r); if (x){ saveAttr(r, x.attr, x.trip); repaint(); } });
+}
+function openPending(){
+  const ids = computeBudget(fyOf(S.today), 'y').pending.map(r => r.id);
+  openSheet('<h3>大額支出，算進哪裡？</h3><div id="pd"></div><div class="savebar"><button class="btn" id="pdok">完成</button></div>', body => {
+    const paint = () => { $('#pd', body).innerHTML = ids.map(id => S.records.find(r => r.id === id)).filter(Boolean).map(r => bigRowHTML(r)).join(''); bindBig($('#pd', body), paint); }; paint();
+    $('#pdok', body).onclick = () => { closeSheet(); render(); }; });
+}
+
+/* ---------- 試算：列出每一筆換項目的紀錄與原因；按「啟用」才切換 */
+function trialData(){
+  const y = fyOf(S.today), oldL = budLinesFor(y), newL = attrLines(y), R = budRoles(newL), rows = [];
+  S.records.forEach(r => { if (r.project || r.type === '補貼' || r.cat === '日常彙總') return;
+    if (!portions(r, S.stats.spread).some(p => fyOf(p.d) === y && p.m <= ym(S.today))) return;
+    const o = budLineOf(r, oldL), a = attribute(r, newL), auto = attribute({...r, attr:'', trip:''}, newL), on = o ? o.name : '', nn = a.l ? a.l.name : '';
+    if (!auto.pending && on === nn) return;
+    const why = a.why === 'manual' ? '你指定的' : a.why === 'trip' ? `旅程「${a.trip}」的花費` : a.why === 'tag' ? '照你填的標籤'
+      : r.cat === '餐飲' && !r.sub ? '餐飲沒選子分類，改算吃飯' : o && R.cont && o.name === R.cont.name ? `未滿 ¥${bigLimit().toLocaleString()}，不算機動費用` : '分類對應調整';
+    rows.push({r, o: lineLabelOf(o), n: lineLabelOf(a.l), a, why, big: auto.pending}); });
+  rows.sort((a, b) => byNewest(a.r, b.r)); return {y, rows, R, newL};
+}
+const groupSums = B => { const m = new Map(); if (!B) return m; B.rows.forEach(x => { const g = x.l.group || x.l.name; m.set(g, (m.get(g) || 0) + x.actual); }); if (B.hist) m.set(B.histGroup, (m.get(B.histGroup) || 0) + B.hist); if (B.none) m.set('未對應', B.none); return m; };
+function openTrial(){
+  openSheet('<h3>新歸屬規則：試算</h3><div class="tiny muted">統計頁現在還是舊規則。這裡先算給你看，按「啟用」才會切換，之後也能在設定切回。紀錄的金額、日期、標籤都不會改。</div><div id="tr"></div>', body => {
+    const back = () => openTrial();
+    const paint = () => {
+      const T = trialData(), y = T.y, sum = m => [...m.values()].reduce((a, b) => a + b, 0);
+      const o = groupSums(computeBudget(y, 'y', {rule:false})), n = groupSums(computeBudget(y, 'y', {rule:true}));
+      let ref = null; try { ref = JSON.parse(S.settings['歸屬對照'] || ''); } catch(e){}
+      const inY = ref && fyOf(ref.date) === y, rn = inY ? groupSums(computeBudget(y, 'y', {rule:true, today:ref.date < S.today ? ref.date : S.today})) : null, c = v => conv(v, 'CNY', S.today, S.disp);
+      const keys = [...new Set([...o.keys(), ...n.keys()])], cell = v => fmt(v || 0).replace(/^[^\d−-]+/, ''), d = v => Math.abs(v) < 0.5 ? '—' : (v > 0 ? '+' : '−') + cell(Math.abs(v));
+      const so = sum(o), sn = sum(n), same = Math.abs(so - sn) < 0.5;
+      const bigs = T.rows.filter(x => x.big), rest = T.rows.filter(x => !x.big), left = bigs.filter(x => x.a.pending).length, by = {}; rest.forEach(x => (by[x.why] = by[x.why] || []).push(x));
+      const loose = S.records.filter(r => !r.project && r.type !== '補貼' && fyOf(r.date) === y && r.cat !== '日常彙總').filter(r => { const a = attribute(r); return a.l && a.l === T.R.travel && !a.trip; }), ld = loose.map(r => r.date).sort();
+      const off = (k, v) => rn && ref[k] != null && Math.abs(v - c(ref[k])) > Math.max(c(300), c(ref[k]) * 0.05);
+      $('#tr', body).innerHTML = `
+        <table class="trt"><thead><tr><th>${esc(y)} 年度</th><th>舊規則</th><th>新規則</th><th>差</th></tr></thead><tbody>
+          ${keys.map(k => `<tr><td>${esc(k)}</td><td>${cell(o.get(k))}</td><td>${cell(n.get(k))}</td><td>${d((n.get(k) || 0) - (o.get(k) || 0))}</td></tr>`).join('')}
+          <tr class="sum"><td>總支出</td><td>${cell(so)}</td><td>${cell(sn)}</td><td>${same ? '相同' : d(sn - so)}</td></tr></tbody></table>
+        ${rn ? `<div class="bd-h" style="margin-top:14px">跟你給的數字對照<span>截至 ${esc(ref.date.slice(5).replace('-', '/'))}</span></div>
+        <table class="trt"><thead><tr><th></th><th>你給的</th><th>新規則</th><th>差</th></tr></thead><tbody>
+          ${keys.filter(k => ref[k] != null).map(k => { const v = rn.get(k) || 0; return `<tr${off(k, v) ? ' class="off"' : ''}><td>${esc(k)}</td><td>${cell(c(ref[k]))}</td><td>${cell(v)}</td><td>${d(v - c(ref[k]))}</td></tr>`; }).join('')}
+          <tr class="sum${off('total', sum(rn)) ? ' off' : ''}"><td>總支出</td><td>${cell(c(ref.total))}</td><td>${cell(sum(rn))}</td><td>${d(sum(rn) - c(ref.total))}</td></tr></tbody></table>` : ''}
+        ${rn && keys.some(k => ref[k] != null && off(k, rn.get(k) || 0)) ? '<div class="tiny muted" style="margin-top:6px">標紅的差距較大。先加完旅程、決定完大額，如果還是差很多，先別啟用，截圖給 Claude 查原因。</div>' : ''}
+        <div class="bd-h" style="margin-top:18px">① 先加旅程<span>${loose.length ? `還有 ${loose.length} 筆旅行支出沒掛旅程` : ''}</span></div>
+        <div class="tiny muted" style="margin-top:4px">加了旅程，那幾天的吃飯和交通才會移到旅行。${loose.length ? `還沒掛的日期：${[...new Set(ld)].slice(0, 8).map(d => d.slice(5).replace('-', '/')).join('、')}${new Set(ld).size > 8 ? '…' : ''}。` : ''}</div>
+        ${tripListHTML(y).replace(/^<div class="bd-h".*?<\/div>/, '')}
+        <div class="bd-h" style="margin-top:18px">② 大額支出由你決定<span>${bigs.length ? (left ? `還有 ${left} 筆` : '都決定了') : ''}</span></div>
+        ${bigs.map(x => bigRowHTML(x.r, x.o)).join('') || '<div class="empty">沒有滿門檻的非例行支出。</div>'}
+        <div class="bd-h" style="margin-top:18px">③ 其他換項目的紀錄<span>${rest.length} 筆</span></div>
+        <div class="tiny muted" style="margin-top:4px">不對的點一下就能改。沒列出來的紀錄，算在哪裡都沒變。</div>
+        ${Object.entries(by).map(([w, xs]) => `<div class="bdm">${esc(w)}　${xs.length} 筆</div>` + xs.map(x => `<button type="button" class="trow" data-id="${esc(x.r.id)}"><div class="t"><span>${esc(x.r.item || x.r.sub || x.r.cat)}<small>${x.r.date.slice(5).replace('-', '/')}　${esc(x.o)} → <b>${esc(x.n)}</b></small></span><b class="num">${fmt(val(x.r))}</b></div></button>`).join('')).join('') || '<div class="empty">沒有。</div>'}
+        <div class="formerr" id="trerr">${same ? '' : '總支出對不上，先不要啟用，請截圖給 Claude 看。'}</div>
+        <div class="savebar"><button class="btn ghost" id="trx">先不啟用</button><button class="btn" id="trok" ${left || !same ? 'disabled' : ''}>${left ? `還有 ${left} 筆大額要決定` : '啟用新規則'}</button></div>`;
+      const box = $('#tr', body); bindTripList(box, back);
+      bindBig(box, () => { const sc = $('#sheet').scrollTop; paint(); $('#sheet').scrollTop = sc; });
+      $('#trx', body).onclick = closeSheet;
+      $('#trok', body).onclick = async () => { const b = $('#trok', body); b.disabled = true; b.textContent = '啟用中…';
+        try { await switchRule(true); closeSheet(); toast('新規則已啟用'); } catch(e){ b.disabled = false; b.textContent = '啟用新規則'; $('#trerr', body).textContent = e.message || String(e); } };
+    };
+    paint();
+  });
+}
+async function switchRule(on){
+  if (Net.outbox.length) await sync(); if (Net.outbox.length) throw new Error('還有紀錄沒同步完，連上網路後再試一次');
+  const y = fyOf(S.today), maps = on ? [...new Set(S.budgets.map(b => b.year))].filter(x => x >= y).flatMap(yr => ruleMaps(budLinesFor(yr)).map(l => ({year:yr, name:l.name, map:l.map}))) : [];
+  const j = await call('api_setRule', on, y, maps); S.settings = j.settings; S.budgets = j.budgets; remountForms(); render();
+}
+/* 給「問帳本」的預算實況：直接用統計頁同一套數字 */
+function budgetDigest(){
+  try {
+    const y = fyOf(S.today), B = computeBudget(y, 'y'); if (!B) return ''; const d = S.disp; S.disp = 'CNY';
+    try { const C = computeBudget(y, 'y'), n = v => '¥' + Math.round(v).toLocaleString('en-US');
+      return [`${y} 年度截至 ${S.today}（人民幣）：已花 ${n(C.ta)}，全年預算 ${n(C.tb)}`].concat(C.rows.map(x => `${lineLabelOf(x.l)}：已花 ${n(x.actual)}／預算 ${n(x.budget)}`), C.hist ? [`以前的日常彙總（算在${C.histGroup}）：${n(C.hist)}`] : [],
+        C.rule ? (S.trips || []).map(t => `旅程 ${t.name}（${t.start}～${t.end}）：${n(tripStat(t.name).v)}`) : []).join('\n'); } finally { S.disp = d; }
+  } catch(e){ return ''; }
+}
+
+/* =====================================================================
  *  Settings
  * ===================================================================== */
 function openSettings(){
@@ -2213,6 +2607,10 @@ function openSettings(){
     <div class="field"><label>年度起始日（每年從這天起算一個年度）</label><div class="row2">
       <select class="input" id="sfm" aria-label="月">${ZH_MONTH.map((_, i) => `<option value="${i + 1}"${i + 1 === +fyMD().slice(0, 2) ? ' selected' : ''}>${i + 1} 月</option>`).join('')}</select>
       <select class="input" id="sfd" aria-label="日">${Array.from({length:28}, (_, i) => `<option value="${i + 1}"${i + 1 === +fyMD().slice(3) ? ' selected' : ''}>${i + 1} 日</option>`).join('')}</select></div></div>
+    ${attrReady() ? `<div class="sec" style="margin-top:18px" id="attrSec"><h3>預算歸屬</h3>
+      <div class="tiny muted">${ruleFrom() ? `新規則已啟用（${esc(ruleFrom())} 年度起）：旅程算旅行，大額先問你，其餘照分類。` : '新規則試算中，統計還是照舊規則。'}</div>
+      <div class="row2 field"><div><label>大額門檻（人民幣）</label><input class="input" id="sbig" inputmode="numeric" value="${bigLimit()}"></div><div></div></div>
+      ${ruleFrom() ? '' : '<button class="linkbtn" id="strial">查看試算結果</button>　'}<button class="linkbtn" id="strips">旅程</button>${ruleFrom() ? '　<button class="linkbtn" id="sruleoff">切回舊規則</button>' : ''}</div>` : ''}
     <div class="sec" style="margin-top:18px" id="basicSec"><h3>基本費明細</h3>
       <div class="tiny muted">${(() => { const b = basicItems(); return b && b.length ? `${b.length} 項，每月約 ${fmt(Math.round(basicTotal(b, 'CNY')), 'CNY')}（依今天匯率）${basicGroups(b).length > 1 ? '<br>' + basicGroups(b).map(o => `${esc(o.g)} ${o.n} 項 ${fmt(Math.round(o.v), 'CNY')}`).join('　') : ''}` : '尚未設定：每月固定「基本費」會沿用上個月記的金額。'; })()}</div>
       <button class="linkbtn" id="sbasic">編輯基本費明細</button></div>
@@ -2232,6 +2630,7 @@ function openSettings(){
     $('#ssave', body).onclick = async () => {
       const o = {'預設幣別':$('#sdef', body).value, '換算方式':$('#smode', body).value, '統計起始日':$('#sstart', body).value,
         '年度起始':String($('#sfm', body).value).padStart(2, '0') + '-' + String($('#sfd', body).value).padStart(2, '0')};
+      const bl = $('#sbig', body), bn = bl ? Math.round(parseAmount(bl.value)) : 0; if (bn > 0 && bn !== bigLimit()) o['大額門檻'] = String(bn);
       Object.assign(S.settings, o); S.stats.range = fyOf(S.today); S.list.year = '';
       closeSheet(); remountForms(); afterChange();
       try { await call('api_saveSettings', o); toast('設定已儲存'); } catch(e){ fail(e); }
@@ -2243,6 +2642,10 @@ function openSettings(){
     };
     $('#sreload', body).onclick = () => { closeSheet(); boot(true); };
     $('#sbasic', body).onclick = () => openBasicEditor();
+    { const a = $('#strial', body), b = $('#strips', body), c = $('#sruleoff', body);
+      if (a) a.onclick = () => openTrial(); if (b) b.onclick = () => openTrips();
+      if (c) c.onclick = async () => { if (!c.classList.contains('armed')){ c.classList.add('armed'); c.textContent = '再按一次切回舊規則'; return; }
+        c.textContent = '切換中…'; try { await switchRule(false); closeSheet(); toast('已切回舊規則；你選過的歸屬和旅程都還留著'); } catch(e){ c.textContent = '切回舊規則'; fail(e); } }; }
     $('#sreleases', body).onclick = () => openReleases();
     $('#syncState', body).textContent = Net.outbox.length ? `${Net.outbox.length} 筆待同步` : (Net.lastErr ? '上次同步失敗：' + Net.lastErr : '已同步');
     $('#sconn', body).onclick = () => openConnect(false);
@@ -2314,7 +2717,7 @@ function openAsk(){
       S.chat.push({role:'user', content:q}); const ans = {role:'assistant', content:'', pending:true, t0:Date.now()}; S.chat.push(ans);
       input.value = ''; paint();
       const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('等了 90 秒還沒有回應，可能是網路或 AI 服務暫時有問題。')), 90000));
-      try { ans.content = await Promise.race([call('api_ask', q, history.slice(-8)), timeout]); }
+      try { ans.content = await Promise.race([call('api_ask', q, history.slice(-8), budgetDigest()), timeout]); }
       catch(e){ ans.content = e.message || String(e); ans.err = true; ans.q = q; }
       ans.pending = false; paint();
     };
@@ -2358,7 +2761,7 @@ function remountForms(){ const v = $('#v-add'); delete v.dataset.mounted; const 
 
 function applyData(d){
   S.records = d.records; S.cats = d.categories; S.projects = d.projects; S.rates = d.rates; S.settings = d.settings || {};
-  S.templates = d.templates || []; S.budgets = d.budgets || [];
+  S.templates = d.templates || []; S.budgets = d.budgets || []; S.trips = Array.isArray(d.trips) ? d.trips : null;
   ensureCats(); buildRates(); remountForms();
 }
 async function boot(fresh){
