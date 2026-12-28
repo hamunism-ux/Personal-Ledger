@@ -397,7 +397,7 @@ svg text{font-family:var(--num);fill:var(--ink-3);font-size:11px}
 .bbar.over{background:none}
 .bbar i.used{background:var(--ink-3);border-radius:4px 0 0 4px}
 .bbar i.excess{background:repeating-linear-gradient(-45deg,var(--seal) 0 4px,#D9786B 4px 7px);border-radius:0 4px 4px 0}
-.bud .btotal .bbar{height:14px;border-radius:7px}.bud .btotal .bbar :is(.fx,.used){border-radius:7px 0 0 7px}.bud .btotal .bbar :is(.rest,.excess){border-radius:0 7px 7px 0}.bud .btotal .bbar b{top:-4px;bottom:-4px;width:2px}
+.bud .btotal .bbar{height:14px;border-radius:7px}.bud .btotal .bbar :is(.fx,.used){border-radius:7px 0 0 7px}.bud .btotal .bbar :is(.rest,.excess){border-radius:0 7px 7px 0}
 .bt-leg{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:6px;font-size:12px;color:var(--ink-3)}.bt-leg i{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--plus);margin-right:5px}.bt-leg i.fx{background:var(--ink-3)}
 .bud .bt-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px}
 .bgroup{margin-top:16px}
@@ -537,8 +537,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="a384230a">
-<meta name="app-release" content="1.37.2">
+<meta name="app-version" content="1b55a666">
+<meta name="app-release" content="1.37.3">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -2400,9 +2400,9 @@ function drawBudget(){
   const netHTML = view === 'y' && Math.abs(X.net - B.ta) >= 1 ? line(`${S.stats.withPrj ? '含專項' : ''}淨支出${B.sub > 0 ? `<small>已扣補貼 ${fmt(B.sub)}</small>` : ''}`, X.net) : '';
   const rowsHTML = netHTML + paceHTML + (proj ? line('照這樣花，全年約', proj, proj > B.tb ? 'o' : '') : '')
     + (view === 'm' && B.skippedAct > 0 ? line(`另外，${B.skipped.map(l => esc(l.name)).join('、')}`, B.skippedAct) : '');
-  // 總計只畫一條：前段固定開銷、後段其他；黑線約略標出今天的日期位置（使用者 2026-12-28）
+  // 總計只畫一條：前段固定開銷、後段其他。不畫今天的線（使用者 2026-12-28 試過後決定不要）
   const over = B.ta > B.tb * 1.005, pf = B.tb > 0 ? Math.min(100, B.tfix / B.tb * 100) : 0, pa = B.tb > 0 ? Math.min(100, B.ta / B.tb * 100) : 0;
-  const bars = over ? budBar(B.ta, B.tb, null, {mark: B.pace}) : `<div class="bbar"><i class="fx" style="width:${pf.toFixed(1)}%"></i><i class="${budStatus(B.ta, B.tb, B.te) === 'warn' ? 'warn ' : ''}rest" style="left:${pf.toFixed(1)}%;width:${Math.max(0, pa - pf).toFixed(1)}%"></i>${B.pace > 0 && B.pace < 1 ? `<b style="left:calc(${(B.pace * 100).toFixed(1)}% - 1px)"></b>` : ''}</div>${B.tfix > 0 ? `<div class="bt-leg"><span><i class="fx"></i>固定開銷 ${fmt(B.tfix)}</span><span><i></i>其他 ${fmt(B.ta - B.tfix)}</span></div>` : ''}`;
+  const bars = over ? budBar(B.ta, B.tb) : `<div class="bbar"><i class="fx" style="width:${pf.toFixed(1)}%"></i><i class="${budStatus(B.ta, B.tb, B.te) === 'warn' ? 'warn ' : ''}rest" style="left:${pf.toFixed(1)}%;width:${Math.max(0, pa - pf).toFixed(1)}%"></i></div>${B.tfix > 0 ? `<div class="bt-leg"><span><i class="fx"></i>固定開銷 ${fmt(B.tfix)}</span><span><i></i>其他 ${fmt(B.ta - B.tfix)}</span></div>` : ''}`;
   const groups = []; B.rows.forEach(x => { const g = x.l.group || x.l.name; let o = groups.find(z => z.g === g); if (!o){ o = {g, rows:[]}; groups.push(o); } o.rows.push(x); });
   el.innerHTML = `<div class="sec bud">
     ${attrBanner(B, year)}
