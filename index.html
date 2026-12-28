@@ -333,12 +333,10 @@ svg text{font-family:var(--num);fill:var(--ink-3);font-size:11px}
 .catrow .track i{display:block;height:100%;background:var(--c)}
 .bud .btotal{background:var(--card);border:1px solid var(--rule);border-radius:var(--r-md);padding:12px 14px}
 .bud .btotal .big{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:38px;font-weight:500;line-height:1.15;margin:2px 0 4px}
-.bud .bt-stats{display:flex;gap:6px;margin-top:12px;border-top:1px solid var(--rule-soft);padding-top:10px}
-.bud .bt-stats div{flex:1}
-.bud .bt-stats span{display:block;font-size:12px;color:var(--ink-3)}
-.bud .bt-stats b{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:20px;font-weight:500}
-.bud .bt-stats .o b{color:var(--seal)}
-.bud .bt-stats .g b{color:var(--plus)}
+.bud{margin-top:14px}.bud .btotal .big{margin-top:8px}.bud .big small{margin-left:8px;font-family:var(--sans);font-size:13px;font-weight:400;color:var(--ink-3)}.bud .bt-h{align-items:center}
+.bt-rows{margin-top:10px;border-top:1px solid var(--rule-soft);padding-top:4px}
+.bt-r{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px;color:var(--ink-2)}.bt-r small{margin-left:8px;font-size:12px;color:var(--ink-3)}
+.bt-r b{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:18px;font-weight:500;color:var(--ink);white-space:nowrap}.bt-r.g b{color:var(--plus)}.bt-r.o b{color:var(--seal)}
 .bdetail{margin-top:16px}
 .bd-h{font-size:13px;color:var(--ink-2);display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--rule-soft);padding-bottom:4px;margin-bottom:2px}
 .bd-h span{font-size:11px;color:var(--ink-3)}
@@ -518,8 +516,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="d9f9ddf1">
-<meta name="app-release" content="1.24.0">
+<meta name="app-version" content="c61aa612">
+<meta name="app-release" content="1.25.0">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -807,7 +805,6 @@ function fyOf(d){ const s = fyMD(), y = +d.slice(0, 4); return String(s === '01-
 function fyStart(y){ const s = fyMD(); return (s === '01-01' ? +y : +y - 1) + '-' + s; }
 function fyEnd(y){ return shiftDay(fyStart(+y + 1), -1); }
 const fyMonths = y => { const f = d => d.slice(0, 4) + '.' + (+d.slice(5, 7)); return f(fyStart(y)) + '-' + f(fyStart(+y + 1)); };   // 2027 → 2026.11-2027.11
-const fyRangeText = y => fyStart(y).replace(/-/g, '/') + ' – ' + fyEnd(y).replace(/-/g, '/');
 
 /* ---------- rates & conversion */
 let RATE = {}, RATE_KEYS = [], LATEST = {CNY:7, TWD:31, USD:1};
@@ -1747,6 +1744,14 @@ function renderStats(){
   const perMonth = X.net / (X.days / (365.25 / 12));
   const thisM = ym(S.today), lastM = addMonths(thisM, -1);
   const mThis = X.cal[thisM], mLast = X.cal[lastM];
+  const isYear = /^\d{4}$/.test(st.range), merged = isYear && budLinesFor(st.range).length > 0;
+  const avgRow = `<div class="sm-row">
+        <div><span>日均</span><b>${fmt(X.net / X.days)}</b></div>
+        <div><span>月均</span><b>${fmt(perMonth)}</b></div>
+        ${(!isYear || st.range === fyOf(S.today)) ? `
+        <div><span>${+thisM.slice(5)} 月至今</span><b>${fmt(mThis ? mThis.e - mThis.s : 0)}</b></div>
+        <div><span>${+lastM.slice(5)} 月</span><b>${fmt(mLast ? mLast.e - mLast.s : 0)}</b></div>` : ''}
+      </div>`;
   v.innerHTML = `
     <div class="ctrl">
       <select class="input" id="srange" aria-label="期間">
@@ -1757,18 +1762,12 @@ function renderStats(){
       <label class="toggle"><input type="checkbox" id="sprj" ${st.withPrj ? 'checked' : ''}>含專項</label>
       <label class="toggle"><input type="checkbox" id="sspr" ${st.spread ? 'checked' : ''}>攤提</label>
     </div>
-    <div class="sumbox">
+    ${merged ? '' : `<div class="sumbox">
       <div class="sm-h"><span>${esc(X.R.label)}淨支出</span><span>${X.start.replace(/-/g, '/')} – ${X.end.replace(/-/g, '/')}，${X.days.toLocaleString()} 天</span></div>
       <div class="sm-v">${fmt(X.net)}</div>
       ${X.sub > 0 ? `<div class="sm-s">已扣補貼 <b>${fmt(X.sub)}</b></div>` : ''}
-      <div class="sm-row">
-        <div><span>日均</span><b>${fmt(X.net / X.days)}</b></div>
-        <div><span>月均</span><b>${fmt(perMonth)}</b></div>
-        ${(st.range === 'all' || st.range === '12m' || st.range === fyOf(S.today)) ? `
-        <div><span>${+thisM.slice(5)} 月至今</span><b>${fmt(mThis ? mThis.e - mThis.s : 0)}</b></div>
-        <div><span>${+lastM.slice(5)} 月</span><b>${fmt(mLast ? mLast.e - mLast.s : 0)}</b></div>` : ''}
-      </div>
-    </div>
+      ${avgRow}
+    </div>`}
 
     <div id="budSec"></div>
 
@@ -1795,7 +1794,7 @@ function renderStats(){
   $$('.gran button', v).forEach(b => b.onclick = () => { st.gran = b.dataset.g; store.set('stats', st); renderStats(); });
   drawChart(X);
   drawCats(X);
-  drawBudget();
+  S.bud.x = {net:X.net, avgRow}; if (isYear) drawBudget();   // 看「全部」「近 12 個月」時不放年度預算
 }
 
 function drawChart(X){
@@ -2120,6 +2119,7 @@ function openBudDetail(g, B, year, view){
   });
 }
 function drawBudget(){
+  const X = S.bud.x;
   const el = $('#budSec'); if (!el) return;
   const year = budTarget(), curY = fyOf(S.today);
   const B = computeBudget(year, year === curY ? S.bud.view : 'y');
@@ -2134,22 +2134,24 @@ function drawBudget(){
   const proj = view === 'y' && B.pace > 0.08 && B.pace < 1 && B.te > 0 ? (B.rule ? B.proj : B.ta / B.te * B.tb) : null;
   // 不寫「還剩多少可花」，改跟時間進度比：照正常速度到今天應該花到 te，實際花了 ta
   const gap = B.te != null ? B.te - B.ta : null;
-  const paceHTML = B.ta > B.tb * 1.005 ? `<div class="o"><span>已超出預算</span><b>${fmt(B.ta - B.tb)}</b></div>`
-    : gap == null ? (B.pace >= 1 ? `<div class="g"><span>全年度比預算省下</span><b>${fmt(B.tb - B.ta)}</b></div>` : '')
-    : gap >= 0 ? `<div class="g"><span>比正常進度省下</span><b>${fmt(gap)}</b></div>`
-    : `<div class="o"><span>比正常進度多花</span><b>${fmt(-gap)}</b></div>`;
+  const line = (label, v, cls = '') => `<div class="bt-r ${cls}"><span>${label}</span><b>${fmt(v)}</b></div>`;
+  const paceHTML = B.ta > B.tb * 1.005 ? line('已超出預算', B.ta - B.tb, 'o')
+    : gap == null ? (B.pace >= 1 ? line('全年度比預算省下', B.tb - B.ta, 'g') : '')
+    : gap >= 0 ? line('比正常進度省下', gap, 'g') : line('比正常進度多花', -gap, 'o');
+  // 淨支出跟「已花」不同時（有補貼、含專項、有沒對應到的花費）才多寫一行
+  const netHTML = view === 'y' && Math.abs(X.net - B.ta) >= 1 ? line(`${S.stats.withPrj ? '含專項' : ''}淨支出${B.sub > 0 ? `<small>已扣補貼 ${fmt(B.sub)}</small>` : ''}`, X.net) : '';
+  const rowsHTML = netHTML + paceHTML + (proj ? line('照這樣花，全年約', proj, proj > B.tb ? 'o' : '') : '')
+    + (view === 'm' && B.skippedAct > 0 ? line(`另外，${B.skipped.map(l => esc(l.name)).join('、')}`, B.skippedAct) : '');
   const groups = []; B.rows.forEach(x => { const g = x.l.group || x.l.name; let o = groups.find(z => z.g === g); if (!o){ o = {g, rows:[]}; groups.push(o); } o.rows.push(x); });
   el.innerHTML = `<div class="sec bud">
     ${attrBanner(B, year)}
-    <h3>${esc(year)} 年度預算${year === curY ? `<div class="seg" id="budView"><button data-v="y" aria-pressed="${view === 'y'}">全年</button><button data-v="m" aria-pressed="${view === 'm'}">本月</button></div>` : ''}</h3>
     <div class="btotal">
-      <div class="bt-h"><span class="muted">${view === 'm' ? +S.today.slice(5, 7) + ' 月已花' : (B.pace === 0 ? '還沒開始' : year === curY ? '本年度已花' : '全年度花費')}</span><span class="muted">預算 ${fmt(B.tb)}</span></div>
-      <div class="big">${fmt(B.ta)}</div>
+      <div class="bt-h">${year === curY ? `<div class="seg" id="budView" role="group" aria-label="期間"><button data-v="y" aria-pressed="${view === 'y'}">全年</button><button data-v="m" aria-pressed="${view === 'm'}">本月</button></div>` : `<span class="muted">${B.pace === 0 ? '還沒開始' : '全年度'}</span>`}<span class="muted">預算 ${fmt(B.tb)}</span></div>
+      <div class="big">${fmt(B.ta)}<small>已花</small></div>
       ${budBar(B.ta, B.tb, B.te, B.tfix)}
       ${B.tfix > 0 && B.ta <= B.tb * 1.005 ? `<div class="bt-leg"><span><i class="fx"></i>固定開銷 ${fmt(B.tfix)}</span><span><i></i>其他 ${fmt(B.ta - B.tfix)}</span></div>` : ''}
-      ${paceHTML ? `<div class="bt-stats">${paceHTML}</div>` : ''}
-      ${view === 'y' ? `<div class="tiny muted" style="margin-top:8px">${fyRangeText(year)}</div>` : ''}
-      ${proj ? `<div class="note">${B.rule ? '生活費照目前速度、旅行與機動費用以整筆預算計，' : '照目前速度，'}全年約 ${fmt(proj)}，${proj > B.tb ? `會<b style="color:var(--seal)">超出</b>預算 ${fmt(proj - B.tb)}` : '守得住預算'}。</div>` : ''}
+      ${rowsHTML ? `<div class="bt-rows">${rowsHTML}</div>` : ''}
+      ${view === 'y' && B.pace > 0 ? X.avgRow : ''}
     </div>
     <div class="bdetail">
       <div class="bd-h">各項參考<button class="btn bedt" id="budEdit">調整預算</button></div>
@@ -2159,7 +2161,7 @@ function drawBudget(){
         const ga = g.rows.reduce((a, x) => a + x.actual, 0) + h, gb = g.rows.reduce((a, x) => a + x.budget, 0);
         return budLineHTML(g.g, ga, gb, B.sumExp(g.rows), g.g);
       }).join('')}
-      <div class="note">${view === 'm' && B.skipped.length ? `不含按年計的${B.skipped.map(l => esc(l.name)).join('、')}${B.skippedAct > 0 ? `（本月花了 ${fmt(B.skippedAct)}）` : ''}，切到「全年」看。` : ''}
+      <div class="note">
         ${B.hist > 0 ? `${esc(B.histGroup)}含以前按月合併記的日常開銷 ${fmt(B.hist)}。` : ''}
         ${B.none > 0 ? `${fmt(B.none)} 沒有對應到預算項目。` : ''}
         ${B.sub > 0 ? `補貼 ${fmt(B.sub)} 未計入。` : ''}</div>
