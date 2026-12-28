@@ -97,7 +97,7 @@ textarea.input{min-height:64px;resize:vertical}
 /* iPhone 的日期欄有自己的最小寬度，會撐出畫面：關掉原生外觀就會照欄寬 */
 input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}
 .sg{margin-top:20px}.sg h4{display:flex;align-items:baseline;gap:10px;margin:0 2px 6px;font-size:13px;font-weight:500;color:var(--ink-2);letter-spacing:.04em}.sg h4 .linkbtn{margin-left:auto;padding:0}.sg h4 .tiny{font-weight:400;letter-spacing:0}
-.feebtns{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.feebtns{display:flex;flex-wrap:wrap;gap:10px}
 .feebtn{flex:1 1 150px;display:block;min-width:0;padding:13px 14px;text-align:left;background:var(--sel);border:1px solid var(--ink-2);border-radius:var(--r-md);color:var(--ink);font-family:inherit}.feebtn:active{background:var(--rule)}
 .feebtn b{display:block;font-family:var(--serif);font-size:16px;font-weight:700;letter-spacing:.03em}.feebtn span{display:block;margin-top:3px;font-size:13px;color:var(--ink-2)}
 .memo{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;background:var(--card);border:1px solid var(--rule);border-radius:var(--r-md)}.memo b{flex:1;min-width:0;font-size:15px;font-weight:500;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}.memo .btn{flex:none;padding:8px 16px;font-size:14px}
@@ -541,8 +541,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="737d6a99">
-<meta name="app-release" content="1.35.0">
+<meta name="app-version" content="ac44b1da">
+<meta name="app-release" content="1.35.1">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -2907,9 +2907,10 @@ function renderSetup(force){
   if (!force && at && body.contains(at) && /INPUT|SELECT/.test(at.tagName)) return;   // 正在輸入時，背景同步不要把畫面重畫掉
   const s = S.settings, {opts, row, nav, act, arm} = SetUI;
   const MODE = {'當月匯率':'每筆用發生當月的匯率', '最新匯率':'全部用今天的匯率'};
-  const feeBtn = (id, k) => { const l = basicItems(k) || [], n = attList(k).length, m = feeMonth(k), c = feeChanges(l, m)[0]; return `<button type="button" class="feebtn" id="${id}"><b>${FEES[k].title}</b><span>${l.length ? `${l.filter(x => feeOn(x, m)).length} 項　${fmt(feeFill(k, l, m), 'CNY')}${c ? `　${monthText(c)}起 ${fmt(feeFill(k, l, c), 'CNY')}` : ''}` : '未設定'}${n ? `　附件 ${n}` : ''}</span></button>`; };
+  const feeBtn = (id, k) => { const l = basicItems(k) || []; return `<button type="button" class="feebtn" id="${id}"><b>${FEES[k].title}</b><span>${l.length ? fmt(feeFill(k, l, feeMonth(k)), 'CNY') : '未設定'}</span></button>`; };
   body.innerHTML = `
-    <div class="sg noagent" id="attrSec"><h4>預算</h4><div class="feebtns" id="basicSec">${feeBtn('sbasic', 'basic')}${S.templates.some(t => feeOf(t) === 'social') ? feeBtn('ssocial', 'social') : ''}${S.templates.some(t => feeOf(t) === 'home') ? feeBtn('shome', 'home') : ''}</div><div class="sgb">
+    <div class="sg noagent" id="attrSec"><h4>固定預算</h4><div class="feebtns" id="basicSec">${feeBtn('sbasic', 'basic')}${S.templates.some(t => feeOf(t) === 'social') ? feeBtn('ssocial', 'social') : ''}${S.templates.some(t => feeOf(t) === 'home') ? feeBtn('shome', 'home') : ''}</div></div>
+    <div class="sg noagent"${attrReady() ? '' : ' hidden'}><h4>預算規則</h4><div class="sgb">
       ${attrReady() ? nav('strips', '設定旅行期間', S.trips.length ? `${S.trips.length} 趟` : '')
         + row('大額門檻', `<span class="sr-u">¥</span><input id="sbig" inputmode="numeric" aria-label="大額門檻（人民幣）" value="${bigLimit().toLocaleString('en-US')}">`, '單筆滿這個金額，會問你算哪一項')
         + (ruleFrom() ? row('預算歸屬', act('sruleoff', '切回舊規則'), `${esc(ruleFrom())} 年度起用新規則`) : nav('strial', '預算歸屬', '查看試算', '新規則試算中')) : ''}</div></div>
