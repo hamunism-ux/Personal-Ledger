@@ -69,6 +69,7 @@ h2.vt{font-family:var(--serif);font-weight:700;font-size:19px;margin:6px 0 12px;
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--rule);
   display:grid;grid-template-columns:repeat(4,1fr);height:calc(var(--tab-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
 .tabs button{background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink-2);font-family:var(--serif);font-size:13px;letter-spacing:.1em}
+#v-prj.on{margin-top:34px;padding-top:14px;border-top:1px solid var(--ink)}#v-stats:not(.on)+#v-prj{margin-top:0;padding-top:0;border-top:0}#v-prj{scroll-margin-top:var(--hd,58px)}#v-set .sg:first-child{margin-top:4px}
 .tabs button i{width:22px;height:22px;display:grid;place-items:center;font-style:normal;font-family:var(--serif);font-size:13px;border:1px solid currentColor;border-radius:3px;line-height:1}
 .tabs button[aria-current="page"]{color:var(--seal)}
 .tabs button[aria-current="page"] i{background:var(--seal);color:var(--card);border-color:var(--seal)}
@@ -524,8 +525,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="d93b5913">
-<meta name="app-release" content="1.28.0">
+<meta name="app-version" content="39d2b5ac">
+<meta name="app-release" content="1.29.0">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -546,14 +547,15 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
   <section class="view" id="v-add" aria-label="記一筆"></section>
   <section class="view" id="v-list" aria-label="明細"></section>
   <section class="view" id="v-stats" aria-label="統計"></section>
-  <section class="view" id="v-prj" aria-label="專項"></section>
+  <section class="view" id="v-prj" aria-label="專項帳"></section>
+  <section class="view" id="v-set" aria-label="記帳設定"></section>
 </main>
 
 <nav class="tabs" aria-label="主選單">
   <button data-view="add" aria-current="page"><i>記</i>記一筆</button>
   <button data-view="list"><i>帳</i>明細</button>
   <button data-view="stats"><i>計</i>統計</button>
-  <button data-view="prj"><i>專</i>專項</button>
+  <button data-view="set"><i>設</i>記帳設定</button>
 </nav>
 
 <div class="scrim" id="scrim"></div>
@@ -911,7 +913,7 @@ function openSheet(html, onMount){
   $('#sheetBody').innerHTML = html; $('#scrim').classList.add('on'); $('#sheet').classList.add('on');
   onMount && onMount($('#sheetBody'));
 }
-function closeSheet(){ $('#scrim').classList.remove('on'); $('#sheet').classList.remove('on'); sheetTimer = setTimeout(() => $('#sheetBody').innerHTML = '', 250); }
+function closeSheet(){ $('#scrim').classList.remove('on'); $('#sheet').classList.remove('on'); sheetTimer = setTimeout(() => $('#sheetBody').innerHTML = '', 250); if (S.view === 'set') renderSetup(); }
 $('#scrim').onclick = closeSheet;
 $('#sheetX').onclick = closeSheet;
 /* 往下拉關閉：從頂端那條把手拉，或內容已捲到最上面時往下拉 */
@@ -1937,7 +1939,7 @@ function drawCats(X){
     (hist ? `<div class="histsep">以前按月合併記的日常開銷，沒有拆到上面各分類，所以單獨列出。</div>${row(hist, '歷史彙總（未細分）')}` : '')) || '<div class="empty">沒有支出</div>';
   $$('.catrow', $('#catlist')).forEach(b => b.onclick = () => {
     if (isViewMode()) return;
-    if (!b.dataset.cat){ S.prj.open = b.dataset.k.replace('專項：', ''); go('prj'); return; }
+    if (!b.dataset.cat){ openPrj(b.dataset.k.replace('專項：', '')); return; }
     const L = S.list; L.q = ''; L.months = 8; L.type = ''; L.cat = b.dataset.cat;
     L.year = /^\d{4}$/.test(S.stats.range) ? S.stats.range : '';
     go('list');
@@ -2419,7 +2421,7 @@ function renderPrj(){
   let span = '';
   if (pd.length){
     const a = pd[0], z = pd[pd.length - 1], mo = monthsBetween(ym(a), ym(z));
-    span = `${a.replace(/-/g, '/')} – ${z.replace(/-/g, '/')}（跨 ${mo >= 12 ? Math.floor(mo / 12) + ' 年' : ''}${mo % 12 ? ' ' + (mo % 12) + ' 個月' : ''}）`.replace('（跨  ', '（跨 ');
+    span = `${a.replace(/-/g, '/')} – ${z.replace(/-/g, '/')}` + (mo > 0 ? `（跨 ${[mo >= 12 ? Math.floor(mo / 12) + ' 年' : '', mo % 12 ? mo % 12 + ' 個月' : ''].filter(Boolean).join(' ')}）` : '');
   }
   v.innerHTML = `<h2 class="vt">專項帳</h2>
     <p class="muted tiny" style="margin:-6px 0 14px">特殊大額開支${span ? `　${span}` : ''}</p>
@@ -2443,12 +2445,12 @@ function renderPrj(){
         ${b ? `<div class="budget"><i class="${t.e > b ? 'over' : ''}" style="width:${Math.min(100, t.e / b * 100).toFixed(1)}%"></i></div><div class="tiny muted bnote" style="margin-top:4px">預算 ${fmt(b)}，已用 ${(t.e / b * 100).toFixed(0)}%</div>` : ''}
       </button>`; }).join('')}
     <button class="btn ghost block" id="newPrj">新增專項</button>`;
-  $$('.pcard, .prow', v).forEach(b => b.onclick = () => { S.prj.open = b.dataset.p; renderPrj(); window.scrollTo(0, 0); });
+  $$('.pcard, .prow', v).forEach(b => b.onclick = () => openPrj(b.dataset.p));
   $('#newPrj').onclick = () => editProject();
 }
 function renderPrjDetail(name){
   const v = $('#v-prj'), p = S.projects.find(x => x.name === name);
-  if (!p){ S.prj.open = null; return renderPrj(); }
+  if (!p){ S.prj.open = null; return render(); }
   const t = prjTotals(name);
   const rows = S.records.filter(r => r.project === name).sort(byNewest);
   const g = Object.entries(t.groups).sort((a, b) => b[1] - a[1]); const max = g.length ? g[0][1] : 1;
@@ -2467,7 +2469,7 @@ function renderPrjDetail(name){
       return `<div class="catrow" style="--c:${col}"><span class="seal sm" style="--c:${col}">${esc(k.charAt(0))}</span><span><span class="nm"><span>${esc(k)}</span><span>${(x / t.e * 100).toFixed(1)}%</span></span><span class="track"><i style="width:${(x / max * 100).toFixed(1)}%"></i></span></span><span class="v">${fmt(x)}</span></div>`; }).join('') || '<div class="empty">還沒有支出</div>'}</div>
     <div class="sec"><h3>明細</h3>${rows.map(rowHTML).join('') || '<div class="empty">還沒有紀錄。按「記一筆到這裡」開始。</div>'}</div>`;
   if (rows.length) drawPrjChart(rows);
-  $('#pback').onclick = () => { S.prj.open = null; renderPrj(); };
+  $('#pback').onclick = closePrj;
   $('#pedit').onclick = () => editProject(p);
   $('#paddrec').onclick = () => openSheet(`<h3>記一筆到「${esc(name)}」</h3><div class="pform"></div>`, body => {
     const fm = mountForm($('.pform', body), blankRec({project:name}), {mode:'add'});
@@ -2678,7 +2680,7 @@ function trialData(){
 }
 const groupSums = B => { const m = new Map(); if (!B) return m; B.rows.forEach(x => { const g = x.l.group || x.l.name; m.set(g, (m.get(g) || 0) + x.actual); }); if (B.hist) m.set(B.histGroup, (m.get(B.histGroup) || 0) + B.hist); if (B.none) m.set('未對應', B.none); return m; };
 function openTrial(){
-  openSheet('<h3>新歸屬規則：試算</h3><div class="tiny muted">統計頁現在還是舊規則。這裡先算給你看，按「啟用」才會切換，之後也能在設定切回。紀錄的金額、日期、標籤都不會改。</div><div id="tr"></div>', body => {
+  openSheet('<h3>新歸屬規則：試算</h3><div class="tiny muted">統計頁現在還是舊規則。這裡先算給你看，按「啟用」才會切換，之後也能在「記帳設定」切回。紀錄的金額、日期、標籤都不會改。</div><div id="tr"></div>', body => {
     const back = () => openTrial();
     const paint = () => {
       const T = trialData(), y = T.y, sum = m => [...m.values()].reduce((a, b) => a + b, 0);
@@ -2736,16 +2738,22 @@ function budgetDigest(){
 /* =====================================================================
  *  Settings
  * ===================================================================== */
-function openSettings(){
-  const s = S.settings, meta = n => (document.querySelector(`meta[name=${n}]`) || {}).content || '';
-  const opts = (list, on) => list.map(([v, t]) => `<option value="${v}"${String(v) === String(on) ? ' selected' : ''}>${t}</option>`).join('');
-  const row = (label, right, small) => `<div class="sr"><span class="sr-l">${label}${small ? `<small>${small}</small>` : ''}</span><span class="sr-r">${right}</span></div>`;
-  const nav = (id, label, val, small) => `<button type="button" class="sr nav" id="${id}"><span class="sr-l">${label}${small ? `<small>${small}</small>` : ''}</span><span class="sr-r">${val || ''}</span></button>`;
-  const act = (id, t) => `<button type="button" class="linkbtn" id="${id}">${t}</button>`;
+/* 設定類頁面共用的一列一列 */
+const SetUI = {
+  opts: (list, on) => list.map(([v, t]) => `<option value="${v}"${String(v) === String(on) ? ' selected' : ''}>${t}</option>`).join(''),
+  row: (label, right, small) => `<div class="sr"><span class="sr-l">${label}${small ? `<small>${small}</small>` : ''}</span><span class="sr-r">${right}</span></div>`,
+  nav: (id, label, val, small) => `<button type="button" class="sr nav" id="${id}"><span class="sr-l">${label}${small ? `<small>${small}</small>` : ''}</span><span class="sr-r">${val || ''}</span></button>`,
+  act: (id, t) => `<button type="button" class="linkbtn" id="${id}">${t}</button>`,
+  arm: (b, t) => { if (b.classList.contains('armed')) return true; b.classList.add('armed'); b.textContent = t; return false; },   // 要按兩次的動作
+};
+/* 記帳設定分頁：預算、計算方式、匯率。系統與開發相關的在右上角齒輪 */
+function renderSetup(force){
+  const body = $('#v-set'), at = document.activeElement;
+  if (!force && at && body.contains(at) && /INPUT|SELECT/.test(at.tagName)) return;   // 正在輸入時，背景同步不要把畫面重畫掉
+  const s = S.settings, {opts, row, nav, act, arm} = SetUI;
   const MODE = {'當月匯率':'每筆用發生當月的匯率', '最新匯率':'全部用今天的匯率'};
   const feeNav = (id, k) => { const l = basicItems(k) || []; return nav(id, FEES[k].title, l.length ? `${l.length} 項　${fmt(feeFill(k, l), 'CNY')}` : '未設定'); };
-  const ver = meta('app-release') ? 'v' + meta('app-release') : meta('app-version') || '—';
-  openSheet(`<h3>設定</h3>
+  body.innerHTML = `
     <div class="sg noagent" id="attrSec"><h4>預算</h4><div class="sgb" id="basicSec">
       ${feeNav('sbasic', 'basic')}${S.templates.some(t => feeOf(t) === 'social') ? feeNav('ssocial', 'social') : ''}
       ${attrReady() ? nav('strips', '旅程', S.trips.length ? `${S.trips.length} 趟` : '')
@@ -2759,7 +2767,35 @@ function openSettings(){
     <div class="sg"><h4>匯率</h4><div class="sgb">
       ${row('1 美元', `<b>¥ ${(+LATEST.CNY).toFixed(4)}</b><b>NT$ ${(+LATEST.TWD).toFixed(3)}</b>`)}
       ${row('1 人民幣', `<b>NT$ ${(LATEST.TWD / LATEST.CNY).toFixed(3)}</b>`)}
-      ${row('更新時間', `${esc(String(s['匯率更新時間'] || '—').slice(5).replace('-', '/'))}${act('srate', '更新')}`)}</div></div>
+      ${row('更新時間', `${esc(String(s['匯率更新時間'] || '—').slice(5).replace('-', '/'))}${act('srate', '更新')}`)}</div></div>`;
+  /* 改了就存，不用再按儲存；存不成功就改回原本的值 */
+  const ctl = () => renderSetup(true);
+  const put = o => { S.setChain = (S.setChain || Promise.resolve()).then(async () => {
+    const old = {}; Object.keys(o).forEach(k => { old[k] = S.settings[k]; });
+    const apply = v => { Object.keys(v).forEach(k => { if (v[k] === undefined) delete S.settings[k]; else S.settings[k] = v[k]; });
+      if ('年度起始' in o){ S.stats.range = fyOf(S.today); S.list.year = ''; } if ('年度起始' in o || '預設幣別' in o) remountForms(); ctl(); if (S.view !== 'set') render(); };
+    apply(o);
+    try { await call('api_saveSettings', o); toast('已儲存'); } catch(e){ apply(old); fail(e); } }); };
+  $('#sdef', body).onchange = e => put({'預設幣別': e.target.value});
+  $('#smode', body).onchange = e => put({'換算方式': e.target.value});
+  $('#sfm', body).onchange = $('#sfd', body).onchange = () => put({'年度起始': String($('#sfm', body).value).padStart(2, '0') + '-' + String($('#sfd', body).value).padStart(2, '0')});
+  $('#sstart', body).onblur = e => { const v = e.target.value; if (!v) ctl(); else if (v !== (S.settings['統計起始日'] || '2017-03-27')) put({'統計起始日': v}); };
+  { const b = $('#sbig', body); if (b) b.onchange = () => { const n = Math.round(parseAmount(b.value)); if (n > 0 && n !== bigLimit()) put({'大額門檻': String(n)}); else ctl(); }; }
+  $('#srate', body).onclick = async e => {
+    e.target.textContent = '更新中…';
+    try { const r = await call('api_refreshRates', true); S.rates = r.rates; S.settings = r.settings; buildRates(); ctl(); toast('匯率已更新'); }
+    catch(err){ e.target.textContent = '更新'; fail(err); }
+  };
+  $('#sbasic', body).onclick = () => openBasicEditor(); { const b = $('#ssocial', body); if (b) b.onclick = () => openBasicEditor('social'); }
+  { const a = $('#strial', body), b = $('#strips', body), c = $('#sruleoff', body);
+    if (a) a.onclick = () => openTrial(); if (b) b.onclick = () => openTrips();
+    if (c) c.onclick = async () => { if (!arm(c, '再按一次切回')) return;
+      c.textContent = '切換中…'; try { await switchRule(false); ctl(); toast('已切回舊規則；你選過的歸屬和旅程都還留著'); } catch(e){ c.textContent = '切回舊規則'; c.classList.remove('armed'); fail(e); } }; }
+}
+function openSettings(){
+  const s = S.settings, {row, nav, act, arm} = SetUI, meta = n => (document.querySelector(`meta[name=${n}]`) || {}).content || '';
+  const ver = meta('app-release') ? 'v' + meta('app-release') : meta('app-version') || '—';
+  openSheet(`<h3>系統設定</h3>
     <div class="sg noagent" id="devSec"><h4>開發備註<span class="tiny muted" id="snoteMsg"></span>${act('snoteCopy', '複製')}</h4>
       <textarea class="input" id="snote" rows="4" aria-label="開發備註">${esc(s['開發備註'] || '')}</textarea></div>
     <div class="sg noagent" id="shareSec"><h4>分享</h4><div class="sgb">
@@ -2772,33 +2808,7 @@ function openSettings(){
       ${nav('sreleases', '版本紀錄')}
       ${nav('sconn', '連線設定')}
       ${nav('sreload', '重新載入資料', '', '在試算表改過分類之後按這個')}</div></div>`, body => {
-    /* 改了就存，不用再按儲存；存不成功就改回原本的值 */
-    const ctl = () => { const q = S.settings; $('#sdef', body).value = q['預設幣別'] || 'CNY'; $('#smode', body).value = q['換算方式'] || '當月匯率'; $('#smodeNote', body).textContent = MODE[$('#smode', body).value] || '';
-      $('#sfm', body).value = +fyMD().slice(0, 2); $('#sfd', body).value = +fyMD().slice(3); $('#sstart', body).value = q['統計起始日'] || '2017-03-27'; const b = $('#sbig', body); if (b) b.value = bigLimit().toLocaleString('en-US'); };
-    let chain = Promise.resolve();
-    const put = o => { chain = chain.then(async () => {
-      const old = {}; Object.keys(o).forEach(k => { old[k] = S.settings[k]; });
-      const apply = v => { Object.keys(v).forEach(k => { if (v[k] === undefined) delete S.settings[k]; else S.settings[k] = v[k]; });
-        if ('年度起始' in o){ S.stats.range = fyOf(S.today); S.list.year = ''; } if ('年度起始' in o || '預設幣別' in o) remountForms(); afterChange(); ctl(); };
-      apply(o);
-      try { await call('api_saveSettings', o); toast('已儲存'); } catch(e){ apply(old); fail(e); } }); };
-    $('#sdef', body).onchange = e => put({'預設幣別': e.target.value});
-    $('#smode', body).onchange = e => put({'換算方式': e.target.value});
-    $('#sfm', body).onchange = $('#sfd', body).onchange = () => put({'年度起始': String($('#sfm', body).value).padStart(2, '0') + '-' + String($('#sfd', body).value).padStart(2, '0')});
-    $('#sstart', body).onblur = e => { const v = e.target.value; if (!v) ctl(); else if (v !== (S.settings['統計起始日'] || '2017-03-27')) put({'統計起始日': v}); };
-    { const b = $('#sbig', body); if (b) b.onchange = () => { const n = Math.round(parseAmount(b.value)); if (n > 0 && n !== bigLimit()) put({'大額門檻': String(n)}); else ctl(); }; }
-    $('#srate', body).onclick = async e => {
-      e.target.textContent = '更新中…';
-      try { const r = await call('api_refreshRates', true); S.rates = r.rates; S.settings = r.settings; buildRates(); closeSheet(); afterChange(); toast('匯率已更新'); }
-      catch(err){ e.target.textContent = '更新'; fail(err); }
-    };
     $('#sreload', body).onclick = () => { closeSheet(); boot(true); };
-    $('#sbasic', body).onclick = () => openBasicEditor(); { const b = $('#ssocial', body); if (b) b.onclick = () => openBasicEditor('social'); }
-    const arm = (b, t) => { if (b.classList.contains('armed')) return true; b.classList.add('armed'); b.textContent = t; return false; };
-    { const a = $('#strial', body), b = $('#strips', body), c = $('#sruleoff', body);
-      if (a) a.onclick = () => openTrial(); if (b) b.onclick = () => openTrips();
-      if (c) c.onclick = async () => { if (!arm(c, '再按一次切回')) return;
-        c.textContent = '切換中…'; try { await switchRule(false); closeSheet(); toast('已切回舊規則；你選過的歸屬和旅程都還留著'); } catch(e){ c.textContent = '切回舊規則'; c.classList.remove('armed'); fail(e); } }; }
     $('#sreleases', body).onclick = () => openReleases();
     { const ta = $('#snote', body), msg = $('#snoteMsg', body); let t;   // 停下來一秒就存；沒存成功的先留在這支手機，下次打開再存
       const saveNote = async () => { const v = ta.value; msg.textContent = '儲存中…';
@@ -2902,10 +2912,11 @@ $('#askOpen').onclick = openAsk;
  * ===================================================================== */
 function go(view){
   if (isViewMode()) view = 'stats';
-  S.view = view; setVeil(false);
+  const toPrj = view === 'prj'; if (toPrj) view = 'stats';   // 專項帳接在統計頁最下面
+  S.prj.open = null; S.view = view; setVeil(false);
   $$('.tabs button').forEach(b => b.dataset.view === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + view));
-  render(); window.scrollTo(0, 0);
+  render(); window.scrollTo(0, 0); if (toPrj) $('#v-prj').scrollIntoView();
 }
 $$('.tabs button').forEach(b => b.onclick = () => { if (b.dataset.view === 'stats'){ S.stats.range = fyOf(S.today); S.bud.view = 'm'; } go(b.dataset.view); });   // 每次打開統計都從本年度、預算「本月」看起
 $$('.curswitch button').forEach(b => b.onclick = () => { S.disp = b.dataset.cur; store.set('disp', S.disp); paintCurSwitch(); afterChange(); });
@@ -2913,9 +2924,14 @@ function paintCurSwitch(){ $$('.curswitch button').forEach(b => b.setAttribute('
 function render(){
   if (S.view === 'add') renderAdd();
   else if (S.view === 'list') renderList();
-  else if (S.view === 'stats') renderStats();
-  else renderPrj();
+  else if (S.view === 'set') renderSetup();
+  else { // 統計＋專項帳；點進某個專項時只顯示那個專項
+    const one = !!S.prj.open; $('#v-stats').classList.toggle('on', !one); $('#v-prj').classList.toggle('on', !isViewMode());
+    if (!one) renderStats(); if (!isViewMode()) renderPrj(); }
 }
+/* 進某個專項、回到列表時停在原本的位置 */
+function openPrj(name){ if (!S.prj.open) S.prj.y = window.scrollY; S.prj.open = name; render(); window.scrollTo(0, 0); }
+function closePrj(){ S.prj.open = null; render(); window.scrollTo(0, S.prj.y || 0); }
 function afterChange(){ render(); }
 { const h = $('.top'), f = () => document.documentElement.style.setProperty('--hd', h.offsetHeight + 'px'); f(); if (window.ResizeObserver) new ResizeObserver(f).observe(h); }
 function remountForms(){ const v = $('#v-add'); delete v.dataset.mounted; const l = $('#v-list'); delete l.dataset.mounted; }
