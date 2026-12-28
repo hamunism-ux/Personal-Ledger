@@ -541,8 +541,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="9d5dad78">
-<meta name="app-release" content="1.34.0">
+<meta name="app-version" content="737d6a99">
+<meta name="app-release" content="1.35.0">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -964,19 +964,25 @@ function shiftMonthText(s, diff){
   s = s.replace(/(十二|十一|十|[一二三四五六七八九])月/, (m0, c) => ZH_MONTH[sh(ZH_MONTH.indexOf(c) + 1) - 1] + '月');
   return s.replace(/(^|[^\d.])(\d{1,2})\/(\d{1,2})(?![\d.])/g, (m0, pre, a, b) => (+a >= 1 && +a <= 12) ? pre + sh(+a) + '/' + b : m0);
 }
+/* 這筆是不是某個每月固定項目：品項含關鍵字；用轉帳備註當名稱的，再認備註文字，或同子分類且結尾是日期區間（備註改過文字也認得） */
+function isTplItem(t, r){
+  if (r.type !== t.type) return false; const s = String(r.item); if (t.key && s.includes(t.key)) return true;
+  const fk = feeOf(t); if (!fk || !FEES[fk].memo) return false;
+  return s.includes(s2t(memoBase(fk))) || (r.cat === t.cat && r.sub === t.sub && /\d{1,2}\/\d{1,2}-\d{1,2}\/\d{1,2}$/.test(s));
+}
 function tplPlan(t){
   const m = ym(S.today), mo = +m.slice(5);
-  const hits = S.records.filter(r => !r.project && r.type === t.type && String(r.item).includes(t.key)).sort(byNewest);
+  const hits = S.records.filter(r => !r.project && isTplItem(t, r)).sort(byNewest);
   const last = hits[0];
-  const dd = Math.min(t.day || 1, +lastDay(m).slice(8));
+  const mk = feeOf(t), memo = mk && FEES[mk].memo ? mk : '', dd = Math.min((memo ? memoDay(memo) : t.day) || 1, +lastDay(m).slice(8));
   let date = m + '-' + String(dd).padStart(2, '0'); if (date > S.today) date = S.today;
   const item = last ? shiftMonthText(last.item, monthsBetween(ym(last.date), m))
     : t.item.replace(/\{月\}/g, ZH_MONTH[mo - 1] + '月').replace(/\{M\+1\}/g, mo % 12 + 1).replace(/\{M\}/g, mo);
-  const plan = {item, amount: last ? last.amount : t.amount, cur: last ? last.cur : t.cur, cat: t.cat, sub: t.sub, date,
+  const plan = {item: memo ? s2t(memoBase(memo)) + memoPeriod(m, memoDay(memo)) : item, amount: last ? last.amount : t.amount, cur: last ? last.cur : t.cur, cat: t.cat, sub: t.sub, date,
           done: hits.some(r => ym(r.date) === m)};
   // 有存明細的（基本費、個人社保成本）：金額用明細合計（依今天匯率換成人民幣），項目文字用乾淨的「N月基本費」
-  const fk = feeOf(t), bl = fk ? basicItems(fk) : null;
-  if (bl && bl.length){ plan.amount = feeFill(fk, bl); plan.cur = 'CNY'; if (!FEES[fk].keepItem) plan.item = ZH_MONTH[mo - 1] + '月' + FEES[fk].item; }
+  const fk = mk, bl = fk ? basicItems(fk) : null;
+  if (bl && bl.length){ plan.amount = feeFill(fk, bl); plan.cur = 'CNY'; if (!memo) plan.item = ZH_MONTH[mo - 1] + '月' + FEES[fk].item; }
   return plan;
 }
 
@@ -988,7 +994,7 @@ const BASIC_DEFAULT = [].map(([n, a, c, p]) => ({n, a, c, p, g: SUB_RE.test(n) ?
 const FEES = {
   basic:  {set:'基本費明細', att:'基本費附件', title:'基本費細項', item:'基本費', tpl:/基本費/, note:'支付方式', groups:[BASIC_GEN, BASIC_SUB], up:100},
   social: {set:'個人社保成本明細', att:'個人社保成本附件', title:'個人社保成本細項', item:'個人社保成本', tpl:/社保/, note:'備註', groups:['明細'], signed:true, up:100},   // signed：可以有「扣除」的項目
-  home:   {set:'家庭生活費細項', att:'家庭生活費附件', title:'家庭生活費細項', item:'家庭生活費', tpl:/家庭生活費/, note:'備註', groups:[BASIC_GEN], keepItem:true, dated:true, memo:'家庭生活費轉帳備註'}   // keepItem：帶入時品項沿用上個月的寫法（含日期區間）
+  home:   {set:'家庭生活費細項', att:'家庭生活費附件', title:'家庭生活費細項', item:'家庭生活費', tpl:/家庭生活費/, note:'備註', groups:[BASIC_GEN], dated:true, memo:'家庭生活費轉帳備註'}   // memo：轉帳備註，也用來當紀錄名稱（繁體）
 };
 const feeOf = t => Object.keys(FEES).find(k => FEES[k].tpl.test((t.key || '') + (t.label || '')));
 function basicItems(kind = 'basic'){
@@ -1123,14 +1129,15 @@ function openBasicEditor(kind = 'basic'){
 
 /* ---------- 轉帳備註：固定文字（轉成簡體）＋這一期的日期，點一下複製。文字存在 Settings（FEES[kind].memo） */
 const feeTpl = kind => (S.templates || []).find(t => feeOf(t) === kind), feeDay = kind => (feeTpl(kind) || {}).day || 1;
+const memoBase = kind => S.settings[FEES[kind].memo] || '生活费与还贷费', memoDay = kind => +((basicItems(kind) || [])[0] || {}).d || feeDay(kind);
 let T2S_MAP = null;
 function t2s(t){ T2S_MAP = T2S_MAP || new Map([...S2T_MAP].map(([a, b]) => [b, a])); return Array.from(String(t || '')).map(c => T2S_MAP.get(c) || c).join(''); }
 /* 某月 N 日到下個月 N 日的前一天，例：12/10-1/9 */
 function memoPeriod(m, day){ const at = x => x + '-' + String(Math.min(day, +lastDay(x).slice(8))).padStart(2, '0'), md = d => +d.slice(5, 7) + '/' + +d.slice(8); return md(at(m)) + '-' + md(shiftDay(at(addMonths(m, 1)), -1)); }
 function bindMemo(box, kind){
-  const F = FEES[kind], t = feeTpl(kind), item = (basicItems(kind) || [])[0], day = +(item || {}).d || feeDay(kind);
+  const F = FEES[kind], t = feeTpl(kind), day = memoDay(kind);
   let m = addMonths(ym(S.today), t && tplPlan(t).done ? 1 : 0), edit = false;   // 這個月記過了就準備下一期
-  const base = () => S.settings[F.memo] || '生活费与还贷费', text = () => base() + memoPeriod(m, day);
+  const base = () => memoBase(kind), text = () => base() + memoPeriod(m, day);
   const paint = () => { box.innerHTML = `<h4>轉帳備註${edit ? '' : '<span class="memo-s"><button type="button" data-m="-1" aria-label="上一期">‹</button><button type="button" data-m="1" aria-label="下一期">›</button></span>'}<button type="button" class="linkbtn" data-m="edit">${edit ? '取消' : '改文字'}</button></h4>
     ${edit ? `<div class="at-f"><input class="input" id="memoT" value="${esc(base())}" aria-label="轉帳備註文字"><small class="muted">自動轉成簡體，日期會接在後面</small><div><button type="button" class="btn soft" data-m="save">儲存文字</button></div></div>`
       : `<div class="memo"><b>${esc(text())}</b><button type="button" class="btn soft" data-m="copy">複製</button></div>`}`; };
@@ -2170,7 +2177,7 @@ function attrLines(year){
   if (!ls.length){ const y = [...new Set(S.budgets.map(b => b.year))].sort().reverse()[0]; ls = y ? budLinesFor(y) : []; }
   return _al.m[k] = attrOn(year) ? ls : ruleMaps(ls);
 }
-const isTplRec = r => S.templates.some(t => t.key && t.type === r.type && String(r.item).includes(t.key));   // 每月固定（基本費等）
+const isTplRec = r => S.templates.some(t => isTplItem(t, r));   // 每月固定（基本費等）
 const isRoutine = (r, cl) => {
   if (cl && cl.fixed) return true;
   const list = String(S.settings['例行支出'] || ROUTINE_DEFAULT).split(/[,，、]/).map(x => x.trim());
