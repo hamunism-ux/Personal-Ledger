@@ -367,7 +367,7 @@ svg text{font-family:var(--num);fill:var(--ink-3);font-size:11px}
 .bd-h{font-size:13px;color:var(--ink-2);display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--rule-soft);padding-bottom:4px;margin-bottom:2px}
 .bd-h span{font-size:11px;color:var(--ink-3)}
 .brow{display:grid;grid-template-columns:4.2em 1fr 12.4em;gap:10px;align-items:center;padding:6px 0;font-size:13px}
-.bdetail button.brow{width:100%;background:none;border:0;border-bottom:1px solid var(--rule-soft);text-align:left;color:inherit;font-family:inherit;grid-template-columns:4.2em 1fr 12.4em 8px;gap:8px;padding:9px 0}
+.bdetail button.brow{width:100%;background:none;border:0;border-bottom:1px solid var(--rule-soft);text-align:left;color:inherit;font-family:inherit;grid-template-columns:5.2em 1fr 12.4em 8px;gap:8px;padding:9px 0}
 .bdetail button.brow:active{background:var(--rule-soft)}
 .brow .go{color:var(--ink-3);font-size:15px;line-height:1}
 .bdsum{margin-top:6px;font-size:14px}.bdsum .num{font-size:26px}
@@ -537,8 +537,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="1b55a666">
-<meta name="app-release" content="1.37.3">
+<meta name="app-version" content="61097a01">
+<meta name="app-release" content="1.37.4">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -3132,7 +3132,9 @@ function remountForms(){ const v = $('#v-add'); delete v.dataset.mounted; const 
 
 /* 改過的名稱（使用者 2026-12-28）：試算表裡的舊名稱，載入時換成新的 */
 const OLD_SOCIAL = /社保\s*[(（]\s*扣除[^)）]*[)）]?/;
-const renamed = t => String(t || '').replace(OLD_SOCIAL, '個人社保成本');
+/* 預算項目改過的名稱：舊 → 新。舊名稱從試算表讀到時才記下來（不寫死在公開的程式碼裡），紀錄上的標籤與歸屬還寫著舊名稱時也認得 */
+const OLD_NAMES = store.get('oldNames', {});
+const renamed = t => { t = String(t || ''); return Object.prototype.hasOwnProperty.call(OLD_NAMES, t) ? OLD_NAMES[t] : t.replace(OLD_SOCIAL, '個人社保成本'); };
 function renameLoaded(d){
   (d.records || []).forEach(r => { if (OLD_SOCIAL.test(r.item)) r.item = renamed(r.item); });
   (d.templates || []).forEach(t => { if (OLD_SOCIAL.test(t.label + t.item + t.key)){ t.label = renamed(t.label); t.item = renamed(t.item); t.key = '社保'; } });
@@ -3149,7 +3151,13 @@ async function seedHome(){
   S.seeding = true; const json = JSON.stringify([{n: /還貸/.test(t.was) ? t.was : t.was + '及還貸費', a: p.amount, c: p.cur, p: '', g: BASIC_GEN, d: t.day || 1}]);
   try { await call('api_saveSettings', {[F.set]: json}); S.settings[F.set] = json; if (S.view === 'set') renderSetup(); } catch(e){} finally { S.seeding = false; }
 }
-function renameBudgets(list){ (list || []).forEach(b => { if (OLD_SOCIAL.test(b.name)){ if (b.group === b.name) b.group = renamed(b.group); b.name = renamed(b.name); } }); return list; }
+function renameBudgets(list){
+  const HOME = '家庭生活費';
+  (list || []).forEach(b => { const old = b.name;
+    if (/^給/.test(old) && /家用生活費/.test(b.map) && !list.some(x => x.year === b.year && x.name === HOME)){ if (OLD_NAMES[old] !== HOME){ OLD_NAMES[old] = HOME; store.set('oldNames', OLD_NAMES); } }
+    const now = renamed(old); if (now !== old){ if (b.group === old) b.group = now; b.name = now; } });
+  return list;
+}
 function applyData(d){
   if (isViewMode()) d = {...d, records: (d.records || []).filter(r => !r.project), projects: []};   // 檢視連結完全不帶專項（使用者 2026-12-28）
   renameLoaded(d);
