@@ -191,7 +191,7 @@ details.more[open] summary::before{content:"－ "}
 .tplwrap{background:var(--card);border:1px solid var(--rule);border-radius:var(--r-md);padding:8px 10px 10px}
 .tplh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.tplh .flabel{margin:0;padding-left:2px}
 .tplwrap .chips{flex-wrap:wrap;overflow:visible;padding:0}
-.tplb{display:flex;gap:6px}.bs-m b.neg{color:var(--plus)}.bs-sign{justify-self:start}.bs-flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.bs-flow .bs-d{display:inline-block;width:auto;min-height:38px;margin-left:4px;padding:4px 10px}
+.tplb{display:flex;gap:6px}.bs-m b.neg{color:var(--plus)}.bt-r.fill{margin-top:4px;padding-top:9px;border-top:1px solid var(--rule-soft);color:var(--ink);font-weight:500}.bs-sign{justify-self:start}.bs-flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.bs-flow .bs-d{display:inline-block;width:auto;min-height:38px;margin-left:4px;padding:4px 10px}
 .btn.tplbasic{flex:none;white-space:nowrap;padding:6px 11px;font-size:13px;letter-spacing:.04em}.tplbasic[hidden]{display:none}
 body.agent .tplbasic{display:none !important}
 .savebar .btn{flex:1}
@@ -517,8 +517,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="402a8ad6">
-<meta name="app-release" content="1.27.0">
+<meta name="app-version" content="d45a3668">
+<meta name="app-release" content="1.27.1">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -951,7 +951,7 @@ function tplPlan(t){
           done: hits.some(r => ym(r.date) === m)};
   // 有存明細的（基本費、個人社保成本）：金額用明細合計（依今天匯率換成人民幣），項目文字用乾淨的「N月基本費」
   const fk = feeOf(t), bl = fk ? basicItems(fk) : null;
-  if (bl && bl.length){ plan.amount = feeSum(fk, bl); plan.cur = 'CNY'; plan.item = ZH_MONTH[mo - 1] + '月' + FEES[fk].item; }
+  if (bl && bl.length){ plan.amount = feeFill(fk, bl); plan.cur = 'CNY'; plan.item = ZH_MONTH[mo - 1] + '月' + FEES[fk].item; }
   return plan;
 }
 
@@ -962,7 +962,7 @@ const SUB_RE = /icloud|office|microsoft|spotify|dropbox|linkedin|claude|chatgpt|
 const BASIC_DEFAULT = [].map(([n, a, c, p]) => ({n, a, c, p, g: SUB_RE.test(n) ? BASIC_SUB : BASIC_GEN}));
 const FEES = {
   basic:  {set:'基本費明細', title:'基本費明細', item:'基本費', tpl:/基本費/, btn:'基本費明細', note:'支付方式', groups:[BASIC_GEN, BASIC_SUB]},
-  social: {set:'個人社保成本明細', title:'個人社保成本', item:'個人社保成本', tpl:/社保/, btn:'社保成本明細', note:'備註', groups:['明細'], signed:true}   // signed：可以有「扣除」的項目
+  social: {set:'個人社保成本明細', title:'個人社保成本', item:'個人社保成本', tpl:/社保/, btn:'社保成本明細', note:'備註', groups:['明細'], signed:true, up:100}   // signed：可以有「扣除」的項目
 };
 const feeOf = t => Object.keys(FEES).find(k => FEES[k].tpl.test((t.key || '') + (t.label || '')));
 function basicItems(kind = 'basic'){
@@ -978,6 +978,8 @@ const FLOW = [['out', '付出'], ['in', '領回'], ['use', '不算成本']];
 const flowKind = x => x.k || (+x.a < 0 ? (x.d ? 'in' : 'use') : 'out');
 const flowGroup = x => x.k === 'use' ? '不算成本' : `每月 ${x.d || 1} 日${x.k === 'in' ? '領回' : '付出'}`;
 const feeSum = (kind, list) => { const t = basicTotal(list, 'CNY'); return FEES[kind].signed ? Math.round(t * 100) / 100 : Math.round(t); };
+/* 記帳時實際帶入的金額：社保進位到百元（有誤差、轉帳也有成本；使用者 2026-12-28） */
+const feeFill = (kind, list) => { const t = feeSum(kind, list), u = FEES[kind].up; return u && t > 0 ? Math.ceil(t / u) * u : t; };
 function parseFees(text, F, gen){
   return String(text || '').split(/\n/).map(l => l.split(/[｜|\t]/).map(x => x.trim())).filter(c => c.length >= 2 && c[0]).map(([n, amt, d = '', p = '']) => {
     const neg = /[-−]/.test(amt), a = parseAmount(amt.replace(/[-−]|NT\$|US\$|[¥￥$]/g, '').trim()); if (!(a >= 0)) return null;
@@ -1008,7 +1010,7 @@ function openBasicEditor(kind = 'basic'){
       const cs = ['CNY','TWD','USD'].filter(c => by[c]), tot = sum(list);
       $('#bsSum', body).innerHTML = `<div class="be-tot"><b>${money(tot)}</b><span>${F.signed ? '每月實質成本' : '每月合計'}${cs.some(c => c !== 'CNY') ? '，依今天匯率' : ''}</span></div>
         ${F.signed && list.length ? (() => { const v = k => Math.abs(sum(list.filter(x => x.k === k))), o = v('out'), b = v('in'), u = v('use');
-          return `<div class="bt-rows"><div class="bt-r"><span>付出</span><b>${money(o)}</b></div>${b ? `<div class="bt-r"><span>領回</span><b>− ${money(b)}</b></div>` : ''}${u ? `<div class="bt-r"><span>不算成本</span><b>− ${money(u)}</b></div>` : ''}</div>`; })() : ''}
+          return `<div class="bt-rows"><div class="bt-r"><span>付出</span><b>${money(o)}</b></div>${b ? `<div class="bt-r"><span>領回</span><b>− ${money(b)}</b></div>` : ''}${u ? `<div class="bt-r"><span>不算成本</span><b>− ${money(u)}</b></div>` : ''}<div class="bt-r fill"><span>記帳帶入<small>進位到百元</small></span><b>${fmt(tot > 0 ? Math.ceil(Math.round(tot * 100) / 100 / F.up) * F.up : 0, 'CNY')}</b></div></div>`; })() : ''}
         ${!F.signed && cs.length > 1 ? `<div class="bs-by">${cs.map((c, i) => (i ? (by[c] < 0 ? ' − ' : ' ＋ ') : by[c] < 0 ? '− ' : '') + fmt(Math.abs(by[c]), c)).join('')}</div>` : ''}
         ${restored ? '<div class="be-hint">已帶回上次還沒儲存的修改。</div>' : ''}`;
       $$('.be-gs', box).forEach(h => h.textContent = money(F.signed ? Math.abs(sum(list.filter(x => G(x) === h.dataset.g))) : sum(list.filter(x => G(x) === h.dataset.g))));
@@ -1066,9 +1068,9 @@ function openBasicEditor(kind = 'basic'){
       const bad = list.findIndex(x => (x.n.trim() || String(x.a).trim()) && !(num(x.a) >= 0));
       if (bad >= 0){ open = bad; paint(); $('.bs-row.on', box).scrollIntoView({block:'center'}); toast(`「${list[bad].n || '未命名'}」的金額看不懂`, {err:true}); return; }
       const out = list.filter(x => x.n.trim() || num(x.a) > 0).map(x => ({n: x.n.trim(), a: x.s * num(x.a) || 0, c: x.c, p: x.p.trim(), g: x.g || GEN, ...(F.signed ? {k: x.k, d: +x.d || 0} : {})}));
-      const json = JSON.stringify(out), tot = feeSum(kind, out);
+      const json = JSON.stringify(out), tot = feeFill(kind, out);
       S.settings[F.set] = json; drafts[kind] = null; closeSheet(); remountForms();
-      try { await call('api_saveSettings', {[F.set]: json}); toast(`${F.title}已儲存，下次帶入 ${money(tot)}`); } catch(e){ fail(e); }
+      try { await call('api_saveSettings', {[F.set]: json}); toast(`${F.title}已儲存，下次帶入 ${fmt(tot, 'CNY')}`); } catch(e){ fail(e); }
     };
     paint();
   });
@@ -2712,7 +2714,7 @@ function openSettings(){
   const nav = (id, label, val, small) => `<button type="button" class="sr nav" id="${id}"><span class="sr-l">${label}${small ? `<small>${small}</small>` : ''}</span><span class="sr-r">${val || ''}</span></button>`;
   const act = (id, t) => `<button type="button" class="linkbtn" id="${id}">${t}</button>`;
   const MODE = {'當月匯率':'每筆用發生當月的匯率', '最新匯率':'全部用今天的匯率'};
-  const feeNav = (id, k) => { const l = basicItems(k) || []; return nav(id, FEES[k].title, l.length ? `${l.length} 項　${fmt(Math.round(feeSum(k, l)), 'CNY')}` : '未設定'); };
+  const feeNav = (id, k) => { const l = basicItems(k) || []; return nav(id, FEES[k].title, l.length ? `${l.length} 項　${fmt(feeFill(k, l), 'CNY')}` : '未設定'); };
   const ver = meta('app-release') ? 'v' + meta('app-release') : meta('app-version') || '—';
   openSheet(`<h3>設定</h3>
     <div class="sg noagent" id="attrSec"><h4>預算</h4><div class="sgb" id="basicSec">
