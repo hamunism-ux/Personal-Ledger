@@ -319,6 +319,7 @@ body.agent .noagent{display:none !important}
 .ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .ctrl select.input{width:auto;min-width:0;flex:1 1 100%;min-height:36px;padding:5px 10px;font-size:14px}
 .toggle{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);padding:4px 8px;border:1px solid var(--rule);border-radius:999px;background:var(--card)}
+.toggle[hidden]{display:none}body.viewer #v-prj{display:none !important}
 .toggle input{accent-color:var(--ink);margin:0}
 /* 統計頁上方的摘要：一塊精簡的（淨支出＋一行小數字），不佔版面 */
 .sumbox{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:9px 2px 10px}
@@ -541,8 +542,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="11091c63">
-<meta name="app-release" content="1.36.0">
+<meta name="app-version" content="6ddb8162">
+<meta name="app-release" content="1.36.1">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -2025,7 +2026,7 @@ function renderStats(){
         <option value="12m">近 12 個月</option>
         ${years.map(y => `<option value="${y}">${y} 年度（${fyMonths(y)}）</option>`).join('')}
       </select>
-      <label class="toggle"><input type="checkbox" id="sprj" ${st.withPrj ? 'checked' : ''}>含專項</label>
+      <label class="toggle"${isViewMode() ? ' hidden' : ''}><input type="checkbox" id="sprj" ${st.withPrj ? 'checked' : ''}>含專項</label>
       <label class="toggle"><input type="checkbox" id="sspr" ${st.spread ? 'checked' : ''}>攤提</label>
     </div>
     ${merged ? '' : `<div class="sumbox">
@@ -3157,6 +3158,7 @@ async function seedHome(){
 }
 function renameBudgets(list){ (list || []).forEach(b => { if (OLD_SOCIAL.test(b.name)){ if (b.group === b.name) b.group = renamed(b.group); b.name = renamed(b.name); } }); return list; }
 function applyData(d){
+  if (isViewMode()) d = {...d, records: (d.records || []).filter(r => !r.project), projects: []};   // 檢視連結完全不帶專項（使用者 2026-12-28）
   renameLoaded(d);
   S.records = d.records; S.cats = d.categories; S.projects = d.projects; S.rates = d.rates; S.settings = d.settings || {};
   S.templates = (d.templates || []).filter(t => feeOf(t) !== 'rent').concat(RENT_TPL); S.budgets = d.budgets || []; S.trips = Array.isArray(d.trips) ? d.trips : null;
