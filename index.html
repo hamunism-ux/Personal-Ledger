@@ -98,6 +98,7 @@ textarea.input{min-height:64px;resize:vertical}
 input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}
 .sg{margin-top:20px}.sg h4{display:flex;align-items:baseline;gap:10px;margin:0 2px 6px;font-size:13px;font-weight:500;color:var(--ink-2);letter-spacing:.04em}.sg h4 .linkbtn{margin-left:auto;padding:0}.sg h4 .tiny{font-weight:400;letter-spacing:0}
 .feebtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+.feebtn:nth-child(3):last-child{grid-column:1/-1}
 .feebtn{display:block;min-width:0;padding:13px 14px;text-align:left;background:var(--sel);border:1px solid var(--ink-2);border-radius:var(--r-md);color:var(--ink);font-family:inherit}.feebtn:active{background:var(--rule)}
 .feebtn b{display:block;font-family:var(--serif);font-size:16px;font-weight:700;letter-spacing:.03em}.feebtn span{display:block;margin-top:3px;font-size:13px;color:var(--ink-2)}
 .at-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.at-top .linkbtn{flex:none;padding:2px 0}
@@ -201,11 +202,9 @@ details.more[open] summary::before{content:"－ "}
 .bs-row{scroll-margin:64px 0 84px}.bs-row .be-e{padding-left:0}.bs-row.on{margin:0 -12px;padding:0 12px;background:var(--rule-soft)}
 .bs-amt{display:flex;gap:8px;align-items:center}.bs-amt .bs-a{flex:1;min-width:0;font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:20px;text-align:right}.bs-amt .seg button{min-height:38px;padding:6px 12px}
 .tplwrap{background:var(--card);border:1px solid var(--rule);border-radius:var(--r-md);padding:8px 10px 10px}
-.tplh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.tplh .flabel{margin:0;padding-left:2px}
+.tplwrap .flabel{display:block;margin:0 0 7px;padding-left:2px}
 .tplwrap .chips{flex-wrap:wrap;overflow:visible;padding:0}
-.tplb{display:flex;gap:6px}.bs-m b.neg{color:var(--plus)}.bt-r.fill{margin-top:4px;padding-top:9px;border-top:1px solid var(--rule-soft);color:var(--ink);font-weight:500}.bs-sign{justify-self:start}.bs-flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.bs-flow .bs-d{display:inline-block;width:auto;min-height:38px;margin-left:4px;padding:4px 10px}
-.btn.tplbasic{flex:none;white-space:nowrap;padding:6px 11px;font-size:13px;letter-spacing:.04em}.tplbasic[hidden]{display:none}
-body.agent .tplbasic{display:none !important}
+.bs-m b.neg{color:var(--plus)}.bt-r.fill{margin-top:4px;padding-top:9px;border-top:1px solid var(--rule-soft);color:var(--ink);font-weight:500}.bs-sign{justify-self:start}.bs-flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.bs-flow .bs-d{display:inline-block;width:auto;min-height:38px;margin-left:4px;padding:4px 10px}
 .savebar .btn{flex:1}
 .formerr{color:var(--seal);font-size:13px;min-height:20px;margin-top:8px}
 .todaybox{margin-top:22px}
@@ -536,8 +535,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="49746c1a">
-<meta name="app-release" content="1.30.0">
+<meta name="app-version" content="1aa33c6c">
+<meta name="app-release" content="1.31.0">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -650,7 +649,7 @@ async function sync(force){
     if (j.result.changed) applyPull(j.result.data, j.rev);
     else if (Net.cache) Net.cache.rev = j.rev;
     saveCache();
-    Net.lastSync = nowStr(); LS.set('lastSync', Net.lastSync); Net.lastErr = '';
+    Net.lastSync = nowStr(); LS.set('lastSync', Net.lastSync); Net.lastErr = ''; setTimeout(seedHome, 0);
   } catch(e){ Net.lastErr = e.message || String(e); }
   finally { Net.syncing = false; paintSync(); }
 }
@@ -971,7 +970,7 @@ function tplPlan(t){
           done: hits.some(r => ym(r.date) === m)};
   // 有存明細的（基本費、個人社保成本）：金額用明細合計（依今天匯率換成人民幣），項目文字用乾淨的「N月基本費」
   const fk = feeOf(t), bl = fk ? basicItems(fk) : null;
-  if (bl && bl.length){ plan.amount = feeFill(fk, bl); plan.cur = 'CNY'; plan.item = ZH_MONTH[mo - 1] + '月' + FEES[fk].item; }
+  if (bl && bl.length){ plan.amount = feeFill(fk, bl); plan.cur = 'CNY'; if (!FEES[fk].keepItem) plan.item = ZH_MONTH[mo - 1] + '月' + FEES[fk].item; }
   return plan;
 }
 
@@ -981,8 +980,9 @@ const SUB_RE = /icloud|office|microsoft|spotify|dropbox|linkedin|claude|chatgpt|
 /* 公開的程式碼裡不放個人清單：基本費明細只存在自己的試算表（Settings「基本費明細」） */
 const BASIC_DEFAULT = [].map(([n, a, c, p]) => ({n, a, c, p, g: SUB_RE.test(n) ? BASIC_SUB : BASIC_GEN}));
 const FEES = {
-  basic:  {set:'基本費明細', att:'基本費附件', title:'基本費細項', item:'基本費', tpl:/基本費/, btn:'基本費細項', note:'支付方式', groups:[BASIC_GEN, BASIC_SUB]},
-  social: {set:'個人社保成本明細', att:'個人社保成本附件', title:'個人社保成本細項', item:'個人社保成本', tpl:/社保/, btn:'個人社保成本細項', note:'備註', groups:['明細'], signed:true, up:100}   // signed：可以有「扣除」的項目
+  basic:  {set:'基本費明細', att:'基本費附件', title:'基本費細項', item:'基本費', tpl:/基本費/, note:'支付方式', groups:[BASIC_GEN, BASIC_SUB]},
+  social: {set:'個人社保成本明細', att:'個人社保成本附件', title:'個人社保成本細項', item:'個人社保成本', tpl:/社保/, note:'備註', groups:['明細'], signed:true, up:100},   // signed：可以有「扣除」的項目
+  home:   {set:'家庭生活費細項', att:'家庭生活費附件', title:'家庭生活費細項', item:'家庭生活費', tpl:/家庭生活費/, note:'備註', groups:[BASIC_GEN], keepItem:true}   // keepItem：帶入時品項沿用上個月的寫法（含日期區間）
 };
 const feeOf = t => Object.keys(FEES).find(k => FEES[k].tpl.test((t.key || '') + (t.label || '')));
 function basicItems(kind = 'basic'){
@@ -1325,7 +1325,7 @@ function mountForm(root, rec, {mode, onSaved}){
     <div class="field inl"><span class="flabel">日期</span>
       <div class="datebar" style="flex:1"><input class="input date" type="date"><button class="chip" data-d="0">今天</button><button class="chip" data-d="-1">昨天</button><button class="chip" data-d="-2">前天</button></div>
     </div>
-    ${mode === 'add' ? `<div class="field tplwrap"><div class="tplh"><span class="flabel">每月固定</span><span class="tplb">${Object.keys(FEES).map(k => `<button type="button" class="btn soft tplbasic" data-fee="${k}" hidden>${FEES[k].btn}</button>`).join('')}</span></div><div class="chips tpls"></div></div>` : ''}
+    ${mode === 'add' ? `<div class="field tplwrap"><span class="flabel">每月固定支出</span><div class="chips tpls"></div></div>` : ''}
     <details class="more">
       <summary>更多</summary>
       <div class="row2 field">
@@ -1445,7 +1445,6 @@ function mountForm(root, rec, {mode, onSaved}){
     wrap.hidden = !!f.project || !list.length;
     q('.tpls').innerHTML = list.map(({t, i}) => { const p = tplPlan(t);
       return `<button class="chip tpl${p.done ? ' done' : ''}" data-t="${i}">${esc(t.label)}${p.done ? '<span class="ok" role="img" aria-label="本月已記">✓</span>' : ''}</button>`; }).join('');
-    $$('.tplbasic', wrap).forEach(b => { b.hidden = !list.some(x => feeOf(x.t) === b.dataset.fee) || isAgentMode(); });
   }
   function applyTpl(t){
     const p = tplPlan(t);
@@ -1466,7 +1465,6 @@ function mountForm(root, rec, {mode, onSaved}){
   /* events */
   root.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !root.contains(b)) return;
-    if (b.dataset.fee){ openBasicEditor(b.dataset.fee); return; }
     if (b.dataset.at != null){ const x = choices[+b.dataset.at]; f.attr = x.attr; f.trip = x.trip; paintAttr(); return; }
     if (b.dataset.atmore){ pickAttr(draft()).then(x => { if (x){ f.attr = x.attr; f.trip = x.trip; } paintAttr(); }); return; }
     if (b.closest('.type')){ setKind(b.dataset.v, f.project); return; }
@@ -2858,7 +2856,7 @@ function renderSetup(force){
   const MODE = {'當月匯率':'每筆用發生當月的匯率', '最新匯率':'全部用今天的匯率'};
   const feeBtn = (id, k) => { const l = basicItems(k) || [], n = attList(k).length; return `<button type="button" class="feebtn" id="${id}"><b>${FEES[k].title}</b><span>${l.length ? `${l.length} 項　${fmt(feeFill(k, l), 'CNY')}` : '未設定'}${n ? `　附件 ${n}` : ''}</span></button>`; };
   body.innerHTML = `
-    <div class="sg noagent" id="attrSec"><h4>預算</h4><div class="feebtns" id="basicSec">${feeBtn('sbasic', 'basic')}${S.templates.some(t => feeOf(t) === 'social') ? feeBtn('ssocial', 'social') : ''}</div><div class="sgb">
+    <div class="sg noagent" id="attrSec"><h4>預算</h4><div class="feebtns" id="basicSec">${feeBtn('sbasic', 'basic')}${S.templates.some(t => feeOf(t) === 'social') ? feeBtn('ssocial', 'social') : ''}${S.templates.some(t => feeOf(t) === 'home') ? feeBtn('shome', 'home') : ''}</div><div class="sgb">
       ${attrReady() ? nav('strips', '旅程', S.trips.length ? `${S.trips.length} 趟` : '')
         + row('大額門檻', `<span class="sr-u">¥</span><input id="sbig" inputmode="numeric" aria-label="大額門檻（人民幣）" value="${bigLimit().toLocaleString('en-US')}">`, '單筆滿這個金額，會問你算哪一項')
         + (ruleFrom() ? row('預算歸屬', act('sruleoff', '切回舊規則'), `${esc(ruleFrom())} 年度起用新規則`) : nav('strial', '預算歸屬', '查看試算', '新規則試算中')) : ''}</div></div>
@@ -2889,7 +2887,7 @@ function renderSetup(force){
     try { const r = await call('api_refreshRates', true); S.rates = r.rates; S.settings = r.settings; buildRates(); ctl(); toast('匯率已更新'); }
     catch(err){ e.target.textContent = '更新'; fail(err); }
   };
-  $('#sbasic', body).onclick = () => openBasicEditor(); { const b = $('#ssocial', body); if (b) b.onclick = () => openBasicEditor('social'); }
+  $('#sbasic', body).onclick = () => openBasicEditor(); { const b = $('#ssocial', body); if (b) b.onclick = () => openBasicEditor('social'); } { const b = $('#shome', body); if (b) b.onclick = () => openBasicEditor('home'); }
   { const a = $('#strial', body), b = $('#strips', body), c = $('#sruleoff', body);
     if (a) a.onclick = () => openTrial(); if (b) b.onclick = () => openTrips();
     if (c) c.onclick = async () => { if (!arm(c, '再按一次切回')) return;
@@ -3045,7 +3043,18 @@ const renamed = t => String(t || '').replace(OLD_SOCIAL, '個人社保成本');
 function renameLoaded(d){
   (d.records || []).forEach(r => { if (OLD_SOCIAL.test(r.item)) r.item = renamed(r.item); });
   (d.templates || []).forEach(t => { if (OLD_SOCIAL.test(t.label + t.item + t.key)){ t.label = renamed(t.label); t.item = renamed(t.item); t.key = '社保'; } });
+  const h = (d.templates || []).find(t => /生活費$/.test(t.label || '') && t.label !== '家庭生活費');
+  if (h){ const re = new RegExp(h.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(及[^\\s\\d{]{1,6}費)?'), to = t => String(t || '').replace(re, '家庭生活費');
+    h.was = String(h.item || h.label).replace(/\s*[\d{].*$/, ''); (d.records || []).forEach(r => { if (re.test(r.item)) r.item = to(r.item); }); h.item = to(h.item); h.label = h.key = '家庭生活費'; }
   renameBudgets(d.budgets);
+}
+/* 家庭生活費細項第一次使用：先放一項原本的內容（金額照最近一次），存進試算表；同步成功後才做，免得蓋掉別台已改的 */
+async function seedHome(){
+  const F = FEES.home, t = (S.templates || []).find(x => feeOf(x) === 'home');
+  if (!Net.booted || isAgentMode() || isViewMode() || !t || !t.was || S.settings[F.set] || S.seeding) return;
+  const p = tplPlan(t); if (!(p.amount > 0)) return;
+  S.seeding = true; const json = JSON.stringify([{n: /還貸/.test(t.was) ? t.was : t.was + '及還貸費', a: p.amount, c: p.cur, p: '', g: BASIC_GEN}]);
+  try { await call('api_saveSettings', {[F.set]: json}); S.settings[F.set] = json; if (S.view === 'set') renderSetup(); } catch(e){} finally { S.seeding = false; }
 }
 function renameBudgets(list){ (list || []).forEach(b => { if (OLD_SOCIAL.test(b.name)){ if (b.group === b.name) b.group = renamed(b.group); b.name = renamed(b.name); } }); return list; }
 function applyData(d){
