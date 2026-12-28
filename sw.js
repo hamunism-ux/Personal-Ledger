@@ -1,5 +1,5 @@
 /* 記帳本 service worker — App 殼快取；資料走 Apps Script，不經過這裡 */
-const CACHE = 'ledger-6ddb8162';
+const CACHE = 'ledger-5fe50f53';
 const KEEP = ['ledger-fonts', 'vendor-1', 'files-1'];   // 換版時保留：字型、PDF 閱讀元件、看過的附件
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 

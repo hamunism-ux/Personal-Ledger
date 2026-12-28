@@ -394,16 +394,12 @@ svg text{font-family:var(--num);fill:var(--ink-3);font-size:11px}
 .bbar i.warn{background:#B8862E}.bbar i.over{background:var(--seal)}.bbar i.full{background:var(--ink-2)}
 .bbar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);border-radius:1px}
 .bbar i.fx{background:var(--ink-3)}
-.bud .btotal .bbar i.fx{border-radius:8px 0 0 8px}.bud .btotal .bbar i.rest{border-radius:0 8px 8px 0}
-.bt-leg{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:6px;font-size:11px;color:var(--ink-3)}
-.bt-leg i{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--plus);margin-right:5px}
-.bt-leg i.fx{background:var(--ink-3)}
 .bbar.over{background:none}
 .bbar i.used{background:var(--ink-3);border-radius:4px 0 0 4px}
 .bbar i.excess{background:repeating-linear-gradient(-45deg,var(--seal) 0 4px,#D9786B 4px 7px);border-radius:0 4px 4px 0}
-.bbar b.limit{top:-4px;bottom:-4px;width:2px;background:var(--ink)}
-.bud .btotal .bbar{height:16px;border-radius:8px}.bud .btotal .bbar i{border-radius:8px}.bud .btotal .bbar i.used{border-radius:8px 0 0 8px}.bud .btotal .bbar i.excess{border-radius:0 8px 8px 0}
-.bud .btotal .bbar b{top:-4px;bottom:-4px;width:2.5px}
+.bb{position:relative;margin-top:10px}.bb-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--ink-2)}.bb-h span:last-child{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:14px;color:var(--ink-3)}.bb-h b{font-size:16px;font-weight:500;color:var(--ink)}
+.bb .bbar{height:10px;border-radius:5px;margin-top:4px}.bb .bbar i{border-radius:5px}.bb .bbar i.used{border-radius:5px 0 0 5px}.bb .bbar i.excess{border-radius:0 5px 5px 0}.bb .bbar b{top:-4px;bottom:-4px;width:2.5px}
+.bb small{position:relative;display:inline-block;margin-top:5px;transform:translateX(-50%);font-size:11px;line-height:1.2;color:var(--ink-2)}
 .bud .bt-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px}
 .bgroup{margin-top:16px}
 .bgroup>.bl{font-weight:600}
@@ -542,8 +538,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="6ddb8162">
-<meta name="app-release" content="1.36.1">
+<meta name="app-version" content="5fe50f53">
+<meta name="app-release" content="1.37.0">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -2324,26 +2320,21 @@ function budStatus(actual, budget, expected, lumpy){
   if (expected != null && actual > expected + budget * 0.1) return 'warn';
   return '';
 }
-function budBar(actual, budget, expected, fixed, lumpy){
+/* mark：今天在這段期間的位置（0–1），黑線只有這一個意思；固定開銷、旅行、機動費用不是平均花的，不畫 */
+function budBar(actual, budget, expected, {fixed, lumpy, mark} = {}){
+  const at = k => mark > 0 && mark < 1 ? `<b style="left:calc(${(mark * k * 100).toFixed(1)}% - 1px)"></b>` : '';
   if (budget > 0 && actual > budget * 1.005){
-    // 超出：整條長度＝實際花費，預算線之前是用完的預算（灰），之後是超出的部分（紅色斜紋）
-    const lim = budget / actual * 100;
-    return `<div class="bbar over"><i class="used" style="width:${lim.toFixed(1)}%"></i><i class="excess" style="left:${lim.toFixed(1)}%;right:0"></i>
-      <b class="limit" style="left:calc(${lim.toFixed(1)}% - 1px)"></b></div>`;
+    // 超出：整條長度＝實際花費，前段是用完的預算，斜紋是超出的部分
+    const lim = budget / actual;
+    return `<div class="bbar over"><i class="used" style="width:${(lim * 100).toFixed(1)}%"></i><i class="excess" style="left:${(lim * 100).toFixed(1)}%;right:0"></i>${at(lim)}</div>`;
   }
   const pct = budget > 0 ? Math.min(100, actual / budget * 100) : (actual > 0 ? 100 : 0);
-  const mk = expected != null && budget > 0 && expected > 0 && expected < budget ? expected / budget * 100 : null;
-  // fixed：其中固定開銷（房租、給家裡、社保…）已付的金額。分兩段畫，免得月初一付完就以為花得很快
-  const fx = fixed > 0 && budget > 0 ? Math.min(pct, fixed / budget * 100) : 0;
-  const bars = fx > 0.5
-    ? `<i class="fx" style="width:${fx.toFixed(1)}%"></i>${pct - fx > 0.3 ? `<i class="${budStatus(actual, budget, expected)} rest" style="left:${fx.toFixed(1)}%;width:${(pct - fx).toFixed(1)}%"></i>` : ''}`
-    : `<i class="${budStatus(actual, budget, expected, lumpy)}" style="width:${pct.toFixed(1)}%"></i>`;
-  return `<div class="bbar">${bars}${mk != null ? `<b style="left:calc(${mk.toFixed(1)}% - 1px)"></b>` : ''}</div>`;
+  return `<div class="bbar"><i class="${fixed ? 'fx' : budStatus(actual, budget, expected, lumpy)}" style="width:${pct.toFixed(1)}%"></i>${at(1)}</div>`;
 }
 /* 各項參考：一行精簡顯示（名稱｜細長條｜金額），重點留給上方的年度總計 */
-function budLineHTML(name, actual, budget, expected, key, lumpy){
+function budLineHTML(name, actual, budget, expected, key, {lumpy, fixed, mark} = {}){
   const st = budStatus(actual, budget, expected, lumpy), over = budget > 0 && actual > budget * 1.005;
-  return `<${key != null ? `button type="button" data-g="${esc(key)}"` : 'div'} class="brow"><span class="nm">${esc(name)}</span>${budBar(actual, budget, expected, 0, lumpy)}
+  return `<${key != null ? `button type="button" data-g="${esc(key)}"` : 'div'} class="brow"><span class="nm">${esc(name)}</span>${budBar(actual, budget, expected, {lumpy, fixed, mark})}
     <span class="v">${fmt(actual)}<small> / ${fmt(budget).replace(/^[^\d−]+/, '')}</small>${over ? `<em class="over">+${Math.round((actual - budget) / budget * 100)}%</em>` : st === 'warn' ? `<em class="warn">${lumpy ? '快用完' : '偏快'}</em>` : ''}</span>${key != null ? '<span class="go" aria-hidden="true">›</span>' : ''}</${key != null ? 'button' : 'div'}>`;
 }
 /* 點「各項參考」的一項：看它怎麼歸類、實際算進了哪些紀錄 */
@@ -2359,7 +2350,7 @@ function openBudDetail(g, B, year, view){
   const per = view === 'm' ? `${+S.today.slice(5, 7)} 月` : `${year} 年度`;
   openSheet(`<h3>${esc(g.g)}<span class="tiny muted" style="font-weight:400;margin-left:8px">${per}</span></h3>
     <div class="bdsum"><span class="num">${fmt(ga)}</span><span class="muted"> / ${fmt(gb)}</span></div>
-    ${budBar(ga, gb, g.rows.every(x => x.lumpy) ? null : B.sumExp(g.rows), 0, g.rows.every(x => x.lumpy))}
+    ${budBar(ga, gb, g.rows.every(x => x.lumpy) ? null : B.sumExp(g.rows), budKind(g.rows, B))}
     ${B.rule && g.rows.some(x => x.l === budRoles(B.lines).travel) ? tripListHTML(year) : ''}
     <div class="bd-h" style="margin-top:16px">${B.rule ? '歸屬方式' : '分類方式'}${multi ? '<span>點一項只看它的紀錄</span>' : ''}</div>
     <div class="bdlines">${g.rows.map(x => `<button type="button" class="bdline" data-l="${esc(x.l.name)}"${multi ? '' : ' disabled'}>
@@ -2385,6 +2376,8 @@ function openBudDetail(g, B, year, view){
     paint();
   });
 }
+/* 這一組該怎麼畫：全是固定開銷、全是一次性大筆，或有平日花費（才畫今天的線） */
+const budKind = (rows, B) => { const daily = rows.some(x => !x.l.fixed && !x.lumpy && x.l.period !== '年'); return {fixed: rows.every(x => x.l.fixed), lumpy: rows.every(x => x.lumpy), mark: daily ? B.pace : null}; };
 function drawBudget(){
   const X = S.bud.x;
   const el = $('#budSec'); if (!el) return;
@@ -2396,7 +2389,6 @@ function drawBudget(){
     return;
   }
   const view = year === curY ? S.bud.view : 'y';
-  const used = B.tb ? B.ta / B.tb : 0;
   // 全年推估與進度線用同一把尺：實花 ÷ 照時間應花（固定開銷按已過月份、其他按天數），再放大到全年預算
   const proj = view === 'y' && B.pace > 0.08 && B.pace < 1 && B.te > 0 ? (B.rule ? B.proj : B.ta / B.te * B.tb) : null;
   // 不寫「還剩多少可花」，改跟時間進度比：照正常速度到今天應該花到 te，實際花了 ta
@@ -2409,14 +2401,17 @@ function drawBudget(){
   const netHTML = view === 'y' && Math.abs(X.net - B.ta) >= 1 ? line(`${S.stats.withPrj ? '含專項' : ''}淨支出${B.sub > 0 ? `<small>已扣補貼 ${fmt(B.sub)}</small>` : ''}`, X.net) : '';
   const rowsHTML = netHTML + paceHTML + (proj ? line('照這樣花，全年約', proj, proj > B.tb ? 'o' : '') : '')
     + (view === 'm' && B.skippedAct > 0 ? line(`另外，${B.skipped.map(l => esc(l.name)).join('、')}`, B.skippedAct) : '');
+  // 總計分開畫：固定開銷月初就付掉，跟日期無關；日常花費才跟今天的線比
+  const parts = [['固定開銷', x => x.l.fixed], ['日常花費', x => !x.l.fixed && !x.lumpy && x.l.period !== '年'], ['', x => !x.l.fixed && (x.lumpy || x.l.period === '年')]].map(([t, f]) => ({t, rows: B.rows.filter(f)})).filter(p => p.rows.length);
+  const bars = parts.map(p => { const k = budKind(p.rows, B), day = p.t === '日常花費', a = p.rows.reduce((n, x) => n + x.actual, 0) + (day ? B.hist : 0), b = p.rows.reduce((n, x) => n + x.budget, 0), m = k.mark > 0 && k.mark < 1 ? k.mark * Math.min(1, b / Math.max(a, 1)) : 0;
+    return `<div class="bb"><div class="bb-h"><span>${esc(p.t || p.rows.map(x => x.l.name).join('、'))}</span><span><b>${fmt(a)}</b> / ${fmt(b).replace(/^[^\d−]+/, '')}</span></div>${budBar(a, b, B.sumExp(p.rows), k)}${m ? `<small style="left:${(k.mark * (a > b * 1.005 ? b / a : 1) * 100).toFixed(1)}%">今天</small>` : ''}</div>`; }).join('');
   const groups = []; B.rows.forEach(x => { const g = x.l.group || x.l.name; let o = groups.find(z => z.g === g); if (!o){ o = {g, rows:[]}; groups.push(o); } o.rows.push(x); });
   el.innerHTML = `<div class="sec bud">
     ${attrBanner(B, year)}
     <div class="btotal">
       <div class="bt-h">${year === curY ? `<div class="seg" id="budView" role="group" aria-label="期間"><button data-v="y" aria-pressed="${view === 'y'}">全年</button><button data-v="m" aria-pressed="${view === 'm'}">本月</button></div>` : `<span class="muted">${B.pace === 0 ? '還沒開始' : '全年度'}</span>`}<span class="muted">預算 ${fmt(B.tb)}</span></div>
       <div class="big">${fmt(B.ta)}<small>已花</small></div>
-      ${budBar(B.ta, B.tb, B.te, B.tfix)}
-      ${B.tfix > 0 && B.ta <= B.tb * 1.005 ? `<div class="bt-leg"><span><i class="fx"></i>固定開銷 ${fmt(B.tfix)}</span><span><i></i>其他 ${fmt(B.ta - B.tfix)}</span></div>` : ''}
+      ${bars}
       ${rowsHTML ? `<div class="bt-rows">${rowsHTML}</div>` : ''}
       ${view === 'y' && B.pace > 0 ? X.avgRow : ''}
     </div>
@@ -2424,9 +2419,9 @@ function drawBudget(){
       <div class="bd-h">各項參考<button class="btn bedt" id="budEdit">調整預算</button></div>
       ${groups.map(g => {
         const h = B.hist > 0 && g.g === B.histGroup ? B.hist : 0;
-        if (g.rows.length === 1 && !h && (g.rows[0].lumpy || g.rows[0].l.name === g.g)) return budLineHTML(g.g, g.rows[0].actual, g.rows[0].budget, g.rows[0].expected, g.g, g.rows[0].lumpy);
+        if (g.rows.length === 1 && !h && (g.rows[0].lumpy || g.rows[0].l.name === g.g)) return budLineHTML(g.g, g.rows[0].actual, g.rows[0].budget, g.rows[0].expected, g.g, budKind(g.rows, B));
         const ga = g.rows.reduce((a, x) => a + x.actual, 0) + h, gb = g.rows.reduce((a, x) => a + x.budget, 0);
-        return budLineHTML(g.g, ga, gb, B.sumExp(g.rows), g.g);
+        return budLineHTML(g.g, ga, gb, B.sumExp(g.rows), g.g, budKind(g.rows, B));
       }).join('')}
       <div class="note">
         ${B.hist > 0 ? `${esc(B.histGroup)}含以前按月合併記的日常開銷 ${fmt(B.hist)}。` : ''}
