@@ -100,7 +100,13 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:1
 .feebtns{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
 .feebtn{flex:1 1 150px;display:block;min-width:0;padding:13px 14px;text-align:left;background:var(--sel);border:1px solid var(--ink-2);border-radius:var(--r-md);color:var(--ink);font-family:inherit}.feebtn:active{background:var(--rule)}
 .feebtn b{display:block;font-family:var(--serif);font-size:16px;font-weight:700;letter-spacing:.03em}.feebtn span{display:block;margin-top:3px;font-size:13px;color:var(--ink-2)}
-.memo{display:flex;align-items:center;margin-bottom:8px;background:var(--card);border:1px solid var(--rule);border-radius:var(--r-md)}.memo b{flex:1;min-width:0;padding:12px 0;text-align:center;font-size:16px;font-weight:500;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}.memo button{flex:none;width:44px;align-self:stretch;background:none;border:0;font-size:22px;color:var(--ink-3)}
+.memo{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;background:var(--card);border:1px solid var(--rule);border-radius:var(--r-md)}.memo b{flex:1;min-width:0;font-size:15px;font-weight:500;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}.memo .btn{flex:none;padding:8px 16px;font-size:14px}
+#memoBox h4{align-items:center}.memo-s{display:inline-flex;gap:4px}.memo-s button{width:34px;height:26px;padding:0;background:none;border:1px solid var(--rule);border-radius:999px;font-size:15px;line-height:1;color:var(--ink-2)}
+.fs{margin-top:10px;padding:12px 14px;background:var(--card);border:1px solid var(--rule);border-radius:var(--r-md)}
+.fs-t{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}.fs-t b{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:28px;font-weight:500;line-height:1.15}.fs-t span{font-size:13px;color:var(--ink-2)}.fs-t em{margin-left:auto;align-self:center;padding:4px 12px;border-radius:999px;background:var(--sel);font-style:normal;font-size:13px;font-weight:600;white-space:nowrap}
+.fs-c{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:10px;padding-top:9px;border-top:1px solid var(--rule-soft)}.fs-c div{flex:1 1 0;min-width:max-content}.fs-c span{display:block;font-size:12px;color:var(--ink-3)}.fs-c b{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:16px;font-weight:500;white-space:nowrap}.fs-c .neg{color:var(--plus)}
+.fl{margin-top:14px;padding:0 14px;overflow:hidden;background:var(--card);border:1px solid var(--rule);border-radius:var(--r-md)}
+.fl-act{display:flex;flex-wrap:wrap;gap:6px 20px;margin:10px 2px 0}.fl-act [hidden]{display:none}
 .at-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.at-top .linkbtn{flex:none;padding:2px 0}
 .at{border-bottom:1px solid var(--rule-soft)}.at:last-child{border-bottom:0}.at-r{display:flex;align-items:center}.at .be-x{padding:0 0 10px 34px}
 .at-o{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 0;background:none;border:0;text-align:left;text-decoration:none;color:var(--ink);font-family:inherit}.at-o svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -194,17 +200,17 @@ details.more[open] summary::before{content:"－ "}
 .rel-s{font-size:13px;color:var(--ink-2);line-height:1.55;margin-top:2px}
 .rel-b{font-size:11px;color:#9A6B1F;margin-top:2px}
 .rel.now .rel-s{color:var(--ink)}
-.bs-by{margin-top:2px;font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:15px;color:var(--ink-2)}
-.bs-gh{justify-content:space-between}.bs-gh>b{font-family:var(--serif);font-size:16px}
-.bs-h{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:56px;padding:8px 0;background:none;border:0;text-align:left;color:var(--ink);font-family:inherit}
-.bs-t{flex:1;min-width:0}.bs-t b{font-size:15px;font-weight:500;line-height:1.35}.bs-h small{display:block;font-size:12px;color:var(--ink-3);margin-top:2px}
-.bs-m{flex:none;text-align:right}.bs-m b{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:18px;font-weight:500;white-space:nowrap}.bs-m small{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1}
-.bs-row{scroll-margin:64px 0 84px}.bs-row.off .bs-h{opacity:.55}.bs-h small i{font-style:normal;color:#8A6420;margin-right:8px}.bs-row .be-e{padding-left:0}.bs-row.on{margin:0 -12px;padding:0 12px;background:var(--rule-soft)}
+.bs-gh{display:flex;align-items:center;gap:10px;min-height:34px;margin:0 -14px;padding:0 14px;background:color-mix(in srgb,var(--rule-soft) 60%,var(--card))}.bs-gh>b{flex:1;font-size:13px;font-weight:600;color:var(--ink-2)}.bs-gh .be-gs{font-size:14px}
+.bs-addg{flex:none;width:34px;height:34px;margin:0 -10px 0 -2px;padding:0;background:none;border:0;font-size:16px;color:var(--ink-2)}
+.bs-h{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:46px;padding:7px 0;background:none;border:0;text-align:left;color:var(--ink);font-family:inherit}
+.bs-t{flex:1;min-width:0}.bs-t b{display:block;font-size:15px;font-weight:400;line-height:1.35}.bs-h small{display:block;font-size:12px;line-height:1.45;color:var(--ink-3);margin-top:1px}
+.bs-m{flex:none;text-align:right}.bs-m b{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:17px;font-weight:400;white-space:nowrap}.bs-m small{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1}
+.bs-row{scroll-margin:64px 0 84px}.bs-row.off .bs-h{opacity:.55}.bs-h small i{font-style:normal;color:#8A6420;margin-right:8px}.bs-row .be-e{padding-left:0}.bs-row.on{margin:0 -14px;padding:0 14px;background:var(--rule-soft)}
 .bs-amt{display:flex;gap:8px;align-items:center}.bs-amt .bs-a{flex:1;min-width:0;font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:20px;text-align:right}.bs-amt .seg button{min-height:38px;padding:6px 12px}
 .tplwrap{background:var(--card);border:1px solid var(--rule);border-radius:var(--r-md);padding:8px 10px 10px}
 .tplwrap .flabel{display:block;margin:0 0 7px;padding-left:2px}
 .tplwrap .chips{flex-wrap:wrap;overflow:visible;padding:0}
-.bs-m b.neg{color:var(--plus)}.bt-r.fill{margin-top:4px;padding-top:9px;border-top:1px solid var(--rule-soft);color:var(--ink);font-weight:500}.bs-sign{justify-self:start}.bs-flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.bs-flow .bs-d{display:inline-block;width:auto;min-height:38px;margin-left:4px;padding:4px 10px}
+.bs-m b.neg{color:var(--plus)}.bs-sign{justify-self:start}.bs-flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.bs-flow .bs-d{display:inline-block;width:auto;min-height:38px;margin-left:4px;padding:4px 10px}
 .savebar .btn{flex:1}
 .formerr{color:var(--seal);font-size:13px;min-height:20px;margin-top:8px}
 .todaybox{margin-top:22px}
@@ -535,8 +541,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="588a6f10">
-<meta name="app-release" content="1.33.0">
+<meta name="app-version" content="9d5dad78">
+<meta name="app-release" content="1.34.0">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -980,7 +986,7 @@ const SUB_RE = /icloud|office|microsoft|spotify|dropbox|linkedin|claude|chatgpt|
 /* 公開的程式碼裡不放個人清單：基本費明細只存在自己的試算表（Settings「基本費明細」） */
 const BASIC_DEFAULT = [].map(([n, a, c, p]) => ({n, a, c, p, g: SUB_RE.test(n) ? BASIC_SUB : BASIC_GEN}));
 const FEES = {
-  basic:  {set:'基本費明細', att:'基本費附件', title:'基本費細項', item:'基本費', tpl:/基本費/, note:'支付方式', groups:[BASIC_GEN, BASIC_SUB]},
+  basic:  {set:'基本費明細', att:'基本費附件', title:'基本費細項', item:'基本費', tpl:/基本費/, note:'支付方式', groups:[BASIC_GEN, BASIC_SUB], up:100},
   social: {set:'個人社保成本明細', att:'個人社保成本附件', title:'個人社保成本細項', item:'個人社保成本', tpl:/社保/, note:'備註', groups:['明細'], signed:true, up:100},   // signed：可以有「扣除」的項目
   home:   {set:'家庭生活費細項', att:'家庭生活費附件', title:'家庭生活費細項', item:'家庭生活費', tpl:/家庭生活費/, note:'備註', groups:[BASIC_GEN], keepItem:true, dated:true, memo:'家庭生活費轉帳備註'}   // keepItem：帶入時品項沿用上個月的寫法（含日期區間）
 };
@@ -999,13 +1005,14 @@ const feeMonth = kind => { const t = (S.templates || []).find(x => feeOf(x) === 
 const feeChanges = (list, m) => [...new Set(list.flatMap(x => [x.f, x.t && addMonths(x.t, 1)]).filter(d => d && d > m))].sort();
 const monthText = m => (m.slice(0, 4) === S.today.slice(0, 4) ? '' : m.slice(0, 4) + ' 年 ') + +m.slice(5) + ' 月';
 function basicTotal(list, to, m = ym(S.today)){ return list.filter(x => feeOn(x, m)).reduce((a, x) => a + (+x.a ? conv(+x.a, x.c || 'CNY', S.today, to) : 0), 0); }
+const CUR_NAME = {CNY:'人民幣', TWD:'台幣', USD:'美元'};
 const CUR_SIGN = {CNY:'¥', TWD:'NT$', USD:'US$'};
 /* 個人社保成本的金流：付出計入成本；領回、不算成本（錢花了但自己用得到，例如醫保）都扣掉 */
 const FLOW = [['out', '付出'], ['in', '領回'], ['use', '不算成本']];
 const flowKind = x => x.k || (+x.a < 0 ? (x.d ? 'in' : 'use') : 'out');
 const flowGroup = x => x.k === 'use' ? '不算成本' : `每月 ${x.d || 1} 日${x.k === 'in' ? '領回' : '付出'}`;
 const feeSum = (kind, list, m) => { const t = basicTotal(list, 'CNY', m); return FEES[kind].signed ? Math.round(t * 100) / 100 : Math.round(t); };
-/* 記帳時實際帶入的金額：社保進位到百元（有誤差、轉帳也有成本；使用者 2026-12-28） */
+/* 記帳時實際帶入的金額：基本費、社保進位到百元（有誤差、轉帳也有成本；使用者 2026-12-28） */
 const feeFill = (kind, list, m) => { const t = feeSum(kind, list, m), u = FEES[kind].up; return u && t > 0 ? Math.ceil(t / u) * u : t; };
 function parseFees(text, F, gen){
   return String(text || '').split(/\n/).map(l => l.split(/[｜|\t]/).map(x => x.trim())).filter(c => c.length >= 2 && c[0]).map(([n, amt, d = '', p = '', per = '']) => {
@@ -1029,22 +1036,19 @@ function openBasicEditor(kind = 'basic'){
     <div id="bsSum"></div>
     ${F.memo ? '<div class="sg" id="memoBox"></div>' : ''}
     <div id="bsList"></div>
-    <button class="btn ghost block" id="bsAdd" style="margin-top:12px">${F.signed ? '＋ 加一項' : '＋ 新增類別'}</button>
-    <button class="linkbtn" id="bsPaste" style="margin-top:12px">貼上匯入</button>
+    <div class="fl-act"><button type="button" class="linkbtn" id="bsAddI">＋ 加一項</button>${F.signed ? '' : '<button type="button" class="linkbtn" id="bsAdd">＋ 新增類別</button>'}<button type="button" class="linkbtn" id="bsPaste">貼上匯入</button></div>
     <div id="bsPasteBox" hidden><textarea class="input" rows="5" aria-label="貼上明細" style="margin-top:6px"></textarea><button class="btn ghost" style="margin-top:6px">匯入</button></div>
     <div class="sg att" id="attBox"></div>
-    <div class="tiny muted" style="margin-top:14px">記帳時按「${F.item}」，會帶入這裡的合計。</div>
     <div class="be-foot"><div class="be-ft"><span id="bsDiff"></span><button class="btn ghost" id="bsCancel">取消</button><button class="btn" id="bsSave">儲存</button></div></div>`, body => {
     const box = $('#bsList', body);
     const paintSum = () => {
       const by = {}; list.forEach(x => { if (num(x.a) > 0 && feeOn(x, refM)) by[x.c] = (by[x.c] || 0) + x.s * num(x.a); });
       const cs = ['CNY','TWD','USD'].filter(c => by[c]), tot = sum(list);
-      $('#bsSum', body).innerHTML = `<div class="be-tot"><b>${money(tot)}</b><span>${F.signed ? '每月實質成本' : '每月合計'}${cs.some(c => c !== 'CNY') ? '，依今天匯率' : ''}</span></div>
-        ${F.signed && list.length ? (() => { const v = k => Math.abs(sum(list.filter(x => x.k === k))), o = v('out'), b = v('in'), u = v('use');
-          return `<div class="bt-rows"><div class="bt-r"><span>付出</span><b>${money(o)}</b></div>${b ? `<div class="bt-r"><span>領回</span><b>− ${money(b)}</b></div>` : ''}${u ? `<div class="bt-r"><span>不算成本</span><b>− ${money(u)}</b></div>` : ''}<div class="bt-r fill"><span>記帳帶入<small>進位到百元</small></span><b>${fmt(tot > 0 ? Math.ceil(Math.round(tot * 100) / 100 / F.up) * F.up : 0, 'CNY')}</b></div></div>`; })() : ''}
-        ${!F.signed && cs.length > 1 ? `<div class="bs-by">${cs.map((c, i) => (i ? (by[c] < 0 ? ' − ' : ' ＋ ') : by[c] < 0 ? '− ' : '') + fmt(Math.abs(by[c]), c)).join('')}</div>` : ''}
-        ${(() => { const ch = feeChanges(list, refM).slice(0, 4), v = m => { const t = sum(list, m); return F.up && t > 0 ? Math.ceil(Math.round(t * 100) / 100 / F.up) * F.up : Math.round(t); };
-          return ch.length ? `<div class="bt-rows"><div class="bt-r"><span>${monthText(refM)}</span><b>${fmt(v(refM), 'CNY')}</b></div>${ch.map(m => `<div class="bt-r"><span>${monthText(m)}起</span><b>${fmt(v(m), 'CNY')}</b></div>`).join('')}</div>` : ''; })()}
+      const up = t => F.up && t > 0 ? Math.ceil(Math.round(t * 100) / 100 / F.up) * F.up : Math.round(t), v = k => sum(list.filter(x => x.k === k)), ch = feeChanges(list, refM).slice(0, 3);
+      const cells = xs => xs.length > 1 ? `<div class="fs-c">${xs.map(([t, n, cls]) => `<div><span>${t}</span><b${cls ? ` class="${cls}"` : ''}>${n}</b></div>`).join('')}</div>` : '';
+      $('#bsSum', body).innerHTML = `<div class="fs"><div class="fs-t"><b>${money(tot)}</b><span>${F.signed ? '每月實質成本' : '每月合計'}</span>${F.up ? `<em>帶入 ${fmt(up(tot), 'CNY')}</em>` : ''}</div>
+        ${F.signed && list.length ? cells([['付出', money(v('out'))], ['領回', money(v('in')), 'neg'], ['不算成本', money(v('use')), 'neg']]) : cells(cs.map(c => [CUR_NAME[c], fmt(by[c], c)]))}
+        ${cells(ch.length ? [[monthText(refM), fmt(up(tot), 'CNY')], ...ch.map(m => [monthText(m) + '起', fmt(up(sum(list, m)), 'CNY')])] : [])}</div>
         ${restored ? '<div class="be-hint">已帶回上次還沒儲存的修改。</div>' : ''}`;
       $$('.be-gs', box).forEach(h => h.textContent = money(F.signed ? Math.abs(sum(list.filter(x => G(x) === h.dataset.g))) : sum(list.filter(x => G(x) === h.dataset.g))));
       const now = JSON.stringify(list), dirty = now !== base, dd = tot - sum(orig), d = F.signed ? Math.round(dd * 100) / 100 : Math.round(dd); drafts[kind] = dirty ? now : null;
@@ -1053,7 +1057,7 @@ function openBasicEditor(kind = 'basic'){
     };
     const groupNames = () => F.signed ? [...new Set([...list].sort((a, b) => FLOW.findIndex(f => f[0] === a.k) - FLOW.findIndex(f => f[0] === b.k) || a.d - b.d).map(G))] : [...new Set(list.map(x => x.g).concat([...extraGroups]))];
     const headHTML = x => `<span class="bs-t"><b>${esc(x.n || '（未命名）')}</b>${x.p || F.dated || x.f || x.t ? `<small>${x.f || x.t ? `<i>${[x.f && monthText(x.f) + '起', x.t && '到 ' + monthText(x.t)].filter(Boolean).join('')}</i>` : ''}${esc([F.dated ? `每月 ${x.d} 日支出` : '', x.p].filter(Boolean).join('　'))}</small>` : ''}</span>
-      <span class="bs-m"><b${x.s < 0 ? ' class="neg"' : ''}>${x.s < 0 ? '− ' : ''}${num(x.a) >= 0 ? fmt(num(x.a), x.c, {dec: num(x.a) % 1 ? 2 : 0}) : '—'}</b>${x.c !== 'CNY' && cny({...x, f:'', t:''}) ? `<small>≈ ${fmt(Math.round(Math.abs(cny({...x, f:'', t:''}))), 'CNY')}</small>` : ''}</span>`;
+      <span class="bs-m"><b${x.s < 0 ? ' class="neg"' : ''}>${num(x.a) >= 0 ? fmt(x.s * num(x.a), x.c, {dec: F.signed || num(x.a) % 1 ? 2 : 0}) : '—'}</b>${x.c !== 'CNY' && cny({...x, f:'', t:''}) ? `<small>≈ ${fmt(Math.round(Math.abs(cny({...x, f:'', t:''}))), 'CNY')}</small>` : ''}</span>`;
     const monthSel = (cls, v, none) => { const ms = Array.from({length:37}, (_, n) => addMonths(ym(S.today), n - 12)); if (v && !ms.includes(v)) ms.push(v); ms.sort();
       return `<select class="input ${cls}"><option value="">${none}</option>${ms.map(m => `<option value="${m}"${m === v ? ' selected' : ''}>${m.slice(0, 4)} 年 ${+m.slice(5)} 月</option>`).join('')}</select>`; };
     const rowHTML = (x, i, gn) => { const on = i === open;
@@ -1071,9 +1075,9 @@ function openBasicEditor(kind = 'basic'){
           <div class="be-x"><button type="button" class="linkbtn bs-ok">收起</button><button type="button" class="linkbtn del bs-del">刪除這一項</button></div></div>` : ''}</div>`; };
     const paint = () => {
       const gn = groupNames(), sh = $('#sheet'), y = sh.scrollTop;
-      box.innerHTML = gn.map(g => `<div class="be-g bs-sec"><div class="be-gh bs-gh"><b>${esc(g)}</b><span class="be-gs" data-g="${esc(g)}"></span></div>
-          ${list.map((x, i) => G(x) === g ? rowHTML(x, i, gn) : '').join('')}
-          ${F.signed ? '' : `<button type="button" class="linkbtn be-add bs-addg" data-g="${esc(g)}">＋ 加一項</button>`}</div>`).join('');
+      const solo = !F.signed && gn.length === 1; $('#bsAddI', body).hidden = !F.signed && !solo;   // 只有一個類別時不必再寫類別名稱
+      box.innerHTML = `<div class="fl">${gn.map(g => `<div class="bs-sec">${solo ? '' : `<div class="bs-gh"><b>${esc(g)}</b><span class="be-gs" data-g="${esc(g)}"></span>${F.signed ? '' : `<button type="button" class="bs-addg" data-g="${esc(g)}" aria-label="加一項到${esc(g)}">＋</button>`}</div>`}
+          ${list.map((x, i) => G(x) === g ? rowHTML(x, i, gn) : '').join('')}</div>`).join('') || '<div class="empty">還沒有項目</div>'}</div>`;
       paintSum(); sh.scrollTop = y;
     };
     const askGroup = () => { const n = (prompt('新類別名稱（例如：保險）') || '').trim(); return n && n !== '__new' ? n : ''; };
@@ -1094,7 +1098,8 @@ function openBasicEditor(kind = 'basic'){
       if (b.dataset.k){ const x = list[i]; x.k = b.dataset.k; x.s = x.k === 'out' ? 1 : -1; x.d = x.k === 'use' ? '' : x.d || 1; paint(); return; }
       if (b.dataset.c){ list[i].c = b.dataset.c; paint(); return; }
       if (b.classList.contains('bs-del')){ if (!b.classList.contains('armed')){ b.classList.add('armed'); b.textContent = '再按一次刪除'; return; } extraGroups.add(list[i].g); list.splice(i, 1); open = -1; paint(); } });
-    $('#bsAdd', body).onclick = () => { const g = F.signed ? GEN : askGroup(); if (g) addTo(g); };
+    $('#bsAddI', body).onclick = () => addTo(F.signed ? GEN : groupNames()[0] || GEN);
+    { const b = $('#bsAdd', body); if (b) b.onclick = () => { const g = askGroup(); if (g) addTo(g); }; }
     if (F.memo) bindMemo($('#memoBox', body), kind);
     bindAtt($('#attBox', body), kind); $('#attGo', body).onclick = () => $('#attBox', body).scrollIntoView({behavior:'smooth', block:'center'});
     /* 貼上匯入：一行一項「名稱｜金額｜日期｜備註」，取代目前的清單，按儲存才生效 */
@@ -1126,9 +1131,9 @@ function bindMemo(box, kind){
   const F = FEES[kind], t = feeTpl(kind), item = (basicItems(kind) || [])[0], day = +(item || {}).d || feeDay(kind);
   let m = addMonths(ym(S.today), t && tplPlan(t).done ? 1 : 0), edit = false;   // 這個月記過了就準備下一期
   const base = () => S.settings[F.memo] || '生活费与还贷费', text = () => base() + memoPeriod(m, day);
-  const paint = () => { box.innerHTML = `<h4>轉帳備註<button type="button" class="linkbtn" data-m="edit">${edit ? '取消' : '改文字'}</button></h4>
+  const paint = () => { box.innerHTML = `<h4>轉帳備註${edit ? '' : '<span class="memo-s"><button type="button" data-m="-1" aria-label="上一期">‹</button><button type="button" data-m="1" aria-label="下一期">›</button></span>'}<button type="button" class="linkbtn" data-m="edit">${edit ? '取消' : '改文字'}</button></h4>
     ${edit ? `<div class="at-f"><input class="input" id="memoT" value="${esc(base())}" aria-label="轉帳備註文字"><small class="muted">自動轉成簡體，日期會接在後面</small><div><button type="button" class="btn soft" data-m="save">儲存文字</button></div></div>`
-      : `<div class="memo"><button type="button" data-m="-1" aria-label="上一期">‹</button><b>${esc(text())}</b><button type="button" data-m="1" aria-label="下一期">›</button></div><button type="button" class="btn soft block" data-m="copy">複製</button>`}`; };
+      : `<div class="memo"><b>${esc(text())}</b><button type="button" class="btn soft" data-m="copy">複製</button></div>`}`; };
   box.onclick = async e => { const b = e.target.closest('[data-m]'); if (!b) return; const k = b.dataset.m;
     if (k === '1' || k === '-1'){ m = addMonths(m, +k); return paint(); }
     if (k === 'edit'){ edit = !edit; paint(); if (edit) $('#memoT', box).focus(); return; }
@@ -2753,7 +2758,7 @@ function bindTripList(body, back){
   $$('[data-trip]', body).forEach(b => b.onclick = () => openTrip(b.dataset.trip, back));
   const n = $('[data-newtrip]', body); if (n) n.onclick = () => openTripEdit(null, back);
 }
-function openTrips(){ openSheet(`<h3>旅程</h3><div class="tiny muted">期間內的餐飲、交通、旅遊娛樂、漫遊會自動算進旅行；購物、醫療、理髮不算。</div>${tripListHTML()}`, body => bindTripList(body, openTrips)); }
+function openTrips(){ openSheet(`<h3>設定旅行期間</h3><div class="tiny muted">期間內的餐飲、交通、旅遊娛樂、漫遊會自動算進旅行；購物、醫療、理髮不算。</div>${tripListHTML()}`, body => bindTripList(body, openTrips)); }
 function openTrip(name, back){
   const t = (S.trips || []).find(x => x.name === name); if (!t) return; const s = tripStat(name), days = daysBetween(t.start, t.end) + 1;
   openSheet(`<h3>${esc(t.name)}</h3><div class="tiny muted">${t.start.replace(/-/g, '/')} – ${t.end.replace(/-/g, '/')}　${days} 天${t.note ? '　' + esc(t.note) : ''}</div>
@@ -2898,7 +2903,7 @@ function renderSetup(force){
   const feeBtn = (id, k) => { const l = basicItems(k) || [], n = attList(k).length, m = feeMonth(k), c = feeChanges(l, m)[0]; return `<button type="button" class="feebtn" id="${id}"><b>${FEES[k].title}</b><span>${l.length ? `${l.filter(x => feeOn(x, m)).length} 項　${fmt(feeFill(k, l, m), 'CNY')}${c ? `　${monthText(c)}起 ${fmt(feeFill(k, l, c), 'CNY')}` : ''}` : '未設定'}${n ? `　附件 ${n}` : ''}</span></button>`; };
   body.innerHTML = `
     <div class="sg noagent" id="attrSec"><h4>預算</h4><div class="feebtns" id="basicSec">${feeBtn('sbasic', 'basic')}${S.templates.some(t => feeOf(t) === 'social') ? feeBtn('ssocial', 'social') : ''}${S.templates.some(t => feeOf(t) === 'home') ? feeBtn('shome', 'home') : ''}</div><div class="sgb">
-      ${attrReady() ? nav('strips', '旅程', S.trips.length ? `${S.trips.length} 趟` : '')
+      ${attrReady() ? nav('strips', '設定旅行期間', S.trips.length ? `${S.trips.length} 趟` : '')
         + row('大額門檻', `<span class="sr-u">¥</span><input id="sbig" inputmode="numeric" aria-label="大額門檻（人民幣）" value="${bigLimit().toLocaleString('en-US')}">`, '單筆滿這個金額，會問你算哪一項')
         + (ruleFrom() ? row('預算歸屬', act('sruleoff', '切回舊規則'), `${esc(ruleFrom())} 年度起用新規則`) : nav('strial', '預算歸屬', '查看試算', '新規則試算中')) : ''}</div></div>
     <div class="sg noagent"><h4>計算方式</h4><div class="sgb">
