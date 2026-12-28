@@ -274,8 +274,8 @@ details.more[open] summary::before{content:"－ "}
 .triprow,.tripby{display:flex;justify-content:space-between;align-items:center;width:100%;padding:8px 0;border:0;border-bottom:1px solid var(--rule-soft);background:none;color:var(--ink);font-size:14px;text-align:left;font-family:inherit}
 .triprow small{display:block;font-size:12px;color:var(--ink-3)}.triprow .num,.tripby .num,.tripstrip .num{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;white-space:nowrap}
 .tripby{padding:5px 0;font-size:13px;color:var(--ink-2)}
-.attrban{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin-bottom:14px;padding:9px 12px;border:1px solid #B8862E;border-radius:var(--r-md);background:rgba(184,134,46,.08);color:var(--ink);font-size:13px;text-align:left}
-.attrban b{white-space:nowrap}
+.attrban,.duebar{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin-bottom:14px;padding:9px 12px;border:1px solid #B8862E;border-radius:var(--r-md);background:rgba(184,134,46,.08);color:var(--ink);font-size:13px;text-align:left}
+.attrban b,.duebar b{white-space:nowrap}.duebar{margin:0 0 10px}.duebar[hidden]{display:none}.chip.tpl small{margin-left:6px;font-size:12px;color:inherit}.chip.tpl.due{border-color:#B8862E;background:rgba(184,134,46,.12);font-weight:600}
 .rec .tag.pend{border-color:#B8862E;color:#8A6420}.rec .tag.trip{border-color:#9A5B34;color:#9A5B34}
 .btn:disabled{opacity:.5}
 body.agent .noagent{display:none !important}
@@ -541,8 +541,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="ac44b1da">
-<meta name="app-release" content="1.35.1">
+<meta name="app-version" content="11091c63">
+<meta name="app-release" content="1.36.0">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -966,11 +966,14 @@ function shiftMonthText(s, diff){
 }
 /* 這筆是不是某個每月固定項目：品項含關鍵字；用轉帳備註當名稱的，再認備註文字，或同子分類且結尾是日期區間（備註改過文字也認得） */
 function isTplItem(t, r){
-  if (r.type !== t.type) return false; const s = String(r.item); if (t.key && s.includes(t.key)) return true;
+  if (r.type !== t.type) return false;
+  if (t === RENT_TPL){ if (r.cat !== t.cat || r.sub !== t.sub) return false; const c = cycleOf('rent'), l = basicItems('rent'); return !!(c && l) && conv(r.amount, r.cur, r.date, 'CNY') * 2 >= basicTotal(l, 'CNY') * c.every; }   // 押金、管理費這類小額不算
+  const s = String(r.item); if (t.key && s.includes(t.key)) return true;
   const fk = feeOf(t); if (!fk || !FEES[fk].memo) return false;
   return s.includes(s2t(memoBase(fk))) || (r.cat === t.cat && r.sub === t.sub && /\d{1,2}\/\d{1,2}-\d{1,2}\/\d{1,2}$/.test(s));
 }
 function tplPlan(t){
+  if (t === RENT_TPL){ const c = cycleState('rent'); return !c ? {hide:true} : {item: t.item + c.text, amount: c.amount, cur:'CNY', cat: t.cat, sub: t.sub, date: S.today < c.due ? S.today : c.due, done: c.state === 'paid', due: c.state === 'due', later: c.state === 'later', by: mdText(c.due) + ' 前', spread: c.every}; }
   const m = ym(S.today), mo = +m.slice(5);
   const hits = S.records.filter(r => !r.project && isTplItem(t, r)).sort(byNewest);
   const last = hits[0];
@@ -994,8 +997,11 @@ const BASIC_DEFAULT = [].map(([n, a, c, p]) => ({n, a, c, p, g: SUB_RE.test(n) ?
 const FEES = {
   basic:  {set:'基本費明細', att:'基本費附件', title:'基本費細項', item:'基本費', tpl:/基本費/, note:'支付方式', groups:[BASIC_GEN, BASIC_SUB], up:100},
   social: {set:'個人社保成本明細', att:'個人社保成本附件', title:'個人社保成本細項', item:'個人社保成本', tpl:/社保/, note:'備註', groups:['明細'], signed:true, up:100},   // signed：可以有「扣除」的項目
-  home:   {set:'家庭生活費細項', att:'家庭生活費附件', title:'家庭生活費細項', item:'家庭生活費', tpl:/家庭生活費/, note:'備註', groups:[BASIC_GEN], dated:true, memo:'家庭生活費轉帳備註'}   // memo：轉帳備註，也用來當紀錄名稱（繁體）
+  home:   {set:'家庭生活費細項', att:'家庭生活費附件', title:'家庭生活費細項', item:'家庭生活費', tpl:/家庭生活費/, note:'備註', groups:[BASIC_GEN], dated:true, memo:'家庭生活費轉帳備註'},   // memo：轉帳備註，也用來當紀錄名稱（繁體）
+  rent:   {set:'房租細項', att:'房租附件', cycle:'房租週期細項', title:'房租細項', item:'房租', tpl:/房租/, note:'備註', groups:[BASIC_GEN]}   // cycle：幾個月繳一次；細項寫每月金額
 };
+/* 房租不在試算表的 Templates 裡，由 App 補上 */
+const RENT_TPL = {label:'房租', key:'房租', type:'支出', cat:'居住', sub:'房租', item:'房租', amount:0, cur:'CNY', day:1};
 const feeOf = t => Object.keys(FEES).find(k => FEES[k].tpl.test((t.key || '') + (t.label || '')));
 function basicItems(kind = 'basic'){
   try { const v = JSON.parse(S.settings[FEES[kind].set] || ''); if (!Array.isArray(v)) return null;
@@ -1003,10 +1009,28 @@ function basicItems(kind = 'basic'){
     const legacy = !v.some(x => x && x.g);   // 還沒分類別的舊存檔：訂閱類的自動歸到「訂閱服務費」
     return v.map(x => ({...x, g: (x.g || '').trim() || (legacy && SUB_RE.test(x.n || '') ? BASIC_SUB : BASIC_GEN)}));
   } catch(e){ return null; } }
+/* ---------- 幾個月繳一次的項目。設定：{every 幾個月, start 已繳到的那一期從哪天開始, due 最晚幾日繳}
+ * 第 0 期＝已繳的那一期，之後每 every 個月一期；繳交日＝租期開始前（含當天）最近的那個 due 日。
+ * 有沒有繳：看紀錄裡同子分類、金額夠大的那幾筆，品項寫了期間的照期間，沒寫的歸到最接近的一期。 */
+const mdText = d => +d.slice(5, 7) + '/' + +d.slice(8);
+function cycleOf(kind){ try { const c = JSON.parse(S.settings[FEES[kind].cycle] || ''); return c && /^\d{4}-\d\d-\d\d$/.test(c.start) && c.every >= 1 && c.due >= 1 ? c : null; } catch(e){ return null; } }
+function cyclePeriod(c, k){
+  const at = (m, d) => m + '-' + String(Math.min(d, +lastDay(m).slice(8))).padStart(2, '0'), m = addMonths(ym(c.start), c.every * k), day = +c.start.slice(8), start = at(m, day);
+  let due = at(m, c.due); if (due > start) due = at(addMonths(m, -1), c.due);
+  const end = shiftDay(at(addMonths(m, c.every), day), -1); return {k, start, end, due, text: mdText(start) + '-' + mdText(end)};
+}
+const cycleTotal = (list, c, P) => { let t = 0; for (let i = 0; i < c.every; i++) t += basicTotal(list, 'CNY', addMonths(ym(P.start), i)); return Math.round(t); };
+function cycleState(kind){
+  const c = cycleOf(kind), list = basicItems(kind); if (!c || !list || !list.length) return null;
+  const t = feeTpl(kind), d0 = cyclePeriod(c, 0).due, paid = new Set([0]), now = ym(S.today);
+  S.records.forEach(r => { if (r.project || !isTplItem(t, r)) return; let k = Math.round(daysBetween(d0, r.date) / (c.every * 30.4375)); for (const j of [k - 1, k, k + 1]) if (String(r.item).endsWith(cyclePeriod(c, j).text)) k = j; if (k > 0) paid.add(k); });
+  let k = 1; while (paid.has(k)) k++;
+  const next = cyclePeriod(c, k); return {...next, every: c.every, amount: cycleTotal(list, c, next), state: ym(next.due) <= now ? 'due' : [...paid].some(j => ym(cyclePeriod(c, j).due) === now) ? 'paid' : 'later'};
+}
 /* 每項可以有期間：f 開始月份、t 結束月份（YYYY-MM，空白＝不限）。m 省略時看這個月 */
 const feeOn = (x, m) => (!x.f || x.f <= m) && (!x.t || m <= x.t);
 /* 下一次要付的是哪個月：這個月記過了就是下個月 */
-const feeMonth = kind => { const t = (S.templates || []).find(x => feeOf(x) === kind); return addMonths(ym(S.today), t && tplPlan(t).done ? 1 : 0); };
+const feeMonth = kind => { const cs = FEES[kind].cycle && cycleState(kind); if (cs) return ym(cs.start); const t = (S.templates || []).find(x => feeOf(x) === kind); return addMonths(ym(S.today), t && tplPlan(t).done ? 1 : 0); };
 /* 之後金額會變的月份 */
 const feeChanges = (list, m) => [...new Set(list.flatMap(x => [x.f, x.t && addMonths(x.t, 1)]).filter(d => d && d > m))].sort();
 const monthText = m => (m.slice(0, 4) === S.today.slice(0, 4) ? '' : m.slice(0, 4) + ' 年 ') + +m.slice(5) + ' 月';
@@ -1038,9 +1062,14 @@ function openBasicEditor(kind = 'basic'){
   const refM = feeMonth(kind);   // 合計看下一次要付的那個月
   const num = v => parseAmount(v), cny = (x, m = refM) => num(x.a) > 0 && feeOn(x, m) ? x.s * conv(num(x.a), x.c, S.today, 'CNY') : 0, sum = (ls, m) => ls.reduce((a, x) => a + cny(x, m), 0);
   const G = x => F.signed ? flowGroup(x) : x.g, money = v => fmt(F.signed ? v : Math.round(v), 'CNY', F.signed ? {dec:2} : undefined);
+  /* 繳費週期（房租） */
+  const cyc0 = F.cycle ? cycleOf(kind) || {every:3, start:'', due:1} : null, cycBase = JSON.stringify(cyc0); let cyc = F.cycle ? {...cyc0, ...(drafts[kind + '/c'] || {})} : null;
+  const cycDirty = () => !!cyc && JSON.stringify(cyc) !== cycBase;
+  const cycNow = () => { if (!cyc || !cyc.start) return null; const live = !cycDirty() && cycleState(kind); return cyclePeriod(cyc, live ? live.k : 1); };   // 下一期要繳的
+  const plain = () => list.map(x => ({...x, a: x.s * (num(x.a) || 0)}));
   openSheet(`<div class="at-top"><h3>${F.title}</h3><button type="button" class="linkbtn" id="attGo">附件</button></div>
     <div id="bsSum"></div>
-    ${F.memo ? '<div class="sg" id="memoBox"></div>' : ''}
+    ${F.memo ? '<div class="sg" id="memoBox"></div>' : ''}${F.cycle ? '<div class="sg" id="cycBox"></div>' : ''}
     <div id="bsList"></div>
     <div class="fl-act"><button type="button" class="linkbtn" id="bsAddI">＋ 加一項</button>${F.signed ? '' : '<button type="button" class="linkbtn" id="bsAdd">＋ 新增類別</button>'}<button type="button" class="linkbtn" id="bsPaste">貼上匯入</button></div>
     <div id="bsPasteBox" hidden><textarea class="input" rows="5" aria-label="貼上明細" style="margin-top:6px"></textarea><button class="btn ghost" style="margin-top:6px">匯入</button></div>
@@ -1052,12 +1081,15 @@ function openBasicEditor(kind = 'basic'){
       const cs = ['CNY','TWD','USD'].filter(c => by[c]), tot = sum(list);
       const up = t => F.up && t > 0 ? Math.ceil(Math.round(t * 100) / 100 / F.up) * F.up : Math.round(t), v = k => sum(list.filter(x => x.k === k)), ch = feeChanges(list, refM).slice(0, 3);
       const cells = xs => xs.length > 1 ? `<div class="fs-c">${xs.map(([t, n, cls]) => `<div><span>${t}</span><b${cls ? ` class="${cls}"` : ''}>${n}</b></div>`).join('')}</div>` : '';
-      $('#bsSum', body).innerHTML = `<div class="fs"><div class="fs-t"><b>${money(tot)}</b><span>${F.signed ? '每月實質成本' : '每月合計'}</span>${F.up ? `<em>帶入 ${fmt(up(tot), 'CNY')}</em>` : ''}</div>
+      const N = F.cycle && cycNow();
+      if (F.cycle) $('#bsSum', body).innerHTML = `<div class="fs"><div class="fs-t"><b>${fmt(N ? cycleTotal(plain(), cyc, N) : Math.round(tot * cyc.every), 'CNY')}</b><span>每 ${cyc.every} 個月</span></div>
+        ${N ? cells([['每月', fmt(Math.round(tot), 'CNY')], ['下一期', N.text.replace('-', '–')], ['最晚繳', mdText(N.due)]]) : ''}</div>`;
+      else $('#bsSum', body).innerHTML = `<div class="fs"><div class="fs-t"><b>${money(tot)}</b><span>${F.signed ? '每月實質成本' : '每月合計'}</span>${F.up ? `<em>帶入 ${fmt(up(tot), 'CNY')}</em>` : ''}</div>
         ${F.signed && list.length ? cells([['付出', money(v('out'))], ['領回', money(v('in')), 'neg'], ['不算成本', money(v('use')), 'neg']]) : cells(cs.map(c => [CUR_NAME[c], fmt(by[c], c)]))}
         ${cells(ch.length ? [[monthText(refM), fmt(up(tot), 'CNY')], ...ch.map(m => [monthText(m) + '起', fmt(up(sum(list, m)), 'CNY')])] : [])}</div>
         ${restored ? '<div class="be-hint">已帶回上次還沒儲存的修改。</div>' : ''}`;
       $$('.be-gs', box).forEach(h => h.textContent = money(F.signed ? Math.abs(sum(list.filter(x => G(x) === h.dataset.g))) : sum(list.filter(x => G(x) === h.dataset.g))));
-      const now = JSON.stringify(list), dirty = now !== base, dd = tot - sum(orig), d = F.signed ? Math.round(dd * 100) / 100 : Math.round(dd); drafts[kind] = dirty ? now : null;
+      const now = JSON.stringify(list), dirty = now !== base || cycDirty(), dd = tot - sum(orig), d = F.signed ? Math.round(dd * 100) / 100 : Math.round(dd); drafts[kind] = dirty ? now : null; if (cyc) drafts[kind + '/c'] = cycDirty() ? cyc : null;
       $('#bsDiff', body).innerHTML = !dirty ? '' : d ? `每月 <b>${d > 0 ? '+' : '−'}${W(Math.abs(d))}</b>` : '有修改';
       $('#bsSave', body).disabled = !dirty;
     };
@@ -1086,6 +1118,13 @@ function openBasicEditor(kind = 'basic'){
           ${list.map((x, i) => G(x) === g ? rowHTML(x, i, gn) : '').join('')}</div>`).join('') || '<div class="empty">還沒有項目</div>'}</div>`;
       paintSum(); sh.scrollTop = y;
     };
+    const paintCyc = () => { const el = $('#cycBox', body); if (!el) return; const P = cyc.start ? cyclePeriod(cyc, 0) : null, {row, opts} = SetUI;
+      el.innerHTML = `<h4>繳費週期</h4><div class="sgb">${row('多久繳一次', `<select id="cyE" aria-label="幾個月繳一次">${opts([1,2,3,4,6,12].map(n => [n, `${n} 個月`]), cyc.every)}</select>`)}
+        ${row('已繳租期的開始日', `<input type="date" id="cyS" aria-label="已繳租期的開始日" value="${esc(cyc.start)}">`, P ? `已繳 ${P.text.replace('-', '–')}` : '選最近一次繳的那一期')}
+        ${row('最晚幾日繳', `<select id="cyD" aria-label="最晚幾日繳">${opts(Array.from({length:31}, (_, i) => [i + 1, `${i + 1} 日`]), cyc.due)}</select>`)}</div>`;
+      const set = o => { Object.assign(cyc, o); paintCyc(); paintSum(); };
+      $('#cyE', el).onchange = e => set({every: +e.target.value}); $('#cyD', el).onchange = e => set({due: +e.target.value}); $('#cyS', el).onblur = e => { if (e.target.value && e.target.value !== cyc.start) set({start: e.target.value}); }; };
+    paintCyc();
     const askGroup = () => { const n = (prompt('新類別名稱（例如：保險）') || '').trim(); return n && n !== '__new' ? n : ''; };
     const addTo = g => { list.push({n:'', a:'', s:1, c:'CNY', p:'', g, f:'', t:'', ...(F.signed ? {k:'out', d:1} : F.dated ? {d: feeDay(kind)} : {})}); extraGroups.delete(g); open = list.length - 1; paint(); const r = $('.bs-row.on', box); if (r){ r.scrollIntoView({block:'center'}); $('.bs-n', r).focus(); } };
     box.addEventListener('input', e => { const row = e.target.closest('.bs-row'); if (!row) return; const x = list[+row.dataset.i], c = e.target.classList;
@@ -1109,19 +1148,21 @@ function openBasicEditor(kind = 'basic'){
     if (F.memo) bindMemo($('#memoBox', body), kind);
     bindAtt($('#attBox', body), kind); $('#attGo', body).onclick = () => $('#attBox', body).scrollIntoView({behavior:'smooth', block:'center'});
     /* 貼上匯入：一行一項「名稱｜金額｜日期｜備註」，取代目前的清單，按儲存才生效 */
-    const importText = t => { const got = parseFees(t, F, GEN); if (!got.length){ toast('看不懂剪貼簿的內容', {err:true}); return false; }
+    const importText = t => { const cl = F.cycle && String(t).match(/^\s*週期\s*[｜|].*$/m); if (cl){ const c = cl[0].split(/[｜|]/), st = (c[2] || '').match(/\d{4}-\d\d-\d\d/); if (st) cyc = {every: +(c[1].match(/\d+/) || [3])[0], start: st[0], due: +((c[3] || '').match(/\d+/) || [1])[0]}; t = t.replace(cl[0], ''); paintCyc(); }   // 房租：「週期｜3個月｜已繳租期開始日｜最晚幾日」
+      const got = parseFees(t, F, GEN); if (!got.length){ toast('看不懂剪貼簿的內容', {err:true}); return false; }
       list = got; extraGroups.clear(); open = -1; $('#bsPasteBox', body).hidden = true; paint(); $('#sheet').scrollTop = 0; toast(`已帶入 ${got.length} 項，確認後按儲存`); return true; };
     $('#bsPaste', body).onclick = async () => { let t = ''; try { t = await navigator.clipboard.readText(); } catch(e){}
       if (t && parseFees(t, F, GEN).length){ importText(t); return; } const pb = $('#bsPasteBox', body); pb.hidden = false; $('textarea', pb).focus(); };   // 不能直接讀剪貼簿時，給一格讓人手動貼
     $('#bsPasteBox button', body).onclick = () => importText($('#bsPasteBox textarea', body).value);
-    $('#bsCancel', body).onclick = () => { drafts[kind] = null; closeSheet(); };
+    $('#bsCancel', body).onclick = () => { drafts[kind] = drafts[kind + '/c'] = null; closeSheet(); };
     $('#bsSave', body).onclick = async () => {
       const bad = list.findIndex(x => (x.n.trim() || String(x.a).trim()) && !(num(x.a) >= 0));
       if (bad >= 0){ open = bad; paint(); $('.bs-row.on', box).scrollIntoView({block:'center'}); toast(`「${list[bad].n || '未命名'}」的金額看不懂`, {err:true}); return; }
       const out = list.filter(x => x.n.trim() || num(x.a) > 0).map(x => ({n: x.n.trim(), a: x.s * num(x.a) || 0, c: x.c, p: x.p.trim(), g: x.g || GEN, ...(F.signed ? {k: x.k, d: +x.d || 0} : F.dated ? {d: +x.d} : {}), ...(x.f ? {f: x.f} : {}), ...(x.t ? {t: x.t} : {})}));
-      const json = JSON.stringify(out), tot = feeFill(kind, out, refM);
-      S.settings[F.set] = json; drafts[kind] = null; closeSheet(); remountForms();
-      try { await call('api_saveSettings', {[F.set]: json}); toast(`${F.title}已儲存，下次帶入 ${fmt(tot, 'CNY')}`); } catch(e){ fail(e); }
+      if (cyc && !cyc.start){ toast('請選已繳租期的開始日', {err:true}); return; }
+      const save = {[F.set]: JSON.stringify(out), ...(cyc ? {[F.cycle]: JSON.stringify(cyc)} : {})};
+      Object.assign(S.settings, save); drafts[kind] = drafts[kind + '/c'] = null; const tot = cyc ? (cycleState(kind) || {amount:0}).amount : feeFill(kind, out, refM); closeSheet(); remountForms();
+      try { await call('api_saveSettings', save); toast(`${F.title}已儲存，下次帶入 ${fmt(tot, 'CNY')}`); } catch(e){ fail(e); }
     };
     paint();
   });
@@ -1496,13 +1537,13 @@ function mountForm(root, rec, {mode, onSaved}){
     const wrap = q('.tplwrap'); if (!wrap) return;
     const list = S.templates.map((t, i) => ({t, i})).filter(x => x.t.type === f.type);
     wrap.hidden = !!f.project || !list.length;
-    q('.tpls').innerHTML = list.map(({t, i}) => { const p = tplPlan(t);
-      return `<button class="chip tpl${p.done ? ' done' : ''}" data-t="${i}">${esc(t.label)}${p.done ? '<span class="ok" role="img" aria-label="本月已記">✓</span>' : ''}</button>`; }).join('');
+    q('.tpls').innerHTML = list.map(({t, i}) => { const p = tplPlan(t); if (p.hide) return '';
+      return `<button class="chip tpl${p.done || p.later ? ' done' : p.due ? ' due' : ''}" data-t="${i}">${esc(t.label)}${p.by && !p.done ? `<small>${p.by}</small>` : ''}${p.done ? '<span class="ok" role="img" aria-label="本月已記">✓</span>' : ''}</button>`; }).join('');
   }
   function applyTpl(t){
     const p = tplPlan(t);
     f.type = t.type; f.project = ''; f.cat = p.cat; f.sub = p.sub; f.cur = p.cur; f.catManual = true; hint();
-    q('.book').value = ''; amt.value = String(p.amount); q('.item').value = p.item; q('.date').value = p.date;
+    q('.book').value = ''; amt.value = String(p.amount); q('.item').value = p.item; q('.date').value = p.date; q('.spread').value = p.spread || 1;
     paintType(); paintCur(); paintCats(); paintTpl();
     amt.focus(); amt.select && amt.select();
   }
@@ -1609,7 +1650,7 @@ function mountForm(root, rec, {mode, onSaved}){
   }
   function stampIt(){ const s = q('.stamp'); s.classList.remove('go'); void s.offsetWidth; s.classList.add('go'); }
   paintAll();
-  return {focus: () => amt.focus(), stamp: stampIt,
+  return {applyTpl, focus: () => amt.focus(), stamp: stampIt,
     load(r){ f.type = r.type || '支出'; f.project = r.project || ''; f.cat = r.cat || ''; f.sub = r.sub || ''; f.cur = r.cur || f.cur; f.catManual = true; f.autoCat = false; f.attr = r.attr || ''; f.trip = r.trip || '';
       q('.book').value = f.project; amt.value = r.amount ? String(r.amount) : ''; q('.item').value = r.item || ''; q('.date').value = r.date || S.today;
       q('.tags').value = r.tags || ''; q('.note').value = r.note || ''; if (r.tags || r.note) q('details.more').open = true;
@@ -1659,6 +1700,8 @@ function renderAdd(){
     </div><div id="addForm"></div>`;
     const strip = document.createElement('button'); strip.type = 'button'; strip.className = 'tripstrip'; strip.hidden = true; $('.moderow', v).after(strip);
     strip.onclick = () => openTrip(strip.dataset.t);
+    const bar = document.createElement('button'); bar.type = 'button'; bar.className = 'duebar'; bar.hidden = true; $('.moderow', v).after(bar);
+    bar.onclick = () => { v.setMode('manual'); addForm.applyTpl(RENT_TPL); };
     addForm = mountForm($('#addForm'), blankRec(), {mode:'add'});
     mountAIBox(v);
     const setMode = m => { S.addMode = m; store.set('addMode', m); v.dataset.mode = m; $$('.modeseg button', v).forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); if (m === 'ai') setTimeout(() => $('.aitext', v).focus({ preventScroll: true }), 50); };
@@ -1673,6 +1716,8 @@ function renderAddSide(){
   let mExp = 0, mSub = 0, tExp = 0;
   reg.forEach(r => { if (ym(r.date) !== m) return; const x = val(r); if (r.type === '補貼') mSub += x; else { mExp += x; if (r.date === S.today) tExp += x; } });
   $$('#v-add .todaystrip, #v-add .todaystrip2').forEach(strip => { strip.innerHTML = `<span>今天</span><b>${fmt(tExp)}</b>`; });
+  const bar = $('#v-add .duebar'), rent = bar && !isAgentMode() ? cycleState('rent') : null;   // 該繳的那個月才出現，記了就消失
+  if (bar){ bar.hidden = !rent || rent.state !== 'due'; if (!bar.hidden) bar.innerHTML = `<span>房租 ${mdText(rent.due)} 前要繳　${fmt(rent.amount, 'CNY')}</span><b>帶入 ›</b>`; }
   const ts = $('#v-add .tripstrip'), t = attrOn(fyOf(S.today)) ? liveTrip(S.today) : '';
   if (ts){ ts.hidden = !t; ts.dataset.t = t; if (t) ts.innerHTML = `<span>旅程中　<b>${esc(t)}</b></span><span class="num">${fmt(tripStat(t).v)}　›</span>`; }
 }
@@ -2907,9 +2952,9 @@ function renderSetup(force){
   if (!force && at && body.contains(at) && /INPUT|SELECT/.test(at.tagName)) return;   // 正在輸入時，背景同步不要把畫面重畫掉
   const s = S.settings, {opts, row, nav, act, arm} = SetUI;
   const MODE = {'當月匯率':'每筆用發生當月的匯率', '最新匯率':'全部用今天的匯率'};
-  const feeBtn = (id, k) => { const l = basicItems(k) || []; return `<button type="button" class="feebtn" id="${id}"><b>${FEES[k].title}</b><span>${l.length ? fmt(feeFill(k, l, feeMonth(k)), 'CNY') : '未設定'}</span></button>`; };
+  const feeBtn = (id, k) => { const l = basicItems(k) || [], cs = FEES[k].cycle && cycleState(k); return `<button type="button" class="feebtn" id="${id}"><b>${FEES[k].title}</b><span>${cs ? `${fmt(cs.amount, 'CNY')}／${cs.every} 個月` : l.length ? fmt(feeFill(k, l, feeMonth(k)), 'CNY') : '未設定'}</span></button>`; };
   body.innerHTML = `
-    <div class="sg noagent" id="attrSec"><h4>固定預算</h4><div class="feebtns" id="basicSec">${feeBtn('sbasic', 'basic')}${S.templates.some(t => feeOf(t) === 'social') ? feeBtn('ssocial', 'social') : ''}${S.templates.some(t => feeOf(t) === 'home') ? feeBtn('shome', 'home') : ''}</div></div>
+    <div class="sg noagent" id="attrSec"><h4>固定預算</h4><div class="feebtns" id="basicSec">${feeBtn('sbasic', 'basic')}${S.templates.some(t => feeOf(t) === 'social') ? feeBtn('ssocial', 'social') : ''}${S.templates.some(t => feeOf(t) === 'home') ? feeBtn('shome', 'home') : ''}${feeBtn('srent', 'rent')}</div></div>
     <div class="sg noagent"${attrReady() ? '' : ' hidden'}><h4>預算規則</h4><div class="sgb">
       ${attrReady() ? nav('strips', '設定旅行期間', S.trips.length ? `${S.trips.length} 趟` : '')
         + row('大額門檻', `<span class="sr-u">¥</span><input id="sbig" inputmode="numeric" aria-label="大額門檻（人民幣）" value="${bigLimit().toLocaleString('en-US')}">`, '單筆滿這個金額，會問你算哪一項')
@@ -2941,7 +2986,7 @@ function renderSetup(force){
     try { const r = await call('api_refreshRates', true); S.rates = r.rates; S.settings = r.settings; buildRates(); ctl(); toast('匯率已更新'); }
     catch(err){ e.target.textContent = '更新'; fail(err); }
   };
-  $('#sbasic', body).onclick = () => openBasicEditor(); { const b = $('#ssocial', body); if (b) b.onclick = () => openBasicEditor('social'); } { const b = $('#shome', body); if (b) b.onclick = () => openBasicEditor('home'); }
+  $('#sbasic', body).onclick = () => openBasicEditor(); { const b = $('#ssocial', body); if (b) b.onclick = () => openBasicEditor('social'); } $('#srent', body).onclick = () => openBasicEditor('rent'); { const b = $('#shome', body); if (b) b.onclick = () => openBasicEditor('home'); }
   { const a = $('#strial', body), b = $('#strips', body), c = $('#sruleoff', body);
     if (a) a.onclick = () => openTrial(); if (b) b.onclick = () => openTrips();
     if (c) c.onclick = async () => { if (!arm(c, '再按一次切回')) return;
@@ -3114,7 +3159,7 @@ function renameBudgets(list){ (list || []).forEach(b => { if (OLD_SOCIAL.test(b.
 function applyData(d){
   renameLoaded(d);
   S.records = d.records; S.cats = d.categories; S.projects = d.projects; S.rates = d.rates; S.settings = d.settings || {};
-  S.templates = d.templates || []; S.budgets = d.budgets || []; S.trips = Array.isArray(d.trips) ? d.trips : null;
+  S.templates = (d.templates || []).filter(t => feeOf(t) !== 'rent').concat(RENT_TPL); S.budgets = d.budgets || []; S.trips = Array.isArray(d.trips) ? d.trips : null;
   ensureCats(); buildRates(); remountForms();
 }
 async function boot(fresh){
