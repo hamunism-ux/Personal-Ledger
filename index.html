@@ -397,9 +397,8 @@ svg text{font-family:var(--num);fill:var(--ink-3);font-size:11px}
 .bbar.over{background:none}
 .bbar i.used{background:var(--ink-3);border-radius:4px 0 0 4px}
 .bbar i.excess{background:repeating-linear-gradient(-45deg,var(--seal) 0 4px,#D9786B 4px 7px);border-radius:0 4px 4px 0}
-.bb{position:relative;margin-top:10px}.bb-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--ink-2)}.bb-h span:last-child{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:14px;color:var(--ink-3)}.bb-h b{font-size:16px;font-weight:500;color:var(--ink)}
-.bb .bbar{height:10px;border-radius:5px;margin-top:4px}.bb .bbar i{border-radius:5px}.bb .bbar i.used{border-radius:5px 0 0 5px}.bb .bbar i.excess{border-radius:0 5px 5px 0}.bb .bbar b{top:-4px;bottom:-4px;width:2.5px}
-.bb small{position:relative;display:inline-block;margin-top:5px;transform:translateX(-50%);font-size:11px;line-height:1.2;color:var(--ink-2)}
+.bud .btotal .bbar{height:14px;border-radius:7px;overflow:hidden}.bud .btotal .bbar i{border-radius:0}
+.bt-leg{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:6px;font-size:12px;color:var(--ink-3)}.bt-leg i{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--plus);margin-right:5px}.bt-leg i.fx{background:var(--ink-3)}
 .bud .bt-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px}
 .bgroup{margin-top:16px}
 .bgroup>.bl{font-weight:600}
@@ -538,8 +537,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="5fe50f53">
-<meta name="app-release" content="1.37.0">
+<meta name="app-version" content="2c50a80c">
+<meta name="app-release" content="1.37.1">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -2401,10 +2400,9 @@ function drawBudget(){
   const netHTML = view === 'y' && Math.abs(X.net - B.ta) >= 1 ? line(`${S.stats.withPrj ? '含專項' : ''}淨支出${B.sub > 0 ? `<small>已扣補貼 ${fmt(B.sub)}</small>` : ''}`, X.net) : '';
   const rowsHTML = netHTML + paceHTML + (proj ? line('照這樣花，全年約', proj, proj > B.tb ? 'o' : '') : '')
     + (view === 'm' && B.skippedAct > 0 ? line(`另外，${B.skipped.map(l => esc(l.name)).join('、')}`, B.skippedAct) : '');
-  // 總計分開畫：固定開銷月初就付掉，跟日期無關；日常花費才跟今天的線比
-  const parts = [['固定開銷', x => x.l.fixed], ['日常花費', x => !x.l.fixed && !x.lumpy && x.l.period !== '年'], ['', x => !x.l.fixed && (x.lumpy || x.l.period === '年')]].map(([t, f]) => ({t, rows: B.rows.filter(f)})).filter(p => p.rows.length);
-  const bars = parts.map(p => { const k = budKind(p.rows, B), day = p.t === '日常花費', a = p.rows.reduce((n, x) => n + x.actual, 0) + (day ? B.hist : 0), b = p.rows.reduce((n, x) => n + x.budget, 0), m = k.mark > 0 && k.mark < 1 ? k.mark * Math.min(1, b / Math.max(a, 1)) : 0;
-    return `<div class="bb"><div class="bb-h"><span>${esc(p.t || p.rows.map(x => x.l.name).join('、'))}</span><span><b>${fmt(a)}</b> / ${fmt(b).replace(/^[^\d−]+/, '')}</span></div>${budBar(a, b, B.sumExp(p.rows), k)}${m ? `<small style="left:${(k.mark * (a > b * 1.005 ? b / a : 1) * 100).toFixed(1)}%">今天</small>` : ''}</div>`; }).join('');
+  // 總計只畫一條：前段固定開銷、後段其他。不畫今天的線——固定開銷月初就付掉，總額沒辦法跟日期比（使用者 2026-12-28）
+  const over = B.ta > B.tb * 1.005, pf = B.tb > 0 ? Math.min(100, B.tfix / B.tb * 100) : 0, pa = B.tb > 0 ? Math.min(100, B.ta / B.tb * 100) : 0;
+  const bars = over ? budBar(B.ta, B.tb) : `<div class="bbar"><i class="fx" style="width:${pf.toFixed(1)}%"></i><i class="${budStatus(B.ta, B.tb, B.te) === 'warn' ? 'warn ' : ''}rest" style="left:${pf.toFixed(1)}%;width:${Math.max(0, pa - pf).toFixed(1)}%"></i></div>${B.tfix > 0 ? `<div class="bt-leg"><span><i class="fx"></i>固定開銷 ${fmt(B.tfix)}</span><span><i></i>其他 ${fmt(B.ta - B.tfix)}</span></div>` : ''}`;
   const groups = []; B.rows.forEach(x => { const g = x.l.group || x.l.name; let o = groups.find(z => z.g === g); if (!o){ o = {g, rows:[]}; groups.push(o); } o.rows.push(x); });
   el.innerHTML = `<div class="sec bud">
     ${attrBanner(B, year)}
