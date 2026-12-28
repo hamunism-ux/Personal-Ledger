@@ -281,12 +281,19 @@ body.agent .noagent{display:none !important}
 .rec .a .v{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:17px;white-space:nowrap}
 .rec .a .o{font-family:var(--num);font-size:12px;color:var(--ink-3);white-space:nowrap}
 .rec.plus .a .v{color:var(--plus)}
-.month{margin-top:18px}
+.month{margin-top:16px}#listBody>.month:first-child{margin-top:4px}
 .month h3{font-family:var(--serif);font-size:16px;font-weight:700;margin:0;letter-spacing:.05em}
-.month .sum-line{border-bottom-color:var(--ink-2)}
+.month .sum-line{border-bottom:1px solid var(--ink-2);padding-bottom:3px;margin-bottom:0}
 .month .tot{font-size:12px;color:var(--ink-2);text-align:right}
 .month .tot .num{font-size:16px;color:var(--ink)}
-.filters{display:grid;gap:8px;position:sticky;top:58px;z-index:5;background:var(--paper);padding:6px 0 8px}
+.filters{display:grid;gap:6px;position:sticky;top:calc(var(--hd,58px) - 1px);z-index:5;background:var(--paper);padding:6px 0;margin-top:-6px}
+.filters .row3[hidden]{display:none}.lqr{display:flex;gap:8px}.lqr .input{flex:1;min-width:0;min-height:36px;padding:4px 12px}
+#lfil{flex:none;max-width:60%;min-height:36px;padding:4px 14px;font-size:13px;font-family:inherit;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lfil.soft{background:var(--sel);font-weight:600}
+.rec.ln{gap:0;padding:0;border-bottom:0;align-items:stretch}
+.ln .d{flex:none;width:38px;padding-top:10px;font-size:11px;line-height:18px;color:var(--ink-3);white-space:nowrap}.ln .d b{font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:16px;font-weight:600;color:var(--ink);margin-right:3px}
+.ln .lb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:38px;border-top:1px solid var(--rule-soft)}.ln.first{border-top:1px solid var(--rule)}.ln.first .lb{border-top:0}.sum-line+.ln.first{border-top:0}
+.ln .seal.sm{width:22px;height:22px}.ln .t{flex:0 1 auto;min-width:0}.ln .m{flex:1 1 0;min-width:0}.ln .tag{flex:none;margin:0}
+.ln .o{flex:none;font-family:var(--num);font-size:12px;color:var(--ink-3);white-space:nowrap}.ln .v{flex:none;font-family:var(--num);font-feature-settings:"lnum" 1,"tnum" 1;font-size:17px;white-space:nowrap}.ln.plus .v{color:var(--plus)}
 .filters .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .filters select.input{min-height:36px;padding:5px 8px;font-size:13px}
 .empty{padding:28px 6px;color:var(--ink-2);text-align:center}
@@ -517,8 +524,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="d45a3668">
-<meta name="app-release" content="1.27.1">
+<meta name="app-version" content="d93b5913">
+<meta name="app-release" content="1.28.0">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -1654,13 +1661,28 @@ async function addQuick(rec){
  * ===================================================================== */
 const byNewest = (a, b) => a.date !== b.date ? (a.date < b.date ? 1 : -1) : (String(a.created) < String(b.created) ? 1 : -1);
 function rowHTML(r){ return recRowHTML(r); }
+/* 這筆算進旅程、機動費用，或還沒決定時的小標籤 */
+function attrTag(r){
+  if (r.type === '補貼' || r.project || r.cat === '日常彙總' || !attrOn(fyOf(r.date))) return '';
+  const a = attribute(r), R = budRoles(attrLines(fyOf(r.date)));
+  return a.pending ? '<span class="tag pend">待決定</span>' : a.trip ? `<span class="tag trip">${esc(a.trip)}</span>` : a.l && a.l === R.cont ? `<span class="tag">${esc(a.l.name)}</span>` : '';
+}
+/* 明細分頁：一筆一行，同一天只在第一筆左邊寫日期 */
+function lineRowHTML(r, first){
+  const c = catInfo(r), plus = r.type === '補貼', title = r.item || r.sub || r.cat, sub = r.sub || r.cat;
+  const meta = [title.includes(sub) ? '' : sub, r.note].filter(Boolean).join('　');
+  return `<button class="rec ln${plus ? ' plus' : ''}${first ? ' first' : ''}" data-id="${esc(r.id)}" aria-label="${esc(`${+r.date.slice(5, 7)}月${+r.date.slice(8)}日 ${title} ${r.cat} ${fmt(val(r))}`)}">
+    <span class="d">${first ? `<b>${+r.date.slice(8)}</b>${weekday(r.date)}` : ''}</span>
+    <span class="lb"><span style="--c:${c.color};display:contents">${catIcon(c.name, c.seal, 'sm' + (plus ? ' fill' : ''))}</span>
+      <span class="t">${esc(title)}</span>${attrTag(r)}${r.spread > 1 ? `<span class="tag">攤${r.spread}月</span>` : ''}<span class="m">${esc(meta)}</span>
+      ${r.cur !== S.disp ? `<span class="o">${fmt(r.amount, r.cur)}</span>` : ''}<span class="v">${plus ? '+' : ''}${fmt(val(r))}</span></span></button>`;
+}
 /* it（可省）：預算明細用，{v: 這段期間實際算進來的金額, d: 算在哪一天}；攤提的只算其中一份 */
 function recRowHTML(r, it){
   const c = catInfo(r), full = val(r), v = it ? it.v : full, plus = r.type === '補貼';
   const title = r.item || r.sub || r.cat, partial = it && Math.abs(it.v - full) > 0.005;
   const meta = [`${+r.date.slice(5, 7)}/${+r.date.slice(8)} 週${weekday(r.date)}`, r.project ? r.cat : (r.sub ? r.cat + '／' + r.sub : r.cat)].join('　');
-  let at = ''; if (!plus && !r.project && r.cat !== '日常彙總' && attrOn(fyOf(r.date))){ const a = attribute(r), R = budRoles(attrLines(fyOf(r.date)));
-    at = a.pending ? '<span class="tag pend">待決定</span>' : a.trip ? `<span class="tag trip">${esc(a.trip)}</span>` : a.l && a.l === R.cont ? `<span class="tag">${esc(a.l.name)}</span>` : ''; }
+  const at = attrTag(r);
   return `<button class="rec${plus ? ' plus' : ''}" data-id="${esc(r.id)}">
     <span style="--c:${c.color};display:contents">${catIcon(c.name, c.seal, 'sm' + (plus ? ' fill' : ''))}</span>
     <span class="body"><div class="t">${esc(title)}</div>
@@ -1676,8 +1698,8 @@ function renderList(){
     const years = [...new Set(S.records.map(r => fyOf(r.date)))].sort().reverse();
     v.innerHTML = `
       <div class="filters">
-        <input class="input" id="lq" type="search" placeholder="搜尋項目、備註、標籤" aria-label="搜尋">
-        <div class="row3">
+        <div class="lqr"><input class="input" id="lq" type="search" placeholder="搜尋" aria-label="搜尋項目、備註、標籤"><button type="button" class="btn ghost" id="lfil" aria-controls="lrow"></button></div>
+        <div class="row3" id="lrow">
           <select class="input" id="ltype" aria-label="類型"><option value="">支出＋補貼</option><option value="支出">只看支出</option><option value="補貼">只看補貼</option></select>
           <select class="input" id="lcat" aria-label="分類"><option value="">全部分類</option></select>
           <select class="input" id="lyear" aria-label="年份"><option value="">全部年度</option>${years.map(y => `<option value="${y}">${y} 年度</option>`).join('')}</select>
@@ -1688,6 +1710,7 @@ function renderList(){
     $('#ltype').onchange = e => { L.type = e.target.value; L.months = 8; drawList(); };
     $('#lcat').onchange = e => { L.cat = e.target.value; L.months = 8; drawList(); };
     $('#lyear').onchange = e => { L.year = e.target.value; L.months = 8; drawList(); };
+    $('#lfil').onclick = () => { L.open = !L.open; paintFil(); };
     v.dataset.mounted = 1;
   }
   const cats = [...new Set(S.records.filter(r => !r.project).map(r => r.cat))].filter(Boolean);
@@ -1697,7 +1720,13 @@ function renderList(){
   $('#lq').value = L.q; $('#ltype').value = L.type; $('#lyear').value = L.year;
   drawList();
 }
+/* 篩選平常收起；收起時按鈕上寫出正在用的條件，才不會忘記自己篩過 */
+function paintFil(){
+  const L = S.list, b = $('#lfil'), on = [L.type, L.cat, L.year && L.year + ' 年度'].filter(Boolean); if (!b) return;
+  $('#lrow').hidden = !L.open; b.setAttribute('aria-expanded', !!L.open); b.classList.toggle('soft', on.length > 0); b.textContent = !L.open && on.length ? on.join('・') : '篩選';
+}
 function drawList(){
+  paintFil();
   const L = S.list, q = L.q.toLowerCase();
   const rows = S.records.filter(r =>
     !r.project && (!L.type || r.type === L.type) &&
@@ -1711,7 +1740,7 @@ function drawList(){
       let ex = 0, sb = 0; g.rows.forEach(r => { const x = val(r); r.type === '補貼' ? sb += x : ex += x; });
       return `<div class="month"><div class="sum-line"><h3>${g.m.slice(0, 4)}年${ZH_MONTH[+g.m.slice(5) - 1]}月</h3>
         <div class="tot tiny muted">${g.rows.length} 筆</div></div>
-        ${g.rows.map(rowHTML).join('')}</div>`;
+        ${g.rows.map((r, i) => lineRowHTML(r, !i || g.rows[i - 1].date !== r.date)).join('')}</div>`;
     }).join('') + (groups.length > L.months ? `<div style="text-align:center;margin:18px 0"><button class="btn ghost" id="more">顯示更早的月份（還有 ${groups.length - L.months} 個月）</button></div>` : '');
   const m = $('#more'); if (m) m.onclick = () => { L.months += 12; drawList(); };
 }
@@ -2888,6 +2917,7 @@ function render(){
   else renderPrj();
 }
 function afterChange(){ render(); }
+{ const h = $('.top'), f = () => document.documentElement.style.setProperty('--hd', h.offsetHeight + 'px'); f(); if (window.ResizeObserver) new ResizeObserver(f).observe(h); }
 function remountForms(){ const v = $('#v-add'); delete v.dataset.mounted; const l = $('#v-list'); delete l.dataset.mounted; }
 
 /* 改過的名稱（使用者 2026-12-28）：試算表裡的舊名稱，載入時換成新的 */
