@@ -191,7 +191,7 @@ details.more[open] summary::before{content:"－ "}
 .tplwrap{background:var(--card);border:1px solid var(--rule);border-radius:var(--r-md);padding:8px 10px 10px}
 .tplh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.tplh .flabel{margin:0;padding-left:2px}
 .tplwrap .chips{flex-wrap:wrap;overflow:visible;padding:0}
-.tplb{display:flex;gap:6px}.bs-m b.neg{color:var(--plus)}.bs-sign{justify-self:start}
+.tplb{display:flex;gap:6px}.bs-m b.neg{color:var(--plus)}.bs-sign{justify-self:start}.bs-flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.bs-flow .bs-d{display:inline-block;width:auto;min-height:38px;margin-left:4px;padding:4px 10px}
 .btn.tplbasic{flex:none;white-space:nowrap;padding:6px 11px;font-size:13px;letter-spacing:.04em}.tplbasic[hidden]{display:none}
 body.agent .tplbasic{display:none !important}
 .savebar .btn{flex:1}
@@ -517,8 +517,8 @@ body.viewer .rec, body.viewer .catrow{pointer-events:none}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
 .kv dt{color:var(--ink-2)} .kv dd{margin:0;font-family:var(--num)}
 </style>
-<meta name="app-version" content="61a89851">
-<meta name="app-release" content="1.26.0">
+<meta name="app-version" content="402a8ad6">
+<meta name="app-release" content="1.27.0">
 </head>
 <body>
 <div class="capfix" aria-hidden="true"></div>
@@ -951,11 +951,11 @@ function tplPlan(t){
           done: hits.some(r => ym(r.date) === m)};
   // 有存明細的（基本費、個人社保成本）：金額用明細合計（依今天匯率換成人民幣），項目文字用乾淨的「N月基本費」
   const fk = feeOf(t), bl = fk ? basicItems(fk) : null;
-  if (bl && bl.length){ plan.amount = Math.round(basicTotal(bl, 'CNY')); plan.cur = 'CNY'; plan.item = ZH_MONTH[mo - 1] + '月' + FEES[fk].item; }
+  if (bl && bl.length){ plan.amount = feeSum(fk, bl); plan.cur = 'CNY'; plan.item = ZH_MONTH[mo - 1] + '月' + FEES[fk].item; }
   return plan;
 }
 
-/* ---------- 每月固定的明細：「基本費」「個人社保成本」各包含哪些項目。存在 Settings（JSON：[{n 名稱, a 金額, c 幣別, p 支付方式／備註, g 類別}]；a 為負＝扣除） */
+/* ---------- 每月固定的明細：「基本費」「個人社保成本」各包含哪些項目。存在 Settings（JSON：[{n 名稱, a 金額, c 幣別, p 支付方式／備註, g 類別}]；a 為負＝領回或不算成本；社保另有 k 金流種類、d 每月幾日） */
 const BASIC_SUB = '訂閱服務費', BASIC_GEN = '一般';
 const SUB_RE = /icloud|office|microsoft|spotify|dropbox|linkedin|claude|chatgpt|openai|macromicro|財經m平方|netflix|youtube|disney|notion|訂閱|會員/i;
 /* 公開的程式碼裡不放個人清單：基本費明細只存在自己的試算表（Settings「基本費明細」） */
@@ -973,33 +973,50 @@ function basicItems(kind = 'basic'){
   } catch(e){ return null; } }
 function basicTotal(list, to){ return list.reduce((a, x) => a + (+x.a ? conv(+x.a, x.c || 'CNY', S.today, to) : 0), 0); }
 const CUR_SIGN = {CNY:'¥', TWD:'NT$', USD:'US$'};
+/* 個人社保成本的金流：付出計入成本；領回、不算成本（錢花了但自己用得到，例如醫保）都扣掉 */
+const FLOW = [['out', '付出'], ['in', '領回'], ['use', '不算成本']];
+const flowKind = x => x.k || (+x.a < 0 ? (x.d ? 'in' : 'use') : 'out');
+const flowGroup = x => x.k === 'use' ? '不算成本' : `每月 ${x.d || 1} 日${x.k === 'in' ? '領回' : '付出'}`;
+const feeSum = (kind, list) => { const t = basicTotal(list, 'CNY'); return FEES[kind].signed ? Math.round(t * 100) / 100 : Math.round(t); };
+function parseFees(text, F, gen){
+  return String(text || '').split(/\n/).map(l => l.split(/[｜|\t]/).map(x => x.trim())).filter(c => c.length >= 2 && c[0]).map(([n, amt, d = '', p = '']) => {
+    const neg = /[-−]/.test(amt), a = parseAmount(amt.replace(/[-−]|NT\$|US\$|[¥￥$]/g, '').trim()); if (!(a >= 0)) return null;
+    const x = {n, a:String(a), s: neg ? -1 : 1, c: /NT\$/.test(amt) ? 'TWD' : /US\$/.test(amt) ? 'USD' : 'CNY', p, g:gen};
+    if (F.signed){ const day = +(d.match(/\d{1,2}/) || [0])[0]; x.k = !neg ? 'out' : day ? 'in' : 'use'; x.d = x.k === 'use' ? '' : Math.min(31, day || 1); } else if (d) x.g = d;   // 基本費第三欄是類別
+    return x; }).filter(Boolean);
+}
 function openBasicEditor(kind = 'basic'){
   const F = FEES[kind], GEN = F.groups[0], drafts = S.feeDraft = S.feeDraft || {};
   const saved = basicItems(kind), W = n => Number(n).toLocaleString('en-US', {maximumFractionDigits:2});
-  const orig = (saved || (kind === 'basic' ? BASIC_DEFAULT : [])).map(x => ({n: x.n || '', a: x.a == null ? '' : String(Math.abs(x.a)), s: +x.a < 0 ? -1 : 1, c: x.c || 'CNY', p: x.p || '', g: x.g || GEN})), base = JSON.stringify(orig);
+  const orig = (saved || (kind === 'basic' ? BASIC_DEFAULT : [])).map(x => ({n: x.n || '', a: x.a == null ? '' : String(Math.abs(x.a)), s: +x.a < 0 ? -1 : 1, c: x.c || 'CNY', p: x.p || '', g: x.g || GEN, ...(F.signed ? {k: flowKind(x), d: x.d || ''} : {})})), base = JSON.stringify(orig);
   const restored = !!drafts[kind] && drafts[kind] !== base;   // 沒存就關掉的修改，下次打開還在
   let list = JSON.parse(restored ? drafts[kind] : base), open = -1;
   const extraGroups = new Set(list.length ? [] : F.groups);   // 新增了但還沒有項目的類別（全空時先給兩個預設類別）
   const num = v => parseAmount(v), cny = x => num(x.a) > 0 ? x.s * conv(num(x.a), x.c, S.today, 'CNY') : 0, sum = ls => ls.reduce((a, x) => a + cny(x), 0);
+  const G = x => F.signed ? flowGroup(x) : x.g, money = v => fmt(F.signed ? v : Math.round(v), 'CNY', F.signed ? {dec:2} : undefined);
   openSheet(`<h3>${F.title}</h3>
     <div id="bsSum"></div>
     <div id="bsList"></div>
-    <button class="btn ghost block" id="bsAdd" style="margin-top:12px">＋ 新增類別</button>
+    <button class="btn ghost block" id="bsAdd" style="margin-top:12px">${F.signed ? '＋ 加一項' : '＋ 新增類別'}</button>
+    <button class="linkbtn" id="bsPaste" style="margin-top:12px">貼上匯入</button>
+    <div id="bsPasteBox" hidden><textarea class="input" rows="5" aria-label="貼上明細" style="margin-top:6px"></textarea><button class="btn ghost" style="margin-top:6px">匯入</button></div>
     <div class="tiny muted" style="margin-top:10px">記帳時按「${F.item}」，會帶入這裡的合計。</div>
     <div class="be-foot"><div class="be-ft"><span id="bsDiff"></span><button class="btn ghost" id="bsCancel">取消</button><button class="btn" id="bsSave">儲存</button></div></div>`, body => {
     const box = $('#bsList', body);
     const paintSum = () => {
       const by = {}; list.forEach(x => { if (num(x.a) > 0) by[x.c] = (by[x.c] || 0) + x.s * num(x.a); });
       const cs = ['CNY','TWD','USD'].filter(c => by[c]), tot = sum(list);
-      $('#bsSum', body).innerHTML = `<div class="be-tot"><b>${fmt(Math.round(tot), 'CNY')}</b><span>每月合計${cs.some(c => c !== 'CNY') ? '，依今天匯率' : ''}</span></div>
-        ${cs.length > 1 ? `<div class="bs-by">${cs.map((c, i) => (i ? (by[c] < 0 ? ' − ' : ' ＋ ') : by[c] < 0 ? '− ' : '') + fmt(Math.abs(by[c]), c)).join('')}</div>` : ''}
+      $('#bsSum', body).innerHTML = `<div class="be-tot"><b>${money(tot)}</b><span>${F.signed ? '每月實質成本' : '每月合計'}${cs.some(c => c !== 'CNY') ? '，依今天匯率' : ''}</span></div>
+        ${F.signed && list.length ? (() => { const v = k => Math.abs(sum(list.filter(x => x.k === k))), o = v('out'), b = v('in'), u = v('use');
+          return `<div class="bt-rows"><div class="bt-r"><span>付出</span><b>${money(o)}</b></div>${b ? `<div class="bt-r"><span>領回</span><b>− ${money(b)}</b></div>` : ''}${u ? `<div class="bt-r"><span>不算成本</span><b>− ${money(u)}</b></div>` : ''}</div>`; })() : ''}
+        ${!F.signed && cs.length > 1 ? `<div class="bs-by">${cs.map((c, i) => (i ? (by[c] < 0 ? ' − ' : ' ＋ ') : by[c] < 0 ? '− ' : '') + fmt(Math.abs(by[c]), c)).join('')}</div>` : ''}
         ${restored ? '<div class="be-hint">已帶回上次還沒儲存的修改。</div>' : ''}`;
-      $$('.be-gs', box).forEach(h => h.textContent = fmt(Math.round(sum(list.filter(x => x.g === h.dataset.g))), 'CNY'));
-      const now = JSON.stringify(list), dirty = now !== base, d = Math.round(tot - sum(orig)); drafts[kind] = dirty ? now : null;
+      $$('.be-gs', box).forEach(h => h.textContent = money(F.signed ? Math.abs(sum(list.filter(x => G(x) === h.dataset.g))) : sum(list.filter(x => G(x) === h.dataset.g))));
+      const now = JSON.stringify(list), dirty = now !== base, dd = tot - sum(orig), d = F.signed ? Math.round(dd * 100) / 100 : Math.round(dd); drafts[kind] = dirty ? now : null;
       $('#bsDiff', body).innerHTML = !dirty ? '' : d ? `每月 <b>${d > 0 ? '+' : '−'}${W(Math.abs(d))}</b>` : '有修改';
       $('#bsSave', body).disabled = !dirty;
     };
-    const groupNames = () => [...new Set(list.map(x => x.g).concat([...extraGroups]))];
+    const groupNames = () => F.signed ? [...new Set([...list].sort((a, b) => FLOW.findIndex(f => f[0] === a.k) - FLOW.findIndex(f => f[0] === b.k) || a.d - b.d).map(G))] : [...new Set(list.map(x => x.g).concat([...extraGroups]))];
     const headHTML = x => `<span class="bs-t"><b>${esc(x.n || '（未命名）')}</b>${x.p ? `<small>${esc(x.p)}</small>` : ''}</span>
       <span class="bs-m"><b${x.s < 0 ? ' class="neg"' : ''}>${x.s < 0 ? '− ' : ''}${num(x.a) >= 0 ? fmt(num(x.a), x.c, {dec: num(x.a) % 1 ? 2 : 0}) : '—'}</b>${x.c !== 'CNY' && cny(x) ? `<small>≈ ${fmt(Math.round(Math.abs(cny(x))), 'CNY')}</small>` : ''}</span>`;
     const rowHTML = (x, i, gn) => { const on = i === open;
@@ -1007,42 +1024,51 @@ function openBasicEditor(kind = 'basic'){
         ${on ? `<div class="be-e">
           <div><label>每月金額</label><div class="bs-amt"><input class="input bs-a" inputmode="decimal" value="${esc(x.a)}" placeholder="0" aria-label="每月金額">
             <div class="seg" role="group" aria-label="幣別">${['CNY','TWD','USD'].map(c => `<button type="button" data-c="${c}" aria-pressed="${c === x.c}">${CUR_SIGN[c]}</button>`).join('')}</div></div></div>
-          ${F.signed ? `<div class="seg bs-sign" role="group" aria-label="加或扣除"><button type="button" data-s="1" aria-pressed="${x.s > 0}">計入</button><button type="button" data-s="-1" aria-pressed="${x.s < 0}">扣除</button></div>` : ''}
+          ${F.signed ? `<div class="bs-flow"><div class="seg bs-sign" role="group" aria-label="金流">${FLOW.map(([k, t]) => `<button type="button" data-k="${k}" aria-pressed="${k === x.k}">${t}</button>`).join('')}</div>
+            ${x.k === 'use' ? '' : `<label>每月 <select class="input bs-d" aria-label="日期">${Array.from({length:31}, (_, n) => `<option value="${n + 1}"${n + 1 === +x.d ? ' selected' : ''}>${n + 1} 日</option>`).join('')}</select></label>`}</div>` : ''}
           <div><label>名稱</label><input class="input bs-n" value="${esc(x.n)}"></div>
           <div><label>${F.note}</label><input class="input bs-p" value="${esc(x.p)}"></div>
-          <div><label>類別</label><select class="input bs-g">${gn.map(g => `<option value="${esc(g)}"${g === x.g ? ' selected' : ''}>${esc(g)}</option>`).join('')}<option value="__new">＋ 新類別…</option></select></div>
+          ${F.signed ? '' : `<div><label>類別</label><select class="input bs-g">${gn.map(g => `<option value="${esc(g)}"${g === x.g ? ' selected' : ''}>${esc(g)}</option>`).join('')}<option value="__new">＋ 新類別…</option></select></div>`}
           <div class="be-x"><button type="button" class="linkbtn bs-ok">收起</button><button type="button" class="linkbtn del bs-del">刪除這一項</button></div></div>` : ''}</div>`; };
     const paint = () => {
       const gn = groupNames(), sh = $('#sheet'), y = sh.scrollTop;
       box.innerHTML = gn.map(g => `<div class="be-g bs-sec"><div class="be-gh bs-gh"><b>${esc(g)}</b><span class="be-gs" data-g="${esc(g)}"></span></div>
-          ${list.map((x, i) => x.g === g ? rowHTML(x, i, gn) : '').join('')}
-          <button type="button" class="linkbtn be-add bs-addg" data-g="${esc(g)}">＋ 加一項</button></div>`).join('');
+          ${list.map((x, i) => G(x) === g ? rowHTML(x, i, gn) : '').join('')}
+          ${F.signed ? '' : `<button type="button" class="linkbtn be-add bs-addg" data-g="${esc(g)}">＋ 加一項</button>`}</div>`).join('');
       paintSum(); sh.scrollTop = y;
     };
     const askGroup = () => { const n = (prompt('新類別名稱（例如：保險）') || '').trim(); return n && n !== '__new' ? n : ''; };
-    const addTo = g => { list.push({n:'', a:'', s:1, c:'CNY', p:'', g}); extraGroups.delete(g); open = list.length - 1; paint(); const r = $('.bs-row.on', box); if (r){ r.scrollIntoView({block:'center'}); $('.bs-n', r).focus(); } };
+    const addTo = g => { list.push({n:'', a:'', s:1, c:'CNY', p:'', g, ...(F.signed ? {k:'out', d:1} : {})}); extraGroups.delete(g); open = list.length - 1; paint(); const r = $('.bs-row.on', box); if (r){ r.scrollIntoView({block:'center'}); $('.bs-n', r).focus(); } };
     box.addEventListener('input', e => { const row = e.target.closest('.bs-row'); if (!row) return; const x = list[+row.dataset.i], c = e.target.classList;
       if (c.contains('bs-n')) x.n = e.target.value; else if (c.contains('bs-a')) x.a = e.target.value; else if (c.contains('bs-p')) x.p = e.target.value; else return;
       $('.bs-h', row).innerHTML = headHTML(x); paintSum(); });
-    box.addEventListener('change', e => { const t = e.target, row = t.closest('.bs-row'); if (!row || !t.classList.contains('bs-g')) return;
+    box.addEventListener('change', e => { const t = e.target, row = t.closest('.bs-row'); if (!row) return;
+      if (t.classList.contains('bs-d')){ list[+row.dataset.i].d = +t.value; paint(); return; }
+      if (!t.classList.contains('bs-g')) return;
       const g = t.value === '__new' ? askGroup() : t.value; if (g) list[+row.dataset.i].g = g; paint(); });
     box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
       if (b.classList.contains('bs-addg')){ addTo(b.dataset.g); return; }
       const row = b.closest('.bs-row'); if (!row) return; const i = +row.dataset.i;
       if (b.classList.contains('bs-h')){ const amt = !!e.target.closest('.bs-m') && open !== i; open = open === i ? -1 : i; paint(); if (open >= 0) $('.bs-row.on', box).scrollIntoView({block:'nearest'}); if (amt){ const a = $('.bs-row.on .bs-a', box); a.focus(); a.select(); } return; }   // 點金額：展開並直接改金額
       if (b.classList.contains('bs-ok')){ open = -1; paint(); return; }
-      if (b.dataset.s){ list[i].s = +b.dataset.s; paint(); return; }
+      if (b.dataset.k){ const x = list[i]; x.k = b.dataset.k; x.s = x.k === 'out' ? 1 : -1; x.d = x.k === 'use' ? '' : x.d || 1; paint(); return; }
       if (b.dataset.c){ list[i].c = b.dataset.c; paint(); return; }
       if (b.classList.contains('bs-del')){ if (!b.classList.contains('armed')){ b.classList.add('armed'); b.textContent = '再按一次刪除'; return; } extraGroups.add(list[i].g); list.splice(i, 1); open = -1; paint(); } });
-    $('#bsAdd', body).onclick = () => { const g = askGroup(); if (g) addTo(g); };
+    $('#bsAdd', body).onclick = () => { const g = F.signed ? GEN : askGroup(); if (g) addTo(g); };
+    /* 貼上匯入：一行一項「名稱｜金額｜日期｜備註」，取代目前的清單，按儲存才生效 */
+    const importText = t => { const got = parseFees(t, F, GEN); if (!got.length){ toast('看不懂剪貼簿的內容', {err:true}); return false; }
+      list = got; extraGroups.clear(); open = -1; $('#bsPasteBox', body).hidden = true; paint(); $('#sheet').scrollTop = 0; toast(`已帶入 ${got.length} 項，確認後按儲存`); return true; };
+    $('#bsPaste', body).onclick = async () => { let t = ''; try { t = await navigator.clipboard.readText(); } catch(e){}
+      if (t && parseFees(t, F, GEN).length){ importText(t); return; } const pb = $('#bsPasteBox', body); pb.hidden = false; $('textarea', pb).focus(); };   // 不能直接讀剪貼簿時，給一格讓人手動貼
+    $('#bsPasteBox button', body).onclick = () => importText($('#bsPasteBox textarea', body).value);
     $('#bsCancel', body).onclick = () => { drafts[kind] = null; closeSheet(); };
     $('#bsSave', body).onclick = async () => {
       const bad = list.findIndex(x => (x.n.trim() || String(x.a).trim()) && !(num(x.a) >= 0));
       if (bad >= 0){ open = bad; paint(); $('.bs-row.on', box).scrollIntoView({block:'center'}); toast(`「${list[bad].n || '未命名'}」的金額看不懂`, {err:true}); return; }
-      const out = list.filter(x => x.n.trim() || num(x.a) > 0).map(x => ({n: x.n.trim(), a: x.s * num(x.a) || 0, c: x.c, p: x.p.trim(), g: x.g || GEN}));
-      const json = JSON.stringify(out), tot = Math.round(basicTotal(out, 'CNY'));
+      const out = list.filter(x => x.n.trim() || num(x.a) > 0).map(x => ({n: x.n.trim(), a: x.s * num(x.a) || 0, c: x.c, p: x.p.trim(), g: x.g || GEN, ...(F.signed ? {k: x.k, d: +x.d || 0} : {})}));
+      const json = JSON.stringify(out), tot = feeSum(kind, out);
       S.settings[F.set] = json; drafts[kind] = null; closeSheet(); remountForms();
-      try { await call('api_saveSettings', {[F.set]: json}); toast(`${F.title}已儲存，下次帶入 ${fmt(tot, 'CNY')}`); } catch(e){ fail(e); }
+      try { await call('api_saveSettings', {[F.set]: json}); toast(`${F.title}已儲存，下次帶入 ${money(tot)}`); } catch(e){ fail(e); }
     };
     paint();
   });
@@ -2686,7 +2712,7 @@ function openSettings(){
   const nav = (id, label, val, small) => `<button type="button" class="sr nav" id="${id}"><span class="sr-l">${label}${small ? `<small>${small}</small>` : ''}</span><span class="sr-r">${val || ''}</span></button>`;
   const act = (id, t) => `<button type="button" class="linkbtn" id="${id}">${t}</button>`;
   const MODE = {'當月匯率':'每筆用發生當月的匯率', '最新匯率':'全部用今天的匯率'};
-  const feeNav = (id, k) => { const l = basicItems(k) || []; return nav(id, FEES[k].title, l.length ? `${l.length} 項　${fmt(Math.round(basicTotal(l, 'CNY')), 'CNY')}` : '未設定'); };
+  const feeNav = (id, k) => { const l = basicItems(k) || []; return nav(id, FEES[k].title, l.length ? `${l.length} 項　${fmt(Math.round(feeSum(k, l)), 'CNY')}` : '未設定'); };
   const ver = meta('app-release') ? 'v' + meta('app-release') : meta('app-version') || '—';
   openSheet(`<h3>設定</h3>
     <div class="sg noagent" id="attrSec"><h4>預算</h4><div class="sgb" id="basicSec">
